@@ -1,0 +1,21 @@
+# Betty Jo's Mahjong
+
+The words this game's code and documents use for playing one board.
+
+## Language
+
+**Board View**:
+Where the player is looking: how far the board is zoomed in, which part of it shows, and where the **Cursor** is. It never changes the game itself.
+_Avoid_: viewport, camera, pan and zoom
+
+**Cursor**:
+The one free tile the keyboard is on. Moving it chooses nothing.
+_Avoid_: focus, current tile, selection
+
+**Selected** tile:
+The free tile the player has chosen and is waiting to match, outlined in gold. It can be a different tile from the **Cursor**.
+_Avoid_: active tile, picked tile
+
+**Hint**:
+A legal pair the game points out without playing it. The **Board View** moves to show both tiles.
+_Avoid_: suggestion, move

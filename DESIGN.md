@@ -16,7 +16,7 @@ Fill the viewport with subtly textured emerald felt, darkening gently toward the
 3. Center the largest complete Turtle that fits, accounting for bevels and shadows. Use overhead geometry, small consistent layer offsets, rounded corners and warm ivory thickness. Keep exposed edges legible as the stack shrinks.
 4. Gold New Game button with dark text. Pair familiar icons with labels for Restart, Undo, Hint, Shuffle and Highlight. Show unavailable and pressed states clearly.
 
-On narrow screens wrap controls or move secondary actions into a labeled menu. Support portrait and landscape, gently suggest landscape, respect safe areas and offer pinch zoom, pan and Fit Board. Distinguish a pan from a selection. Preserve browser zoom. Prioritize Mac and PC, then iPhone.
+On narrow screens wrap controls or move secondary actions into a labeled menu. Support portrait and landscape, gently suggest landscape, respect safe areas and offer pinch zoom, pan and Fit Board. Distinguish a pan from a selection. While zoomed in, slide just far enough to keep the keyboard's tile or a hinted pair in sight, zooming out only when a pair cannot fit. A pause keeps the zoom and position; a new deal shows the whole board. Preserve browser zoom. Prioritize Mac and PC, then iPhone.
 
 ## Faces and feedback
 
@@ -26,7 +26,7 @@ Use gold selection outlines, a distinct paired hint outline and visible keyboard
 
 ## Access and help
 
-Aim for 44 px control targets and 4.5:1 ordinary text contrast. Give tiles accessible names and state. Support arrow navigation, Enter or Space to select, modal focus management and status announcements. Suppress shortcuts in inputs, during incompatible dialogs and with browser modifiers.
+Aim for 44 px control targets and 4.5:1 ordinary text contrast. Give tiles accessible names and state. Support arrow navigation that can reach every free tile, Enter or Space to select, modal focus management and status announcements. Suppress shortcuts in inputs, during incompatible dialogs and with browser modifiers.
 
 | Key | U | H | S | P | M | Escape |
 |---|---|---|---|---|---|---|

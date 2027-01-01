@@ -5,8 +5,8 @@ Run on January 1, 2027 on Ubuntu 24.04 with Node 22.24.0. Full output is in `doc
 | Check | Command | Result |
 |---|---|---|
 | Types | `npm run typecheck` | No errors |
-| Rules, deals, saves, records, themes | `npm test` | 94 of 94 passed |
-| Production builds in Chromium 153, at `/` and `/betty/` | `npm run test:e2e` | 28 of 28 passed (the other 7 entries only draw screenshots) |
+| Rules, deals, saves, records, themes | `npm test` | 103 of 103 passed |
+| Production builds in Chromium 153, at `/` and `/betty/` | `npm run test:e2e` | 29 of 29 passed (the other 7 entries only draw screenshots) |
 | Production build in Firefox 162 | `npm run test:engines -- firefox <geckodriver> <firefox>` | 14 of 14 passed |
 | Production build in WebKitGTK 2.52 | `npm run test:engines -- webkit <WebKitWebDriver>` | 14 of 14 passed |
 | Known problems in packages | `npm audit` | None found |
