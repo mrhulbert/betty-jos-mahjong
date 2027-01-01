@@ -262,7 +262,7 @@ def american_robin(S=24):
     return songbird(S, 33, dict(body="#d4501c", k=.92, at=(28.5, 38.5), tilt=-20, head_at=(16, 23), pitch=-38, washes=[(BACK, "#4a4844", .8), (RUMP, "#56544e", .9), (VENT, "#f6efe2", .9), (BREAST, "#e2601f", 1.4)], mantle="#55524c",
         wing=dict(quills=("#38342f", "#443f39"), coverts=("#55504a", "#4a4640"), lesser="#5e5952", edge=("#8a8478", .6), covert_edge=("#8f887c", .5), lesser_edge=("#8f887c", .4)),
         tail=dict(length=19, colors=("#2c2826", "#383330"), edge=("#6a645c", .4)), feet=dict(at=((27, 62), (35.5, 62.5)), color="#a87a3c", ground=True, size=3.2),
-        face=["#242120", ([(-.9, .45), (-.2, .6), (.1, 1.1), (-.7, 1.1)], "#e9e0d2", .3)], ring=("#f4efe4", 1.3), bill=straight(.72, .34, .1), bill_color="#f0b020", eye=1.3, more=lambda c, H, one, k: None), lawn)
+        face=["#242120", ([(-.9, .45), (-.2, .6), (.1, 1.1), (-.7, 1.1)], "#e9e0d2", .3)], ring=("#f4efe4", 1.34, .42), bill=straight(.72, .34, .1), bill_color="#f0b020", eye=1.3, more=lambda c, H, one, k: None), lawn)
 
 
 def american_goldfinch(S=24):
@@ -287,7 +287,7 @@ def prothonotary_warbler(S=24):
     return songbird(S, 35, dict(body="#ffcc00", k=1.0, at=(29.5, 35.5), tilt=-8, slim=.92, head=.95, washes=[(BACK, "#8c9420", 1.), (RUMP, "#7d8a96", 1.), (VENT, "#fdf6e4", .9), (BREAST, "#ffd400", 1)], mantle="#98a01e",
         wing=dict(quills=("#4f6478", "#5a7086"), coverts=("#6c8399", "#61788e"), lesser="#788fa4", edge=("#9db2c4", .7), covert_edge=("#a9bccc", .6), lesser_edge=("#a9bccc", .5)),
         tail=dict(length=14, colors=("#566b80", "#4a5e72"), edge=("#dfe6ea", .6)), feet=dict(at=((27, 57.2), (32, 57.2)), color="#2c2c30"),
-        face=["#ffc800"], bill=straight(.85, .3, .05), bill_color="#1c1a1a", eye=1.55), swamp)
+        face=["#ffbe00"], bill=straight(.85, .3, .05), bill_color="#1c1a1a", eye=1.55), swamp)
 
 
 def indigo_bunting(S=24):
@@ -329,7 +329,7 @@ def green_jay(S=24):
         wing=dict(quills=("#1f8a4a", "#2a9a50"), coverts=("#36a844", "#2c9a40"), lesser="#48b83e", edge=("#6cc85c", .7), covert_edge=("#8ada60", .6), lesser_edge=("#8ada60", .5)),
         tail=dict(length=23, width=4, colors=("#f6d41c", "#1f8f5a", "#1f9a6a", "#1f8f5a", "#f6d41c")), feet=dict(at=((26, 60.3), (32, 60.5)), color="#3a3230"),
         face=["#0c0c10", ([(-1.1, -.5), (-.7, -1.2), (.2, -1.3), (1, -.9), (1.25, .2), (.8, .9), (.62, 0), (.1, -.5), (-.6, -.5)], blue, .25), ([(-.95, .18), (-.5, .2), (-.25, .42), (-.55, .62), (-.95, .5)], blue, .18), ([(-.38, -.55), (.05, -.6), (.1, -.36), (-.3, -.34)], "#2a6cf0", .15)],
-        crest=[dict(plumes=((-.72, -.35, -125, .5), (-.6, -.45, -112, .5), (-.8, -.25, -140, .42)), color=blue, width=1.3)], bill=straight(.74, .46, .12), bill_color="#121214", iris="#f2d048", pupil=.5, eye=1.35), mesquite)
+        crest=[dict(plumes=((-.72, -.35, -125, .5), (-.6, -.45, -112, .5), (-.8, -.25, -140, .42)), color="#dfe9fb", width=1.5)], bill=straight(.74, .46, .12), bill_color="#121214", iris="#3a2012", eye=1.4), mesquite)
 
 
 def northern_mockingbird(S=24):

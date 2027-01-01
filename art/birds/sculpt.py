@@ -217,6 +217,7 @@ class Carving:
         d = np.hypot(self.X[w] - x, self.Y[w] - y)
         if ring:
             a = np.clip((r * ring[1] - d) * self.S + .5, 0, 1)
+            if len(ring) > 2: a = a * (np.abs(self.Y[w] - y) > r * ring[2])  # broken before and behind the eye
             self.lay(w, a, b + .05 + .30 * np.sqrt(np.clip(1 - ((d - r * (1 + ring[1]) / 2) / (r * (ring[1] - 1) * .8)) ** 2, 0, 1)), np.broadcast_to(rgb(ring[0]), d.shape + (3,)), .5)
         a = np.clip((r - d) * self.S + .5, 0, 1)
         col = rgb(iris) * (1.25 - .75 * smooth(d / r, .5, 1))[..., None]

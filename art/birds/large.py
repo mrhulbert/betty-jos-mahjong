@@ -96,7 +96,7 @@ def greater_roadrunner(S=24):
     return standing(S, 53, dict(body=[(15.5, 24), (21, 22), (25, 30), (33, 34), (43, 36), (47, 40), (42, 46), (32, 50), (22, 48), (16, 41), (15, 32)], color="#d8c6a4", axis=10,
         flow=((18, 27, 92), (18, 40, 62), (28, 38, 20), (42, 41, 2), (30, 47, 5)), washes=[([(14, 45), (28, 44), (44, 42), (40, 52), (22, 52)], "#ece0c8", 1.5), ([(20, 22), (28, 30), (46, 34), (46, 40), (26, 38), (18, 30)], "#8a6a48", 1.2)],
         vary=lambda x, y: dict(pattern=lines) if y < 43 else None, feathers=(4.4, 2.7),
-        tails=[dict(x=41, y=39.5, angle=-61, length=24.5, width=4.2, colors=("#2c3a3c", "#34302a", "#2c3a3c"), edge=("#efe6d0", .9), spread=13)],
+        tails=[dict(x=41, y=39.5, angle=-61, length=24.5, width=4.2, colors=("#2c3a3c", "#34302a", "#2c3a3c"), edge=("#efe6d0", .9), spread=13, marks=lambda i: (lambda t, r, col: np.where((t > .88)[..., None], rgb("#fbf6ea"), col)) if i != 2 else None)],
         legs=[dict(hip=(27, 47), toe=(22.5, 65.6), thick=.95, color="#8a93a0", size=3.4, ground=True, knee=1.6), dict(hip=(33, 47), toe=(37, 65.6), thick=.95, color="#7c8592", size=3.4, ground=True, knee=1.)],
         wing=dict(shoulder=(21.5, 36), tip=(49, 42.6), width=9, quills=("#33291e", "#40342a"), coverts=("#6e5238", "#5e4630"), lesser="#7c5e40", edge=("#f0e6d0", .9), covert_edge=("#f0e6d0", .9), lesser_edge=("#f0e6d0", .7), top=1.2),
         head=dict(at=(17, 18.4), R=7.6, pitch=-4, face=["#8a6a48", (THROAT, "#efe4cc", .5)], crest_under=[dict(plumes=((.3, -.5, -34, 1.15), (.1, -.62, -46, 1.25), (-.15, -.66, -58, 1.2)), color="#2c2018", width=2.3, edge=("#c9ac80", .6))], crest=[dict(plumes=((.3, -.3, -20, .95), (0, -.5, -34, 1.05), (-.3, -.56, -48, .95)), color="#3a2a1e", width=2.2, edge=("#d8bc90", .6))],
@@ -161,7 +161,7 @@ def roseate_spoonbill(S=24):
         x, y = H.at([(-2.62, 2.66)])[0]; c.piece([(x - 2.1, y - .6), (x - .2, y - 2.6), (x + 1.7, y - 1), (x + 1.5, y + 1.6), (x - .4, y + 3.1), (x - 2.2, y + 1.9)], .9, "#c6c8b0", 1.3)
     pink, hot = "#f78cae", "#e01a50"
     return standing(S, 61, dict(body=[(17, 15), (22.5, 13), (27, 18), (27, 26), (31, 28), (40, 31), (48, 38), (50, 45), (43, 50), (32, 51), (23, 47), (18.4, 39), (19.4, 30), (20.6, 23)], color=pink, axis=35,
-        flow=((21, 18, 80), (23, 28, 95), (22, 40, 62), (34, 32, 28), (45, 42, 30), (32, 48, 12)), washes=[([(14, 10), (29, 12), (29, 27), (24, 34), (17, 30)], "#fff3f0", 1.6)],
+        flow=((21, 18, 80), (23, 28, 95), (22, 40, 62), (34, 32, 28), (45, 42, 30), (32, 48, 12)), washes=[([(14, 10), (29, 12), (29, 27), (34, 29), (24, 34), (17, 32)], "#fff6f2", 1.6)],
         tails=[dict(x=45, y=44, angle=34, length=11.5, width=3.8, colors=("#f59a3c", "#e88a2e"))],
         legs=[dict(hip=(29, 48), toe=(28, 66), thick=.9, color="#c43a4c", size=.01, knee=1), dict(hip=(35.5, 48), toe=(36.5, 66), thick=.9, color="#b03444", size=.01, knee=1)],
         wing=dict(shoulder=(26, 33), tip=(53, 50), width=13, quills=("#f47a9e", "#f990b0"), coverts=("#f57ea2", "#fa94b4"), lesser=(hot, "#ea2c60"), edge=("#ffc4d4", .7), covert_edge=("#ffc4d4", .6), lesser_edge=("#ff6a8c", .5)),
@@ -172,7 +172,7 @@ def roseate_spoonbill(S=24):
 def great_blue_heron(S=24):
     def marsh(c): water(c, 66.5, 2, "#3f8aa0", "#b8dfe4"); grass(c, 50, 69, 7, 28, 16); grass(c, 8, 69, 6, 17, 40)
     blue, pale = "#6c86a4", "#8ba2bc"
-    neck = lambda c, at: (c.tube([(28, 36), (21.6, 32.4), (19.6, 26.4), (23.6, 20), (22.8, 13.4)], [4.6, 3.4, 2.7, 2.6, 3.0], "#b4a8a6", 1.6), _neck(c, [(28, 36), (21.6, 32.4), (19.6, 26.4), (23.6, 20), (22.8, 13.4)], [4.4, 3.5, 2.8, 2.7, 3.0], "#b9aeb0", 1.9, stripe="#22242c"))
+    neck = lambda c, at: (c.tube([(28, 36), (21.6, 32.4), (19.6, 26.4), (23.6, 20), (22.8, 13.4)], [4.6, 3.4, 2.7, 2.6, 3.0], "#b4a8a6", 1.6), _neck(c, [(28, 36), (21.6, 32.4), (19.6, 26.4), (23.6, 20), (22.8, 13.4)], [4.4, 3.5, 2.8, 2.7, 3.0], "#c6b098", 1.9, stripe="#22242c", front="#fbf6ea"))
     return standing(S, 62, dict(body=[(24, 30), (32, 29), (41, 34), (48, 42), (50, 48), (42, 51), (32, 51), (25, 46), (22, 38)], color=blue, axis=38, flow=((26, 36, 70), (26, 46, 40), (38, 36, 38), (46, 46, 30), (34, 50, 15)),
         tails=[dict(x=45, y=46, angle=40, length=9.5, width=3.6, colors=("#546c88", "#62799a"))],
         legs=[dict(hip=(32, 49), toe=(30, 67.8), thick=.8, color="#6a6044", size=.01, knee=1.2), dict(hip=(38, 49), toe=(39, 67.8), thick=.8, color="#5c5440", size=.01, knee=1.2)],
@@ -182,7 +182,7 @@ def great_blue_heron(S=24):
             bill={**straight(2.1, .58, .02, .12), "color": "#eeb22c", "top": 1.5, "base": 1.8}, eye=dict(r=1.05, iris="#ffd838", pupil=.5, at=(-.32, -.1)))), marsh)
 
 
-def _neck(c, points, radii, color, base, stripe=None, size=(2.7, 1.7), tone=.06):
+def _neck(c, points, radii, color, base, stripe=None, front=None, size=(2.7, 1.7), tone=.06):
     """Feathers wrapped along a curved neck, from the body up to the head."""
     from sculpt import curve
     P = curve(points, n=30); R = np.interp(np.linspace(0, 1, len(P)), np.linspace(0, 1, len(radii)), radii); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True)
@@ -190,7 +190,7 @@ def _neck(c, points, radii, color, base, stripe=None, size=(2.7, 1.7), tone=.06)
     for s in np.arange(0, d[-1], gap):
         i = np.searchsorted(d, s); i = min(i, len(P) - 1); a = np.arctan2(-T[i, 1], -T[i, 0]); nx, ny = -T[i, 1], T[i, 0]; m = max(3, int(R[i] * 2 / 1.0))
         for j in sorted(range(m), key=lambda j: -abs(j - (m - 1) / 2)):
-            v = (j / (m - 1) * 2 - 1); col = rgb(stripe) if stripe and v < -.55 and int(s / gap) % 2 else rgb(color) * c.rng.uniform(1 - tone, 1 + tone)
+            v = (j / (m - 1) * 2 - 1); col = rgb(stripe) if stripe and v < -.55 and int(s / gap) % 2 else rgb(front if front and v < -.3 else color) * c.rng.uniform(1 - tone, 1 + tone)
             c.feather(P[i, 0] + nx * v * R[i] * .86, P[i, 1] + ny * v * R[i] * .86, a + v * .12, *size, col, lift=.25, flat=base + R[i] * .7 * np.sqrt(max(0, 1 - v * v * .9)) + .006 * s)
 
 
@@ -219,7 +219,7 @@ def black_bellied_whistling_duck(S=24):
         legs=[dict(hip=(28, 50), toe=(26, 66.4), thick=1.0, color="#f08a9a", size=3.6, ground=True, web="#e87a8c"), dict(hip=(35, 50), toe=(36.5, 66.4), thick=1.0, color="#f08a9a", size=3.6, ground=True, web="#e87a8c")],
         wing=dict(shoulder=(24.6, 33), tip=(51, 51), width=11, quills=("#171311", "#231d1a"), coverts=("#fdf8ec", "#f1e9da"), lesser=("#b5854c", "#a5733e"), edge=("#4a403a", .4), covert_edge=("#cfc4b0", .5), lesser_edge=("#dab27c", .5)),
         mantle=dict(area=[(25, 27), (31, 27), (41, 34), (40, 38), (31, 35), (25, 33)], color="#9a4018"),
-        head=dict(at=(21.6, 14.6), R=7.6, pitch=-4, face=["#b4b2ae", ([(-.9, -.6), (-.2, -1.2), (.7, -1.1), (1.2, -.3), (1.2, 1), (.8, 1), (.7, 0), (.1, -.6)], "#8a3f1e", .25)], bill=dict(points=[(-.66, -.3), (-.84, .1), (-.66, .5), (-1.2, .54), (-1.86, .56), (-1.94, .3), (-1.45, .06), (-1.02, -.2)], gape=[(-1.84, .44), (-1.3, .36), (-.72, .36)], color="#f2384a", top=1.5), eye=dict(r=1.3, iris="#2a160c", ring=("#fffdf6", 1.3), at=(-.22, -.14)))), bank)
+        head=dict(at=(21.6, 14.6), R=7.6, pitch=-4, face=["#b4b2ae", ([(-.9, -.6), (-.2, -1.2), (.7, -1.1), (1.2, -.3), (1.2, 1), (.8, 1), (.7, 0), (.1, -.6)], "#8a3f1e", .25)], bill=dict(points=[(-.66, -.3), (-.84, .1), (-.66, .5), (-1.2, .54), (-1.86, .56), (-1.94, .3), (-1.45, .06), (-1.02, -.2)], gape=[(-1.84, .44), (-1.3, .36), (-.72, .36)], color="#f4502c", top=1.5), eye=dict(r=1.3, iris="#2a160c", ring=("#fffdf6", 1.3), at=(-.22, -.14)))), bank)
 
 
 def black_skimmer(S=24):
@@ -237,7 +237,7 @@ def black_skimmer(S=24):
         legs=[dict(hip=(27, 51), toe=(26, 61), thick=.8, color="#ee3a20", size=2.6, ground=True, web="#e0301a"), dict(hip=(33.5, 51), toe=(34, 61), thick=.8, color="#ee3a20", size=2.6, ground=True, web="#e0301a")],
         wing=dict(shoulder=(24, 33.6), tip=(57, 48.4), width=10.5, quills=("#14120f", "#201c19"), coverts=("#1a1715", "#25211e"), lesser="#1f1b19", edge=("#5a544e", .5), covert_edge=("#e8e2d6", .6), lesser_edge=("#4a443f", .5)),
         mantle=dict(area=[(23, 28), (30, 27), (39, 34), (38, 38), (29, 36), (23, 33)], color="#1a1715"),
-        head=dict(at=(24.6, 23.4), R=8, face=["#fffdf6", ([(-1.0, -.4), (-.7, -1), (0, -1.35), (.9, -1.1), (1.3, 0), (1.2, 1.1), (.75, .9), (.5, .15), (-.1, -.06), (-.7, -.1)], "#15130f", .14)], late=jaws, bill=dict(points=[(-.6, -.3), (-.9, -.1), (-.9, .4), (-.6, .5)], color="#f5401f"), eye=dict(r=1.15, iris="#1c0f0a", at=(-.3, -.22)))), beach)
+        head=dict(at=(24.6, 23.4), R=8, face=["#fffdf6", ([(-.5, -.5), (-.34, -1.3), (.2, -1.4), (.9, -1.1), (1.3, 0), (1.2, 1.1), (.75, .9), (.5, .15), (-.02, .04), (-.46, 0)], "#15130f", .1)], late=jaws, bill=dict(points=[(-.6, -.3), (-.9, -.1), (-.9, .4), (-.6, .5)], color="#f5401f"), eye=dict(r=1.15, iris="#2c170c", at=(-.2, -.2)))), beach)
 
 
 def purple_gallinule(S=24):
@@ -264,7 +264,7 @@ def brown_pelican(S=24):
         tails=[dict(x=48, y=50, angle=36, length=9, width=3.8, colors=("#6f6862", "#5c5650"))],
         legs=[dict(hip=(31, 54), toe=(30, 58.6), thick=1.2, color="#4c4a4a", size=3.4, ground=True, web="#403e3e"), dict(hip=(37.5, 54), toe=(38, 58.6), thick=1.2, color="#4c4a4a", size=3.4, ground=True, web="#403e3e")],
         wing=dict(shoulder=(29, 33), tip=(56, 53), width=14, quills=("#2f2a28", "#3a3431"), coverts=("#857d76", "#766f68"), lesser="#968e86", edge=("#857d76", .6), covert_edge=("#cfc8bc", .8), lesser_edge=("#dcd5c8", .8)),
-        over=lambda c, at: _neck(c, [(30, 37), (35.6, 31), (35.4, 23), (30, 17.6), (24.4, 13.6)], [5, 4.3, 3.5, 3.4, 3.9], "#7a3a1c", 2.1, size=(3, 2)),
+        over=lambda c, at: _neck(c, [(30, 37), (35.6, 31), (35.4, 23), (30, 17.6), (24.4, 13.6)], [5, 4.3, 3.5, 3.4, 3.9], "#7a3a1c", 2.1, front="#fbf4e4", size=(3, 2)),
         head=dict(at=(22.6, 13), R=6.8, face=["#fffaf0", ([(-1.1, -.5), (-.5, -1.1), (.4, -1.2), (.5, -.7), (-.4, -.4), (-1, -.1)], "#f4cf50", .4)], size=(2.4, 1.5), base=1.6, tone=.05, late=pouch, bill=dict(points=[(-.5, -.1), (-.9, .1), (-.9, .5), (-.5, .6)], color="#8a8078"), eye=dict(r=1.15, iris="#f4ecd0", pupil=.5, ring=("#d88aa0", 1.3), at=(-.28, -.1)))), dock)
 
 

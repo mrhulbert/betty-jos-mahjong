@@ -189,6 +189,7 @@ legend { float: left; font: 400 20px/1.35 var(--serif); padding: 0; margin-botto
 .tile-set-art { display: flex; justify-content: center; gap: 6px; }
 .tile-set-art > span { width: 56px; height: 72px; }
 .tile-set-name { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; }
+.tile-sets > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 .layouts { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
 .layouts .tile-set { align-content: space-between; padding: 12px 6px 4px; }
 .layouts .tile-set-name { gap: 6px; }
