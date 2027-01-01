@@ -13,7 +13,7 @@ Fill the viewport with subtly textured emerald felt, darkening gently toward the
 
 1. Title, Daily Game with calendar and completion check, Statistics, Sound and Settings. Keep How to Play and About easy to find.
 2. Compact centered time, tiles left and matches. Provide Pause and fullscreen where supported.
-3. Center the largest complete Turtle that fits, accounting for bevels and shadows. Use overhead geometry, small consistent layer offsets, rounded corners and warm ivory thickness. Keep exposed edges legible as the stack shrinks.
+3. Center the largest complete layout that fits, accounting for bevels and shadows. Use overhead geometry, small consistent layer offsets, rounded corners and warm ivory thickness. Keep exposed edges legible as the stack shrinks.
 4. Gold New Game button with dark text. Pair familiar icons with labels for Restart, Undo, Hint, Shuffle and Highlight. Show unavailable and pressed states clearly.
 
 On narrow screens wrap controls or move secondary actions into a labeled menu. Support portrait and landscape, gently suggest landscape, respect safe areas and offer pinch zoom, pan and Fit Board. Distinguish a pan from a selection. While zoomed in, slide just far enough to keep the keyboard's tile or a hinted pair in sight, zooming out only when a pair cannot fit. A pause keeps the zoom and position; a new deal shows the whole board. Preserve browser zoom. Prioritize Mac and PC, then iPhone.

@@ -7,7 +7,7 @@ let seq = 0;
 const record = (patch: Partial<AttemptRecord>): AttemptRecord => {
   seq++;
   return {
-    id: `r${seq}`, seq, mode: 'solvable', date: null, status: 'won', elapsedMs: 60_000, pairsMatched: 72,
+    id: `r${seq}`, seq, mode: 'solvable', date: null, layout: 'turtle', status: 'won', elapsedMs: 60_000, pairsMatched: 72,
     hints: 0, undos: 0, shuffles: 0, finishedOn: '2027-01-01', ...patch,
   };
 };
@@ -17,7 +17,7 @@ const lost = { status: 'abandoned', finishedOn: null } as const;
 
 describe('regular statistics', () => {
   it('shows nothing to divide before the first start', () => {
-    expect(regularStats({}, 'random')).toMatchObject({ starts: 0, winRate: null, bestMs: null, meanWinMs: null });
+    expect(regularStats({}, 'turtle', 'random')).toMatchObject({ starts: 0, winRate: null, bestMs: null, meanWinMs: null });
   });
   it('works each mode out separately', () => {
     const all = ledger(
@@ -25,11 +25,26 @@ describe('regular statistics', () => {
       record({ elapsedMs: 90 }), record({ status: 'active', finishedOn: null, elapsedMs: 5, pairsMatched: 2 }),
       record({ mode: 'random', elapsedMs: 1 }),
     );
-    expect(regularStats(all, 'solvable')).toEqual({
+    expect(regularStats(all, 'turtle', 'solvable')).toEqual({
       starts: 5, wins: 3, winRate: 0.6, bestMs: 50, bestUnassistedMs: 90, meanWinMs: 80, totalMs: 255,
       currentStreak: 1, longestStreak: 2, pairsMatched: 222,
     });
-    expect(regularStats(all, 'random')).toMatchObject({ starts: 1, wins: 1, currentStreak: 1 });
+    expect(regularStats(all, 'turtle', 'random')).toMatchObject({ starts: 1, wins: 1, currentStreak: 1 });
+  });
+});
+
+describe('layouts', () => {
+  it('keep their own statistics, streaks and best times', () => {
+    const turtle = record({ elapsedMs: 50 });
+    const lostPyramid = record({ ...lost, layout: 'pyramid' });
+    const pyramid = record({ elapsedMs: 100, layout: 'pyramid' });
+    const faster = record({ elapsedMs: 90, layout: 'pyramid' });
+    const all = ledger(turtle, lostPyramid, pyramid, faster);
+    expect(regularStats(all, 'turtle', 'solvable')).toMatchObject({ starts: 1, wins: 1, bestMs: 50, currentStreak: 1 });
+    expect(regularStats(all, 'pyramid', 'solvable')).toMatchObject({ starts: 3, wins: 2, bestMs: 90, currentStreak: 2 });
+    expect(regularStats(all, 'butterfly', 'solvable').starts).toBe(0);
+    expect(isPersonalBest(ledger(turtle, pyramid), pyramid)).toBe(false);
+    expect(isPersonalBest(all, faster)).toBe(true);
   });
 });
 

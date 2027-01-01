@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { dealSolvable } from '../src/engine/deal';
-import { TURTLE, type SlotId } from '../src/engine/layout';
+import { TURTLE, type Layout, type SlotId } from '../src/engine/layout';
+import { LAYOUT_IDS, LAYOUTS, type LayoutId } from '../src/engine/layouts';
 import { below, seededRng } from '../src/engine/random';
 import { freeSlots, legalPairs, removePair, type Board } from '../src/engine/rules';
 import { BoardView, spot, type Direction } from '../src/ui/boardView';
@@ -9,33 +10,34 @@ import { TILE_BOX } from '../src/ui/Tile';
 const WAYS: Direction[] = [[-1, 0], [1, 0], [0, -1], [0, 1]];
 const SIZE = { w: 1000, h: 600 };
 
-function viewAt(zooms = 0) {
-  const view = new BoardView();
+function viewAt(zooms = 0, layout = TURTLE) {
+  const view = new BoardView(layout);
   view.resize(SIZE.w, SIZE.h);
   for (let i = 0; i < zooms; i++) view.zoomIn();
   return view;
 }
 
 /** Where a tile ends up on screen. */
-function onScreen(view: BoardView, slot: SlotId) {
+function onScreen(view: BoardView, slot: SlotId, layout: Layout) {
   const { unit, left, top, scale, x, y } = view.frame;
-  const at = spot(TURTLE.slots[slot]!);
+  const at = spot(layout.slots[slot]!);
   const x0 = x + scale * (left + unit * at.x);
   const y0 = y + scale * (top + unit * at.y);
   return { x0, y0, x1: x0 + scale * unit * TILE_BOX.w, y1: y0 + scale * unit * TILE_BOX.h };
 }
-const inSight = (view: BoardView, slot: SlotId) => {
-  const { x0, y0, x1, y1 } = onScreen(view, slot);
+const inSight = (view: BoardView, slot: SlotId, layout: Layout = TURTLE) => {
+  const { x0, y0, x1, y1 } = onScreen(view, slot, layout);
   return x0 >= -0.01 && y0 >= -0.01 && x1 <= SIZE.w + 0.01 && y1 <= SIZE.h + 0.01;
 };
 
 /** Every board met while clearing one at random. */
-function* play(seed: string): Generator<Board> {
+function* play(id: LayoutId, seed: string): Generator<Board> {
+  const layout = LAYOUTS[id];
   const rng = seededRng(seed);
-  let board = dealSolvable(rng).board;
+  let board = dealSolvable(id, rng).board;
   for (;;) {
     yield board;
-    const pairs = legalPairs(TURTLE, board);
+    const pairs = legalPairs(layout, board);
     if (!pairs.length) return;
     board = removePair(board, ...pairs[below(rng, pairs.length)]!);
   }
@@ -48,11 +50,12 @@ const [west, east] = [0, 1].map((end) => {
 }) as [SlotId, SlotId];
 
 describe('the cursor', () => {
-  test('arrows reach every free tile from every other, all through a game', () => {
+  test.each(LAYOUT_IDS)('arrows reach every free tile from every other, all through a game on the %s', (id) => {
+    const layout = LAYOUTS[id];
     for (let game = 0; game < 25; game++) {
-      for (const board of play(`reach ${game}`)) {
-        const free = freeSlots(TURTLE, board);
-        const view = new BoardView();
+      for (const board of play(id, `reach ${game}`)) {
+        const free = freeSlots(layout, board);
+        const view = new BoardView(layout);
         const leads = new Map(free.map((from) => [from, WAYS.map((way) => {
           view.moveTo(from);
           return view.step(way, free);
@@ -79,6 +82,12 @@ describe('the cursor', () => {
 });
 
 describe('keeping tiles in sight', () => {
+  test.each(LAYOUT_IDS)('the whole %s fits, however tall its edges', (id) => {
+    const view = viewAt(0, LAYOUTS[id]);
+    for (const slot of LAYOUTS[id].slots) expect(inSight(view, slot.id, LAYOUTS[id])).toBe(true);
+  });
+
+
   test('every arrow lands in sight at every zoom', () => {
     for (let zooms = 1; zooms <= 4; zooms++) {
       const view = viewAt(zooms);

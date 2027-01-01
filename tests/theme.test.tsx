@@ -1,3 +1,4 @@
+import { TURTLE } from '../src/engine/layout';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { dealDaily } from '../src/engine/deal';
@@ -11,7 +12,7 @@ import { BoardView } from '../src/ui/boardView';
 
 const draw = (theme: Theme, labels = true) =>
   renderToStaticMarkup(
-    <Board view={new BoardView()}
+    <Board layout={TURTLE} view={new BoardView(TURTLE)}
       theme={theme} labels={labels} tiles={dealDaily('2027-01-01').board} selected={143} hint={null} departure={null} highlight
       onSelect={() => {}}
     />,

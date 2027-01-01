@@ -22,9 +22,22 @@ export interface Layout {
   readonly rows: number;
 }
 
+export interface Position {
+  x: number;
+  y: number;
+  z: number;
+}
+
+/** A filled rectangle of whole tiles on one layer. Ranges include both ends, and may start on a half. */
+export function block(z: number, x0: number, x1: number, y0: number, y1: number): Position[] {
+  const positions: Position[] = [];
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) positions.push({ x, y, z });
+  return positions;
+}
+
 const TILE = 2;
 
-export function buildLayout(id: string, positions: readonly { x: number; y: number; z: number }[]): Layout {
+export function buildLayout(id: string, positions: readonly Position[]): Layout {
   const slots = positions
     .map(({ x, y, z }) => ({ x2: x * 2, y2: y * 2, z }))
     .sort((a, b) => a.z - b.z || a.y2 - b.y2 || a.x2 - b.x2)
@@ -46,22 +59,15 @@ export function buildLayout(id: string, positions: readonly { x: number; y: numb
   };
 }
 
-function turtlePositions() {
-  const positions: { x: number; y: number; z: number }[] = [];
-  const firstX = [1, 3, 2, 1, 1, 2, 3, 1];
-  const lengths = [12, 8, 10, 12, 12, 10, 8, 12];
-  firstX.forEach((start, y) => {
-    for (let i = 0; i < lengths[y]!; i++) positions.push({ x: start + i, y, z: 0 });
-  });
-  for (const x of [0, 13, 14]) positions.push({ x, y: 3.5, z: 0 });
-  const block = (z: number, x0: number, x1: number, y0: number, y1: number) => {
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) positions.push({ x, y, z });
-  };
-  block(1, 4, 9, 1, 6);
-  block(2, 5, 8, 2, 5);
-  block(3, 6, 7, 3, 4);
-  positions.push({ x: 6.5, y: 3.5, z: 4 });
-  return positions;
-}
+const TURTLE_ROWS: readonly (readonly [firstX: number, length: number])[] = [
+  [1, 12], [3, 8], [2, 10], [1, 12], [1, 12], [2, 10], [3, 8], [1, 12],
+];
 
-export const TURTLE: Layout = buildLayout('turtle', turtlePositions());
+export const TURTLE: Layout = buildLayout('turtle', [
+  ...TURTLE_ROWS.flatMap(([first, length], y) => block(0, first, first + length - 1, y, y)),
+  ...[0, 13, 14].map((x) => ({ x, y: 3.5, z: 0 })),
+  ...block(1, 4, 9, 1, 6),
+  ...block(2, 5, 8, 2, 5),
+  ...block(3, 6, 7, 3, 4),
+  { x: 6.5, y: 3.5, z: 4 },
+]);

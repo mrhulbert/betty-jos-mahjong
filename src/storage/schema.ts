@@ -1,3 +1,4 @@
+import { LAYOUT_IDS, type LayoutId } from '../engine/layouts';
 import { TILE_COUNT } from '../engine/tiles';
 import type { Board } from '../engine/rules';
 import { isDateKey, type DateKey } from '../game/dates';
@@ -5,7 +6,7 @@ import { historyIsConsistent, REGULAR_MODES, saveKeyOf, type Game, type HistoryE
 import type { AttemptRecord, Ledger } from '../game/records';
 
 /** Raise this, and add a step to MIGRATIONS, whenever a stored shape changes. */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 export const BACKUP_KIND = 'betty-jos-mahjong-backup';
 
 export const TILE_SETS = ['chinese', 'signs'] as const;
@@ -15,6 +16,7 @@ export interface Settings {
   /** Only how the tiles look. Games and records never depend on it. */
   tileSet: TileSet;
   futureDeals: RegularMode;
+  futureLayout: LayoutId;
   highlight: boolean;
   cornerLabels: boolean;
   showTimer: boolean;
@@ -27,6 +29,7 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   tileSet: 'chinese',
   futureDeals: 'solvable',
+  futureLayout: 'turtle',
   highlight: false,
   cornerLabels: true,
   showTimer: true,
@@ -66,6 +69,7 @@ const isTime = (value: unknown): value is number => typeof value === 'number' &&
 const isId = (value: unknown): value is string => typeof value === 'string' && /^[\w-]{1,64}$/.test(value);
 const isBool = (value: unknown): value is boolean => typeof value === 'boolean';
 const isRegularMode = (value: unknown): value is RegularMode => REGULAR_MODES.includes(value as RegularMode);
+const isLayout = (value: unknown): value is LayoutId => LAYOUT_IDS.includes(value as LayoutId);
 const isSlot = (value: unknown): value is number => isCount(value) && value < TILE_COUNT;
 
 function parseBoard(value: unknown, full: boolean): Board {
@@ -93,15 +97,17 @@ function parseHistory(value: unknown): HistoryEntry[] {
 
 export function parseGame(raw: unknown): Game {
   need(isObject(raw), 'A saved game is damaged.');
-  const { id, mode, date, generator, started, paused, won, elapsedMs, pairsMatched, hints, undos, shuffles } = raw;
+  const { id, mode, date, layout, generator, started, paused, won, elapsedMs, pairsMatched, hints, undos, shuffles } = raw;
   need(isId(id) && typeof generator === 'string' && generator.length <= 40, 'A saved game is missing its identity.');
   need(mode === 'daily' ? isDateKey(date) : isRegularMode(mode) && date === null, 'A saved game has an unknown kind or date.');
+  need(isLayout(layout) && (mode !== 'daily' || layout === 'turtle'), 'A saved game has an unknown layout.');
   need(isBool(started) && isBool(paused) && isBool(won) && isTime(elapsedMs), 'A saved game is damaged.');
   need([pairsMatched, hints, undos, shuffles].every(isCount), 'A saved game has impossible counts.');
   const game: Game = {
     id,
     mode: mode as Mode,
     date: date as DateKey | null,
+    layout,
     generator,
     original: parseBoard(raw.original, true),
     current: parseBoard(raw.current, false),
@@ -123,9 +129,10 @@ export function parseGame(raw: unknown): Game {
 
 export function parseRecord(raw: unknown): AttemptRecord {
   need(isObject(raw), 'A saved result is damaged.');
-  const { id, seq, mode, date, status, elapsedMs, pairsMatched, hints, undos, shuffles, finishedOn } = raw;
+  const { id, seq, mode, date, layout, status, elapsedMs, pairsMatched, hints, undos, shuffles, finishedOn } = raw;
   need(isId(id) && [seq, pairsMatched, hints, undos, shuffles].every(isCount) && isTime(elapsedMs), 'A saved result is damaged.');
   need(mode === 'daily' ? isDateKey(date) : isRegularMode(mode) && date === null, 'A saved result has an unknown kind or date.');
+  need(isLayout(layout) && (mode !== 'daily' || layout === 'turtle'), 'A saved result has an unknown layout.');
   need(status === 'active' || status === 'won' || status === 'abandoned', 'A saved result has an unknown status.');
   need(status === 'won' ? isDateKey(finishedOn) : finishedOn === null, 'A saved result has the wrong finish date.');
   return {
@@ -135,6 +142,7 @@ export function parseRecord(raw: unknown): AttemptRecord {
     elapsedMs,
     seq: seq as number,
     date: date as DateKey | null,
+    layout,
     pairsMatched: pairsMatched as number,
     hints: hints as number,
     undos: undos as number,
@@ -146,12 +154,12 @@ export function parseRecord(raw: unknown): AttemptRecord {
 export function parseSettings(raw: unknown): Settings {
   need(isObject(raw), 'The saved settings are damaged.');
   const merged = { ...DEFAULT_SETTINGS, ...raw } as Raw;
-  const { tileSet, futureDeals, highlight, cornerLabels, showTimer, muted, volume, landscapeTipDismissed } = merged;
+  const { tileSet, futureDeals, futureLayout, highlight, cornerLabels, showTimer, muted, volume, landscapeTipDismissed } = merged;
   need(TILE_SETS.includes(tileSet as TileSet), 'The saved settings are damaged.');
-  need(isRegularMode(futureDeals), 'The saved settings are damaged.');
+  need(isRegularMode(futureDeals) && isLayout(futureLayout), 'The saved settings are damaged.');
   need(isBool(highlight) && isBool(cornerLabels) && isBool(showTimer) && isBool(muted) && isBool(landscapeTipDismissed), 'The saved settings are damaged.');
   need(isTime(volume) && volume <= 1, 'The saved settings are damaged.');
-  return { tileSet: tileSet as TileSet, futureDeals, highlight, cornerLabels, showTimer, muted, volume, landscapeTipDismissed };
+  return { tileSet: tileSet as TileSet, futureDeals, futureLayout, highlight, cornerLabels, showTimer, muted, volume, landscapeTipDismissed };
 }
 
 function isSaveKey(value: unknown): value is SaveKey {
@@ -184,17 +192,25 @@ export function parseSaveData(raw: unknown): SaveData {
   need(new Set(Object.values(ledger).map((r) => r.seq)).size === Object.keys(ledger).length, 'Two saved results share one place.');
   for (const game of Object.values(games) as Game[]) {
     const record = ledger[game.id];
-    need(!game.started || (record && record.mode === game.mode && record.date === game.date), 'A saved game has no matching statistics.');
+    need(!game.started || (record && record.mode === game.mode && record.date === game.date && record.layout === game.layout), 'A saved game has no matching statistics.');
     need(!record || (record.status === 'won') === game.won, 'A saved game disagrees with its statistics.');
   }
   return { settings: parseSettings(raw.settings), meta, games, ledger };
 }
+
+/** Leaves anything damaged as it is, for the checks that follow to refuse. */
+const onTurtle = (entries: unknown) =>
+  isObject(entries)
+    ? Object.fromEntries(Object.entries(entries).map(([key, entry]) => [key, isObject(entry) ? { ...entry, layout: 'turtle' } : entry]))
+    : entries;
 
 export type Migration = (data: Raw) => Raw;
 /** MIGRATIONS[n] turns version n data into version n + 1. */
 export const MIGRATIONS: Readonly<Record<number, Migration>> = {
   // Version 2 added the relaxed and challenging kinds of game. Everything older reads the same.
   1: (data) => data,
+  // Version 3 added layouts. Every board before then was a Turtle.
+  2: (data) => ({ ...data, games: onTurtle(data.games), ledger: onTurtle(data.ledger) }),
 };
 
 export function migrate(data: Raw, from: number, to: number = SCHEMA_VERSION, steps = MIGRATIONS): Raw {

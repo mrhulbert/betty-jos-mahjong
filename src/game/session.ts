@@ -1,5 +1,6 @@
 import { below, type Rng } from '../engine/random';
-import { TURTLE, type SlotId } from '../engine/layout';
+import type { SlotId } from '../engine/layout';
+import { LAYOUTS, type LayoutId } from '../engine/layouts';
 import { isFree, type Pair } from '../engine/rules';
 import { tilesMatch, type TileId } from '../engine/tiles';
 import type { SaveStore } from '../storage/store';
@@ -21,6 +22,7 @@ export interface WinSummary extends Assistance {
   personalBest: boolean;
   elapsedMs: number;
   mode: Game['mode'];
+  layout: LayoutId;
   date: DateKey | null;
   /** A repeat win on a date that already has its result. */
   practice: boolean;
@@ -87,7 +89,7 @@ export class Session {
   onPlay: (play: PlayEvent) => void = () => {};
 
   constructor(private readonly deps: SessionDeps) {
-    const game = newRegularGame(deps.newId(), 'solvable', deps.rng);
+    const game = newRegularGame(deps.newId(), 'solvable', 'turtle', deps.rng);
     this.state = {
       ready: false,
       save: emptySave(),
@@ -140,7 +142,7 @@ export class Session {
   }
 
   private freshRegular(settings: Settings) {
-    return newRegularGame(this.deps.newId(), settings.futureDeals, this.deps.rng);
+    return newRegularGame(this.deps.newId(), settings.futureDeals, settings.futureLayout, this.deps.rng);
   }
 
   /** Makes a game the active board and saves it. */
@@ -312,7 +314,7 @@ export class Session {
 
   select(slot: SlotId) {
     const { ready, game, selected } = this.state;
-    if (!ready || game.won || game.paused || !isFree(TURTLE, game.current, slot)) return;
+    if (!ready || game.won || game.paused || !isFree(LAYOUTS[game.layout], game.current, slot)) return;
     if (selected === slot) return this.deselect();
     const tile = game.current[slot]!;
     if (selected !== null && tilesMatch(game.current[selected]!, tile)) return this.match(selected, slot);
@@ -361,10 +363,10 @@ export class Session {
       Object.values(save.ledger).some((r) => r.date === game.date && r.status === 'won' && r.seq < record.seq);
     const line = nextLine(personalBest ? BEST_LINES : CLEARED_LINES, save.meta.lastWinLine, (n) => below(this.deps.rng, n));
     const meta = { ...save.meta, lastWinLine: line };
-    const { hints, undos, shuffles, elapsedMs, mode, date } = game;
+    const { hints, undos, shuffles, elapsedMs, mode, layout, date } = game;
     this.set({
       save: { ...save, meta },
-      win: { line, personalBest, practice, hints, undos, shuffles, elapsedMs, mode, date },
+      win: { line, personalBest, practice, hints, undos, shuffles, elapsedMs, mode, layout, date },
     });
     this.write({ meta });
     this.onEvent({ type: 'win' });

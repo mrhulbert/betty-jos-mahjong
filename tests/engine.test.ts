@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
-  canShuffle, dailySeed, dealDaily, dealRandom, dealSolvable, findRemovalPath, pathClears, SEARCH_BUDGET, shuffleBoard,
+  canShuffle, dailySeed, dealDaily, dealRandom, dealSolvable, findRemovalPath, layPairs, pairUp, pathClears, SEARCH_BUDGET, shuffleBoard,
 } from '../src/engine/deal';
-import { buildLayout, TURTLE, type Layout } from '../src/engine/layout';
+import { buildLayout, TURTLE, type Layout, type Slot } from '../src/engine/layout';
 import { below, seededRng, shuffled } from '../src/engine/random';
 import { freeSlots, isFree, isLegalPair, legalPairs, removePair, tilesLeft, type Board } from '../src/engine/rules';
 import { FACES, matchGroup, TILE_COUNT, TILE_FACES, tilesMatch } from '../src/engine/tiles';
-import { VERIFIED_TURTLE_PATHS } from '../src/engine/verifiedPaths';
+import { LAYOUT_IDS, LAYOUTS, type LayoutId } from '../src/engine/layouts';
+import { VERIFIED_PATHS } from '../src/engine/verifiedPaths';
 import { addDays } from '../src/game/dates';
 import dailyFixtures from './fixtures/daily.json';
 
@@ -120,6 +121,49 @@ describe('legal pairs', () => {
   });
 });
 
+describe('the other layouts', () => {
+  const shapes = [
+    ['pyramid', [70, 40, 24, 8, 2], 10, 7, 38],
+    ['fortress', [66, 58, 20], 14, 8, 46],
+    ['butterfly', [92, 44, 8], 15, 8, 58],
+  ] as const;
+
+  it.each(shapes)('%s has 144 tiles in the right layers, all held up and none overlapping', (id, layers, columns, rows, free) => {
+    const { slots, ...layout } = LAYOUTS[id];
+    expect(layers.map((_, z) => slots.filter((s) => s.z === z).length)).toEqual(layers);
+    expect(slots).toHaveLength(144);
+    expect(layout).toMatchObject({ id, columns, rows });
+    expect(freeSlots(LAYOUTS[id], FULL)).toHaveLength(free);
+    const meet = (a: Slot, b: Slot) => Math.abs(a.x2 - b.x2) < 2 && Math.abs(a.y2 - b.y2) < 2;
+    for (const slot of slots) {
+      expect(slots.filter((other) => other.z === slot.z && meet(slot, other))).toEqual([slot]);
+      // Every quarter of a raised tile rests on a tile below it.
+      if (slot.z > 0) for (const dx of [0, 1]) for (const dy of [0, 1]) {
+        const [x, y] = [slot.x2 + dx, slot.y2 + dy];
+        expect(slots.some((s) => s.z === slot.z - 1 && x >= s.x2 && x < s.x2 + 2 && y >= s.y2 && y < s.y2 + 2)).toBe(true);
+      }
+    }
+  });
+
+  it.each(['pyramid', 'fortress', 'butterfly'] as const)('%s is the same on the left and the right', (id) => {
+    const { slots, columns } = LAYOUTS[id];
+    const places = (mirror: boolean) => slots.map((s) => [mirror ? (columns - 1) * 2 - s.x2 : s.x2, s.y2, s.z].join()).sort();
+    expect(places(true)).toEqual(places(false));
+  });
+
+  it('keeps every slot where saved games expect it', () => {
+    const digest = (id: LayoutId) => seededRng(LAYOUTS[id].slots.map((s) => [s.x2, s.y2, s.z].join()).join(' ')).next();
+    expect(Object.fromEntries(LAYOUT_IDS.map((id) => [id, digest(id)]))).toMatchInlineSnapshot(`
+      {
+        "butterfly": 3978212337,
+        "fortress": 820069245,
+        "pyramid": 2969611331,
+        "turtle": 765203107,
+      }
+    `);
+  });
+});
+
 describe('random numbers', () => {
   it('is frozen', () => {
     const rng = seededRng('turtle-v1|2027-01-01');
@@ -145,14 +189,14 @@ describe('random numbers', () => {
 });
 
 describe('deals', () => {
-  const expectSolved = (deal: ReturnType<typeof dealSolvable>) => {
+  const expectSolved = (deal: ReturnType<typeof dealSolvable>, id: LayoutId = 'turtle') => {
     expect(sortedTiles(deal.board)).toEqual([...FULL]);
     expect(deal.witness).toHaveLength(72);
-    expect(pathClears(TURTLE, deal.board, deal.witness)).toBe(true);
+    expect(pathClears(LAYOUTS[id], deal.board, deal.witness)).toBe(true);
   };
 
-  it('solves 1,000 solvable seeds', () => {
-    for (let i = 0; i < 1000; i++) expectSolved(dealSolvable(seededRng(`solvable-${i}`)));
+  it.each(LAYOUT_IDS)('solves 1,000 solvable seeds on the %s', (id) => {
+    for (let i = 0; i < 1000; i++) expectSolved(dealSolvable(id, seededRng(`solvable-${i}`)), id);
   }, 120_000);
 
   it('solves every daily date of leap year 2028', () => {
@@ -170,14 +214,18 @@ describe('deals', () => {
     expect(dailySeed('2028-02-29')).toBe('turtle-v1|2028-02-29');
   });
 
-  it('falls back to verified paths when the search budget runs out', () => {
-    expect(findRemovalPath(TURTLE, seededRng('x'), 10)).toBeNull();
-    for (const path of VERIFIED_TURTLE_PATHS) expect(new Set(path.flat()).size).toBe(144);
+  it.each(LAYOUT_IDS)('falls back to verified paths on the %s when the search budget runs out', (id) => {
+    expect(findRemovalPath(LAYOUTS[id], seededRng('x'), 10)).toBeNull();
+    expect(VERIFIED_PATHS[id]).toHaveLength(4);
+    for (const path of VERIFIED_PATHS[id]) {
+      expect(new Set(path.flat()).size).toBe(144);
+      expect(pathClears(LAYOUTS[id], layPairs(pairUp(seededRng('tiles')), path), path)).toBe(true);
+    }
     for (let i = 0; i < 40; i++) {
-      const deal = dealSolvable(seededRng(`fallback-${i}`), 0);
+      const deal = dealSolvable(id, seededRng(`fallback-${i}`), 0);
       expect(deal.usedFallback).toBe(true);
-      expectSolved(deal);
-      expect(deal.board).toEqual(dealSolvable(seededRng(`fallback-${i}`), 0).board);
+      expectSolved(deal, id);
+      expect(deal.board).toEqual(dealSolvable(id, seededRng(`fallback-${i}`), 0).board);
     }
     expect(SEARCH_BUDGET).toBe(4000);
   });
@@ -199,17 +247,18 @@ describe('deals', () => {
 });
 
 describe('shuffle', () => {
-  it('keeps holes and tiles, and always offers a move', () => {
+  it.each(LAYOUT_IDS)('keeps holes and tiles, and always offers a move on the %s', (id) => {
+    const layout = LAYOUTS[id];
     for (let i = 0; i < 200; i++) {
       const rng = seededRng(`shuffle-${i}`);
-      const { board, witness } = dealSolvable(rng);
+      const { board, witness } = dealSolvable(id, rng);
       let partial = board;
       for (const [a, b] of witness.slice(0, below(rng, 71))) partial = removePair(partial, a, b);
-      if (!canShuffle(TURTLE, partial)) continue;
-      const mixed = shuffleBoard(TURTLE, partial, rng)!;
+      if (!canShuffle(layout, partial)) continue;
+      const mixed = shuffleBoard(layout, partial, rng)!;
       expect(mixed.map((t) => t === null)).toEqual(partial.map((t) => t === null));
       expect(sortedTiles(mixed)).toEqual(sortedTiles(partial));
-      expect(legalPairs(TURTLE, mixed).length).toBeGreaterThan(0);
+      expect(legalPairs(layout, mixed).length).toBeGreaterThan(0);
     }
   }, 60_000);
 

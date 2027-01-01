@@ -225,7 +225,7 @@ test('backups move to a fresh profile, and bad files change nothing', async ({ p
   await button(fresh, 'Settings').click();
   const broken = JSON.parse(text);
   broken.data.games.regular.history.pop();
-  for (const bad of ['not a backup', '{}', JSON.stringify(broken), text.replace('"version":2', '"version":99')]) {
+  for (const bad of ['not a backup', '{}', JSON.stringify(broken), text.replace('"version":3', '"version":99')]) {
     await restore(fresh, bad);
     await expect(fresh.getByRole('alert')).toContainText('Nothing was changed.');
   }

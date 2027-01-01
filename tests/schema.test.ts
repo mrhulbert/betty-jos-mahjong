@@ -45,6 +45,11 @@ describe('backups', () => {
     ['an unknown tile set', (b) => (b.data.settings.tileSet = 'dominoes')],
     ['an unknown level', (b) => (b.data.settings.futureDeals = 'impossible')],
     ['a game of an unknown level', (b) => (b.data.games.regular.mode = 'impossible')],
+    ['an unknown layout', (b) => (b.data.settings.futureLayout = 'dragon')],
+    ['a game on an unknown layout', (b) => (b.data.games.regular.layout = 'dragon')],
+    ['moves made on another layout', (b) => (b.data.games.regular.layout = Object.values<any>(b.data.ledger).find((r) => r.date === null).layout = 'butterfly')],
+    ['a daily board that is not a Turtle', (b) => (b.data.games['daily:2027-01-10'].layout = 'pyramid')],
+    ['a result on a different layout from its game', (b) => (b.data.games.regular.layout = 'pyramid')],
     ['a volume out of range', (b) => (b.data.settings.volume = 7)],
     ['no games', (b) => delete b.data.games],
   ])('rejects %s', (_, change) => {
@@ -64,11 +69,15 @@ describe('migration', () => {
     expect(() => migrate({}, 1, 3, { 2: steps[2] })).toThrow(/can no longer be read/);
     expect(() => migrate({}, 4, 3, steps)).toThrow(/newer version/);
   });
-  it('reads a version 1 backup unchanged, so Solvable carries on as Classic', () => {
-    const old = JSON.parse(text);
-    expect(old.version).toBe(2);
-    expect(fromBackup(JSON.stringify({ ...old, version: 1 }))).toEqual(old.data);
-    expect(old.data.games.regular.mode).toBe('solvable');
+  it.each([1, 2])('reads a version %i backup as Turtle games, with Solvable carrying on as Classic', (version) => {
+    const now = JSON.parse(text);
+    expect(now.version).toBe(3);
+    const old = structuredClone(now);
+    for (const entry of [...Object.values<any>(old.data.games), ...Object.values<any>(old.data.ledger)]) delete entry.layout;
+    delete old.data.settings.futureLayout;
+    expect(() => fromBackup(JSON.stringify(old))).toThrow(InvalidSave);
+    expect(fromBackup(JSON.stringify({ ...old, version }))).toEqual(now.data);
+    expect(now.data.games.regular).toMatchObject({ mode: 'solvable', layout: 'turtle' });
   });
   it('keeps games and settings of every level', () => {
     for (const mode of REGULAR_MODES) {
