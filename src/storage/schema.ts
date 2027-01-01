@@ -1,8 +1,7 @@
-import { LAYOUT_IDS, tilesOn, type LayoutId } from '../engine/layouts';
+import { isLarge, LAYOUT_IDS, tilesOn, type LargeLayoutId, type LayoutId, type RegularLayoutId } from '../engine/layouts';
 import type { Board } from '../engine/rules';
 import { isDateKey, type DateKey } from '../game/dates';
 import { historyIsConsistent, REGULAR_MODES, saveKeyOf, type Game, type HistoryEntry, type Mode, type RegularMode, type SaveKey } from '../game/game';
-import { LARGE_TRIAL } from '../trial';
 import type { AttemptRecord, Ledger } from '../game/records';
 
 /** Raise this, and add a step to MIGRATIONS, whenever a stored shape changes. */
@@ -16,7 +15,9 @@ export interface Settings {
   /** Only how the tiles look. Games and records never depend on it. */
   tileSet: TileSet;
   futureDeals: RegularMode;
-  futureLayout: LayoutId;
+  futureLayout: RegularLayoutId;
+  /** The Big Game's own choice of layout. */
+  futureLarge: LargeLayoutId;
   highlight: boolean;
   cornerLabels: boolean;
   showTimer: boolean;
@@ -29,7 +30,8 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   tileSet: 'chinese',
   futureDeals: 'solvable',
-  futureLayout: LARGE_TRIAL ? 'great-turtle' : 'turtle',
+  futureLayout: 'turtle',
+  futureLarge: 'great-turtle',
   highlight: false,
   cornerLabels: true,
   showTimer: true,
@@ -154,16 +156,16 @@ export function parseRecord(raw: unknown): AttemptRecord {
 export function parseSettings(raw: unknown): Settings {
   need(isObject(raw), 'The saved settings are damaged.');
   const merged = { ...DEFAULT_SETTINGS, ...raw } as Raw;
-  const { tileSet, futureDeals, futureLayout, highlight, cornerLabels, showTimer, muted, volume, landscapeTipDismissed } = merged;
+  const { tileSet, futureDeals, futureLayout, futureLarge, highlight, cornerLabels, showTimer, muted, volume, landscapeTipDismissed } = merged;
   need(TILE_SETS.includes(tileSet as TileSet), 'The saved settings are damaged.');
-  need(isRegularMode(futureDeals) && isLayout(futureLayout), 'The saved settings are damaged.');
+  need(isRegularMode(futureDeals) && isLayout(futureLayout) && !isLarge(futureLayout) && isLayout(futureLarge) && isLarge(futureLarge), 'The saved settings are damaged.');
   need(isBool(highlight) && isBool(cornerLabels) && isBool(showTimer) && isBool(muted) && isBool(landscapeTipDismissed), 'The saved settings are damaged.');
   need(isTime(volume) && volume <= 1, 'The saved settings are damaged.');
-  return { tileSet: tileSet as TileSet, futureDeals, futureLayout, highlight, cornerLabels, showTimer, muted, volume, landscapeTipDismissed };
+  return { tileSet: tileSet as TileSet, futureDeals, futureLayout, futureLarge, highlight, cornerLabels, showTimer, muted, volume, landscapeTipDismissed };
 }
 
 function isSaveKey(value: unknown): value is SaveKey {
-  return value === 'regular' || (typeof value === 'string' && value.startsWith('daily:') && isDateKey(value.slice(6)));
+  return value === 'regular' || value === 'large' || (typeof value === 'string' && value.startsWith('daily:') && isDateKey(value.slice(6)));
 }
 
 export function parseMeta(raw: unknown): Meta {
@@ -204,12 +206,6 @@ const onTurtle = (entries: unknown) =>
     ? Object.fromEntries(Object.entries(entries).map(([key, entry]) => [key, isObject(entry) ? { ...entry, layout: 'turtle' } : entry]))
     : entries;
 
-/** The trial page first called its one large layout the Great Turtle, before a better turtle took the name. */
-const onGreatPyramid = (entries: unknown) =>
-  isObject(entries)
-    ? Object.fromEntries(Object.entries(entries).map(([key, entry]) => [key, isObject(entry) && entry.layout === 'great-turtle' ? { ...entry, layout: 'great-pyramid' } : entry]))
-    : entries;
-
 export type Migration = (data: Raw) => Raw;
 /** MIGRATIONS[n] turns version n data into version n + 1. */
 export const MIGRATIONS: Readonly<Record<number, Migration>> = {
@@ -217,8 +213,8 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
   1: (data) => data,
   // Version 3 added layouts. Every board before then was a Turtle.
   2: (data) => ({ ...data, games: onTurtle(data.games), ledger: onTurtle(data.ledger) }),
-  // Version 4 added the 288-tile layouts. Every save older than that, outside the trial page, reads the same.
-  3: (data) => ({ ...data, games: onGreatPyramid(data.games), ledger: onGreatPyramid(data.ledger) }),
+  // Version 4 added the Big Game. An older copy of the game could not read one, so it must not try.
+  3: (data) => data,
 };
 
 export function migrate(data: Raw, from: number, to: number = SCHEMA_VERSION, steps = MIGRATIONS): Raw {

@@ -15,7 +15,7 @@ describe('what is stored is always what is being played', () => {
       const actions = [
         () => w.matchOne(), () => w.matchOne(), () => w.matchOne(), () => w.pass(7),
         () => w.session.undo(), () => w.session.hint(), () => w.session.shuffle(), () => w.session.togglePause(),
-        () => w.session.restart(), () => w.session.newRegular(), () => w.session.openRegular(),
+        () => w.session.restart(), () => w.session.newGame('regular'), () => w.session.openGame('regular'), () => w.session.openGame('large'), () => w.session.newGame('large'),
         () => w.session.openDaily('2027-01-10'), () => w.session.openDaily('2027-01-08'),
         () => w.session.updateSettings({ volume: below(rng, 100) / 100 }),
         () => w.finish(),
@@ -23,7 +23,7 @@ describe('what is stored is always what is being played', () => {
       for (let i = 0; i < 80; i++) {
         w.store.failing = below(rng, 5) === 0;
         if (w.session.getState().pairs.length) actions[below(rng, actions.length)]!();
-        else w.session.newRegular();
+        else w.session.newGame('regular');
         if (w.store.failing) {
           if (below(rng, 2)) await w.session.flush();
           continue;
@@ -39,7 +39,7 @@ describe('what is stored is always what is being played', () => {
     await w.open();
     w.finish();
     await w.session.flush();
-    w.session.newRegular();
+    w.session.newGame('regular');
     await w.session.flush();
     w.store.sizes = [];
     w.session.updateSettings({ muted: true });

@@ -12,11 +12,17 @@ Settings offers three tile sets, Traditional Chinese, American Road Signs and Ba
 
 Regular games come in three levels, Relaxed, Classic and Challenging, plus Random. The level changes how forgiving the deal is, and a board at any of the three can always be solved.
 
-There are four layouts, the Turtle, Pyramid, Fortress and Butterfly. Each keeps its own statistics, and the Daily Game is always the Turtle.
+Regular games have four layouts, the Turtle, Pyramid, Fortress and Butterfly. Each keeps its own statistics, and the Daily Game is always the Turtle.
 
 | Pyramid | Fortress | Butterfly |
 |---|---|---|
 | ![Pyramid](docs/screenshots/pyramid.png) | ![Fortress](docs/screenshots/fortress.png) | ![Butterfly](docs/screenshots/butterfly.png) |
+
+The Big Game has 288 tiles, two full sets, and its own saved place beside the regular game. It has two layouts, the gentler Great Turtle and the harder Great Pyramid.
+
+| Great Turtle | Great Pyramid |
+|---|---|
+| ![Great Turtle](docs/screenshots/great-turtle.png) | ![Great Pyramid](docs/screenshots/great-pyramid.png) |
 
 ## Run it
 
@@ -41,9 +47,8 @@ Open the address that `preview` prints. Opening `index.html` straight from disk 
 | `npm run build` | Production files in `dist` |
 | `npm run preview` | Serves `dist` |
 | `npm run build:trial` | A copy in `dist-trial` for a claude.ai preview page, without offline play |
-| `npm run build:trial-288` | The same in `dist-trial-288`, opening on the 288-tile Great Turtle and offering the Great Pyramid, with saves of its own |
 | `npm run screenshots` | Redraws `docs/screenshots` |
-| `npm run levels` | Grades board patterns for Relaxed and Challenging again, in two to three minutes. Add a layout's name to grade only that one |
+| `npm run levels` | Grades board patterns for Relaxed and Challenging again, in two to three minutes for the four regular layouts and over ten more for the two large ones. Add a layout's name to grade only that one |
 | `npm run icons` | Redraws the PNG icons from `icon.svg` |
 
 Before the browser tests, run `npx playwright install` once.
@@ -81,7 +86,7 @@ Open it once from the new icon while online, then try it offline. On iPhone the 
 
 | Folder | Contents |
 |---|---|
-| `src/engine` | Tiles, the four layouts, rules, seeded numbers and deals. No browser code. |
+| `src/engine` | Tiles, the six layouts, rules, seeded numbers and deals. No browser code. |
 | `src/game` | One attempt, the session and its clock, records, dates and wording |
 | `src/storage` | Save format, checks, migration, backups and IndexedDB. `saving.ts` decides what to write and makes up for failed writes |
 | `src/themes` | The tile sets: names and finished pictures for the 42 faces |

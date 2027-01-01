@@ -2,7 +2,8 @@ import type { Page } from '@playwright/test';
 import { boardTiles, button, count, expect, findPair, open, tap, test } from './fixtures';
 
 const LAYOUTS = ['Pyramid', 'Fortress', 'Butterfly', 'Great Turtle', 'Great Pyramid'];
-const tiles = (layout: string) => (layout.startsWith('Great') ? 288 : 144);
+const isLarge = (layout: string) => layout.startsWith('Great');
+const tiles = (layout: string) => (isLarge(layout) ? 288 : 144);
 
 async function choose(page: Page, layout: string) {
   if (await button(page, 'Menu').isVisible()) await button(page, 'Menu').click();
@@ -10,7 +11,10 @@ async function choose(page: Page, layout: string) {
   await page.getByRole('radio', { name: new RegExp(`^${layout}`) }).check();
   await page.keyboard.press('Escape');
 }
-async function deal(page: Page) {
+/** Deals a new board of the right size. */
+async function deal(page: Page, layout: string) {
+  const other = button(page, isLarge(layout) ? 'Big Game' : 'Regular Game');
+  if (await other.isVisible()) await other.click();
   await button(page, 'New Game').click();
   const confirm = page.getByRole('dialog').getByRole('button', { name: 'New Game', exact: true });
   if (await confirm.isVisible()) await confirm.click();
@@ -24,7 +28,7 @@ test('each layout is chosen in Settings, dealt next, kept through a reload and c
     const before = await boardTiles(page);
     await choose(page, layout);
     expect(await boardTiles(page)).toEqual(before);
-    await deal(page);
+    await deal(page, layout);
     await expect(name).toHaveText(layout);
     await expect(count(page, 'Tiles')).toHaveText(String(tiles(layout)));
     for (const slot of await findPair(page)) await tap(page, slot);
@@ -51,7 +55,7 @@ test('every layout fits, and every free tile can be tapped, at every size', asyn
   for (const layout of LAYOUTS) {
     await page.setViewportSize({ width: 1280, height: 800 });
     await choose(page, layout);
-    await deal(page);
+    await deal(page, layout);
     await expect(page.locator('.layout-name')).toHaveText(layout);
     for (const [width, height] of [[1440, 900], [1024, 700], [844, 390], [390, 844], [360, 740], [320, 568]] as const) {
       await page.setViewportSize({ width, height });
@@ -71,4 +75,25 @@ test('every layout fits, and every free tile can be tapped, at every size', asyn
       }), { message: `${layout} at ${width} by ${height}` }).toEqual([]);
     }
   }
+});
+
+test('the Big Game and the regular game each wait where they were left', async ({ page }) => {
+  await open(page);
+  for (const slot of await findPair(page)) await tap(page, slot);
+  const regular = await boardTiles(page);
+  await button(page, 'Big Game').click();
+  await expect(page.locator('.mode')).toHaveText('ClassicGreat TurtleRegular Game');
+  await expect(count(page, 'Tiles')).toHaveText('288');
+  for (const slot of await findPair(page)) await tap(page, slot);
+  const large = await boardTiles(page);
+  await button(page, 'New Game').click();
+  await expect(page.getByRole('dialog')).toContainText('Your Regular Game stays as you left it.');
+  await button(page, 'Keep Playing').click();
+  await page.reload();
+  await expect(count(page, 'Tiles')).toHaveText('286');
+  expect(await boardTiles(page)).toEqual(large);
+  await button(page, 'Regular Game').click();
+  expect(await boardTiles(page)).toEqual(regular);
+  await button(page, 'Big Game').click();
+  expect(await boardTiles(page)).toEqual(large);
 });

@@ -10,9 +10,13 @@ Unlimited Undo restores exact previous positions and faces, including across shu
 
 Start timing on first successful tile selection. Pause manually, while hidden, closed or in menus and dialogs. Resume only when all pause reasons clear. Hide timer independently. Stop on the last pair. Show the win dialog once, then offer Play Again and View Statistics.
 
+## Big Game
+
+Offer a second undated game of 288 tiles, two full sets, so every ordinary tile comes eight times and each family has eight members. A button beside the name of the game goes to it and back. It keeps its own saved board, so neither size ever replaces the other. Settings offers its two layouts, the Great Turtle (default, gentler) and the Great Pyramid (harder). The kind of game applies to both sizes. New Game deals the size in play, and from a daily board a regular one. Everything else follows regular play. The Daily Game stays at 144 tiles.
+
 ## Daily Game
 
-Use a calendar button with today's gold completion check. Give today a dated solvable Turtle regardless of regular mode or layout. Allow switching among regular, today and any earlier date without losing any board. Keep one regular save and independent dated saves. Allow finishing yesterday after midnight. Refresh today at local midnight and on focus without replacing the open board. Never offer future dates.
+Use a calendar button with today's gold completion check. Give today a dated solvable Turtle regardless of regular mode or layout. Allow switching among regular, today and any earlier date without losing any board. Keep one regular save, one Big Game save and independent dated saves. Allow finishing yesterday after midnight. Refresh today at local midnight and on focus without replacing the open board. Never offer future dates.
 
 Show a monthly calendar with distinct accessible states for completed, in progress, available and future dates. Track unique daily completions, current and longest streak, best daily time and assistance per result. Allow unlimited hints, undo, shuffle and restart. Late completions fill the calendar but cannot repair streaks. No countdowns, rewards, notifications or pressure.
 

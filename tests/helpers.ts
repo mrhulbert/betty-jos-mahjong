@@ -73,6 +73,7 @@ export class World {
 
   /** Plays to an empty board along the deal's known solution or by shuffling and undoing. */
   finish(seconds = 1) {
+    if (this.game.paused) this.session.togglePause();
     this.pass(0);
     let guard = 0;
     while (!this.game.won) {

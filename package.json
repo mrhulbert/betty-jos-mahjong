@@ -1,6 +1,6 @@
 {
   "name": "betty-jos-mahjong",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "private": true,
   "type": "module",
   "description": "A relaxing single-player Mahjong Solitaire game, made to honor Betty Jo.",
@@ -19,8 +19,7 @@
     "icons": "node scripts/make-icons.mjs",
     "test:e2e:all": "playwright test",
     "screenshots": "SCREENSHOTS=1 playwright test --project=chromium screenshots",
-    "build:trial": "tsc --noEmit && vite build --mode trial",
-    "build:trial-288": "tsc --noEmit && vite build --mode trial-288"
+    "build:trial": "tsc --noEmit && vite build --mode trial"
   },
   "dependencies": {
     "react": "^19.3.1",

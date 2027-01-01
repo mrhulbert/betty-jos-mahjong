@@ -10,7 +10,7 @@ import type { PlayEvent } from '../counting';
 import { localDate, type DateKey } from './dates';
 import {
   availablePairs, dailyKey, hasProgress, isAssisted, matchPair, newDailyGame, newRegularGame, restart, saveKeyOf, shuffleCanHelp,
-  shuffleTiles, undo, type Assistance, type Game, type SaveKey,
+  shuffleTiles, undo, type Assistance, type Game, type SaveKey, type Size,
 } from './game';
 import { BEST_LINES, CLEARED_LINES, nextLine } from './messages';
 import { isPersonalBest, recordFor, type AttemptRecord } from './records';
@@ -124,14 +124,14 @@ export class Session {
       const game = save.games[key];
       return game && !game.won ? game : null;
     };
-    const game = open(save.meta.activeKey) ?? open('regular') ?? this.freshRegular(save.settings);
+    const game = open(save.meta.activeKey) ?? open('regular') ?? this.fresh('regular', save.settings);
     this.resetClock();
     this.set({ ready: true, save, win: null });
     this.show(game);
   }
 
-  private freshRegular(settings: Settings) {
-    return newRegularGame(this.deps.newId(), settings.futureDeals, settings.futureLayout, this.deps.rng);
+  private fresh(size: Size, settings: Settings) {
+    return newRegularGame(this.deps.newId(), settings.futureDeals, size === 'large' ? settings.futureLarge : settings.futureLayout, this.deps.rng);
   }
 
   /** Makes a game the active board and saves it. */
@@ -399,20 +399,21 @@ export class Session {
     this.show(restart(game, this.deps.newId()));
   }
 
-  newRegular() {
+  /** Deals a new undated board of this size. The other size, and every daily board, stays as it was left. */
+  newGame(size: Size) {
     this.leave();
-    this.abandon(this.state.save.games.regular);
+    this.abandon(this.state.save.games[size]);
     this.set({ win: null });
-    this.show(this.freshRegular(this.state.save.settings));
+    this.show(this.fresh(size, this.state.save.settings));
   }
 
-  /** Returns to the regular board as it was left, or deals one if there is none to return to. */
-  openRegular() {
-    const regular = this.state.save.games.regular;
-    if (!regular || regular.won) return this.newRegular();
+  /** Returns to the undated board of this size as it was left, or deals one if there is none to return to. */
+  openGame(size: Size) {
+    const game = this.state.save.games[size];
+    if (!game || game.won) return this.newGame(size);
     this.leave();
     this.set({ win: null });
-    this.show(regular);
+    this.show(game);
   }
 
   openDaily(date: DateKey) {

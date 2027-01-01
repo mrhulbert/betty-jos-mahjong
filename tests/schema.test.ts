@@ -26,27 +26,30 @@ describe('backups', () => {
     expect(fromBackup(text)).toEqual(JSON.parse(text).data);
   });
 
-  it('reads back a 288-tile game, and refuses one that is a set short', async () => {
+  it('keeps a Big Game beside the regular one, and refuses one in the wrong place', async () => {
     const w = new World('two sets');
     await w.open();
-    w.session.updateSettings({ futureLayout: 'great-pyramid', futureDeals: 'relaxed' });
-    w.session.newRegular();
+    w.matchOne();
+    w.session.updateSettings({ futureLarge: 'great-pyramid', futureDeals: 'relaxed' });
+    w.session.openGame('large');
     w.matchOne();
     w.session.shuffle();
     w.matchOne();
     const backup = JSON.parse(await w.session.exportBackup());
-    const { regular } = backup.data.games;
-    expect(regular.original).toHaveLength(288);
-    // No graded patterns yet, so it is recorded as the Classic deal it really is.
-    expect(regular.mode).toBe('solvable');
+    expect(backup.data.games.large).toMatchObject({ layout: 'great-pyramid', mode: 'relaxed' });
+    expect(backup.data.games.large.original).toHaveLength(288);
+    expect(backup.data.meta.activeKey).toBe('large');
     expect(fromBackup(JSON.stringify(backup))).toEqual(backup.data);
-    const old = structuredClone(backup);
-    // As the trial page saved it, when this layout had the other's name.
-    old.version = 3;
-    for (const entry of [old.data.games.regular, ...Object.values<any>(old.data.ledger)]) if (entry.layout === 'great-pyramid') entry.layout = 'great-turtle';
-    expect(fromBackup(JSON.stringify(old)).games.regular!.layout).toBe('great-pyramid');
-    regular.layout = 'turtle';
-    expect(() => fromBackup(JSON.stringify(backup))).toThrow(InvalidSave);
+    for (const change of [
+      (b: any) => (b.data.games.large.layout = 'turtle'),
+      (b: any) => (b.data.games = { regular: b.data.games.large }),
+      (b: any) => (b.data.settings.futureLayout = 'great-turtle'),
+      (b: any) => (b.data.settings.futureLarge = 'turtle'),
+    ]) {
+      const bad = structuredClone(backup);
+      change(bad);
+      expect(() => fromBackup(JSON.stringify(bad))).toThrow(InvalidSave);
+    }
   });
 
   it.each<[string, (b: any) => void]>([

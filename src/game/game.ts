@@ -1,7 +1,7 @@
 import { canShuffle, dealDaily, dealRandom, dealSolvable, generatorFor, shuffleBoard } from '../engine/deal';
 import type { SlotId } from '../engine/layout';
-import { LAYOUTS, tilesOn, type LayoutId } from '../engine/layouts';
-import { dealLevel, hasLevels } from '../engine/levels';
+import { isLarge, LAYOUTS, tilesOn, type LayoutId } from '../engine/layouts';
+import { dealLevel } from '../engine/levels';
 import type { Rng } from '../engine/random';
 import { isLegalPair, legalPairs, removePair, tilesLeft, type Board, type Pair } from '../engine/rules';
 import type { TileId } from '../engine/tiles';
@@ -15,8 +15,10 @@ export const REGULAR_MODES = ['relaxed', 'solvable', 'challenging', 'random'] as
 export type RegularMode = (typeof REGULAR_MODES)[number];
 export type Mode = RegularMode | 'daily';
 
-/** One regular board, plus one board per calendar date. */
-export type SaveKey = 'regular' | `daily:${DateKey}`;
+/** The two undated games, 144 tiles and 288. Each keeps its own place. */
+export type Size = 'regular' | 'large';
+/** One regular board, one Big Game, and one board per calendar date. */
+export type SaveKey = Size | `daily:${DateKey}`;
 export const dailyKey = (date: DateKey): SaveKey => `daily:${date}`;
 
 export type HistoryEntry =
@@ -73,24 +75,21 @@ function newAttempt(id: string, mode: Mode, date: DateKey | null, layout: Layout
   };
 }
 
-/** What a layout can really deal. Without graded patterns, the levels on either side of Classic become Classic. */
-export const modeOn = (layout: LayoutId, mode: RegularMode): RegularMode => (hasLevels(layout) || mode === 'random' ? mode : 'solvable');
-
 function dealRegular(mode: RegularMode, layout: LayoutId, rng: Rng): Board {
   if (mode === 'random') return dealRandom(rng, tilesOn(layout));
-  return (mode === 'solvable' || !hasLevels(layout) ? dealSolvable(layout, rng) : dealLevel(layout, mode, rng)).board;
+  return (mode === 'solvable' ? dealSolvable(layout, rng) : dealLevel(layout, mode, rng)).board;
 }
 
 export function newRegularGame(id: string, mode: RegularMode, layout: LayoutId, rng: Rng): Game {
-  const dealt = modeOn(layout, mode);
-  return newAttempt(id, dealt, null, layout, dealRegular(dealt, layout, rng));
+  return newAttempt(id, mode, null, layout, dealRegular(mode, layout, rng));
 }
 
 export function newDailyGame(id: string, date: DateKey): Game {
   return newAttempt(id, 'daily', date, 'turtle', dealDaily(date).board);
 }
 
-export const saveKeyOf = (game: Game): SaveKey => (game.date === null ? 'regular' : dailyKey(game.date));
+export const sizeOf = (game: Game): Size => (isLarge(game.layout) ? 'large' : 'regular');
+export const saveKeyOf = (game: Game): SaveKey => (game.date === null ? sizeOf(game) : dailyKey(game.date));
 export const isAssisted = (a: Assistance) => a.hints + a.undos + a.shuffles > 0;
 /** Something the player would lose by leaving this deal. */
 export const hasProgress = (game: Game) => !game.won && (game.started || game.history.length > 0);

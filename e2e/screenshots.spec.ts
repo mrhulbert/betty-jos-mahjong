@@ -21,17 +21,18 @@ for (const [name, width, height] of [['desktop', 1440, 900], ['narrow-laptop', 1
 
 test('layouts', async ({ page }) => {
   await open(page);
-  for (const layout of ['Pyramid', 'Fortress', 'Butterfly']) {
+  for (const layout of ['Pyramid', 'Fortress', 'Butterfly', 'Great Turtle', 'Great Pyramid']) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.locator('nav').getByRole('button', { name: 'Settings' }).click();
-    await page.getByRole('radio', { name: layout }).check();
+    await page.getByRole('radio', { name: new RegExp(`^${layout}`) }).check();
     await page.keyboard.press('Escape');
+    if (layout === 'Great Turtle') await button(page, 'Big Game').click();
     await button(page, 'New Game').click();
     await page.mouse.move(2, 2);
     for (const [suffix, width, height] of [['', 1440, 900], ['-phone-upright', 390, 844], ['-phone-sideways', 844, 390]] as const) {
       await page.setViewportSize({ width, height });
       await page.waitForTimeout(300);
-      await shoot(page, `${layout.toLowerCase()}${suffix}`);
+      await shoot(page, `${layout.toLowerCase().replace(' ', '-')}${suffix}`);
     }
   }
 });
