@@ -2,20 +2,20 @@
 .tile-art { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .tile-face { fill: none; }
 
-/* One warm light from the upper left. Higher layers throw longer, softer shadows. */
+/* One warm light from the upper left. Every level throws the same kind of shadow, a little longer as it rises. */
 .shadows { position: absolute; inset: 0; pointer-events: none; }
 .tile-shadow {
   position: absolute; border-radius: calc(var(--u) * 8px); background: rgb(20 14 2 / 0.5);
   box-shadow:
-    calc(var(--u) * -10px) calc(var(--u) * -10px) calc(var(--u) * 6px) rgb(28 18 2 / 0.5), /* the gap around a raised face */
-    0 0 calc(var(--u) * 5px) rgb(20 14 2 / 0.42),
-    calc(var(--u) * var(--cast)) calc(var(--u) * var(--cast) * 1.15) calc(var(--u) * var(--soft)) rgb(12 10 2 / var(--dark));
+    calc(var(--u) * -10px) calc(var(--u) * -10px) calc(var(--u) * 7px) rgb(28 18 2 / 0.6), /* the gap around a raised face */
+    calc(var(--u) * 2px) calc(var(--u) * 2px) calc(var(--u) * 4px) rgb(16 11 2 / 0.7), /* tight against the base */
+    calc(var(--u) * var(--cast)) calc(var(--u) * var(--cast) * 1.1) calc(var(--u) * var(--soft)) rgb(14 10 2 / var(--dark));
 }
-.shadows-0 { --cast: 5px; --soft: 9px; --dark: 0.5; }
-.shadows-1 { --cast: 7px; --soft: 12px; --dark: 0.46; }
-.shadows-2 { --cast: 9px; --soft: 15px; --dark: 0.43; }
-.shadows-3 { --cast: 11px; --soft: 18px; --dark: 0.4; }
-.shadows-4 { --cast: 13px; --soft: 21px; --dark: 0.38; }
+.shadows-0 { --cast: 8px; --soft: 11px; --dark: 0.6; }
+.shadows-1 { --cast: 12px; --soft: 13px; --dark: 0.6; }
+.shadows-2 { --cast: 13px; --soft: 14px; --dark: 0.6; }
+.shadows-3 { --cast: 14px; --soft: 15px; --dark: 0.6; }
+.shadows-4 { --cast: 15px; --soft: 16px; --dark: 0.6; }
 
 /* Selected: solid gold with a dark edge. Hinted: broken blue. Shape differs as well as colour. */
 .tile-mark rect { fill: none; }
