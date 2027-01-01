@@ -93,13 +93,14 @@ test('shows nothing without the password', async () => {
   }
 });
 
+// The limits reset on the minute, so send enough to pass them even if one goes by midway.
 test('slows down password guessing and floods', async () => {
   const guesses = [];
-  for (let n = 0; n < 7; n++) guesses.push((await signIn('wrong')).status);
-  assert.equal(guesses.at(-1), 429);
+  for (let n = 0; n < 11; n++) guesses.push((await signIn('wrong')).status);
+  assert.ok(guesses.includes(429));
   const flood = [];
-  for (let n = 0; n < 62; n++) flood.push((await count({ event: 'visit' }, { from: '192.0.2.9' })).status);
-  assert.equal(flood.at(-1), 429);
+  for (let n = 0; n < 121; n++) flood.push((await count({ event: 'visit' }, { from: '192.0.2.9' })).status);
+  assert.ok(flood.includes(429));
 });
 
 test('stays closed until a password is set', async () => {

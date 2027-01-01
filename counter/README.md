@@ -19,6 +19,8 @@ Anyone determined could send made-up counts, because the game has no accounts. L
 3. In the Worker's Settings, under Variables and Secrets, add a Secret named `SCOREBOARD_PASSWORD`. Use a long password you use nowhere else. Deploy.
 4. Open the Worker's `workers.dev` address and sign in. Each device stays signed in for a year. Changing the password signs every device out.
 
+Cloudflare should publish the scoreboard again each time this folder changes on the production branch. If the page looks out of date after a merge, check the Worker's Settings, Build: the branch must be this repository's default branch and the root directory `counter`. Build history is under Deployments.
+
 The password lives only in Cloudflare. Never put it in this repository.
 
 `GAME_ORIGIN` in `wrangler.jsonc` is the one site whose games are counted. Change it if the game moves.
