@@ -29,7 +29,7 @@ interface TileArtProps {
   layer?: number;
 }
 
-const faceBox = { x: 0.5 - DEPTH, y: 0.5 - DEPTH, width: CELL_W - 1, height: CELL_H - 1, rx: 8 };
+const faceBox = { x: 0.5 - DEPTH, y: 0.5 - DEPTH, width: CELL_W - 3, height: CELL_H - 3, rx: 8 };
 /** The tile's outline: its face, its base, and the sides between them. */
 const SOLID = 'M-2 -9H42Q49 -9 49 -2L59 8V72Q59 79 52 79H8L-9 62V-2Q-9 -9 -2 -9Z';
 
