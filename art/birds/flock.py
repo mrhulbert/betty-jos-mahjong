@@ -124,6 +124,7 @@ def done(c, eye, flip=False, move=(0, 0)):
     if flip: c.flip()
     for x, y, r, look in eye: c.eye(60 - x if flip else x, y, r, **look)
     if move != (0, 0): c.move(*move)
+    c.fit()
     return c.finish()
 
 
@@ -283,10 +284,10 @@ def prothonotary_warbler(S=24):
         c.piece([(20, 69, 1), (22, 62), (25, 57.5), (29, 56.4), (33.5, 57.5), (37, 62), (41, 69, 1)], 2.1, "#7a5a40", .8, gloss=.25, mark=lambda X, Y, col: col * (1 + .28 * np.sin(X * 3.3 + np.sin(Y * .6)))[..., None])
         c.piece([(45, 68.6, 1), (46.5, 62), (48.6, 59), (51, 62), (53, 68.6, 1)], 1.5, "#70523a", .7, gloss=.25, mark=lambda X, Y, col: col * (1 + .28 * np.sin(X * 3.3))[..., None])
         for x, y in ((10, 66), (15, 69.6), (7.5, 70)): c.tube([(x - 1, y), (x + 1, y)], [1., 1.], "#5f9a34", .9, round_=.4)
-    return songbird(S, 35, dict(body="#ffb800", k=1.0, at=(29.5, 35.5), tilt=-8, slim=.92, head=.95, washes=[(BACK, "#8c9420", 1.), (RUMP, "#7d8a96", 1.), (VENT, "#fdf6e4", .9), (BREAST, "#ffc400", 1)], mantle="#98a01e",
+    return songbird(S, 35, dict(body="#ffcc00", k=1.0, at=(29.5, 35.5), tilt=-8, slim=.92, head=.95, washes=[(BACK, "#8c9420", 1.), (RUMP, "#7d8a96", 1.), (VENT, "#fdf6e4", .9), (BREAST, "#ffd400", 1)], mantle="#98a01e",
         wing=dict(quills=("#4f6478", "#5a7086"), coverts=("#6c8399", "#61788e"), lesser="#788fa4", edge=("#9db2c4", .7), covert_edge=("#a9bccc", .6), lesser_edge=("#a9bccc", .5)),
         tail=dict(length=14, colors=("#566b80", "#4a5e72"), edge=("#dfe6ea", .6)), feet=dict(at=((27, 57.2), (32, 57.2)), color="#2c2c30"),
-        face=["#ffb400"], bill=straight(.85, .3, .05), bill_color="#1c1a1a", eye=1.55), swamp)
+        face=["#ffc800"], bill=straight(.85, .3, .05), bill_color="#1c1a1a", eye=1.55), swamp)
 
 
 def indigo_bunting(S=24):
@@ -337,7 +338,7 @@ def northern_mockingbird(S=24):
         twig(c, seed=13)
         for x, y in ((11, 68.6), (14.5, 69.4), (50, 67.6), (53, 66.4)): c.tube([(x, y), (x + .05, y)], [1.35, 1.35], "#d42a1c", .8, gloss=1)
     white = lambda c, at, k: [c.feather(*at(.30 + .02 * i, .5 - .16 * i), np.arctan2(1, 1) * 0 + rad(36), 5 * k, 2.2 * k, "#fdfaf2", z=1., lift=.3) for i in range(5)]
-    return songbird(S, 39, dict(body="#dcd7cc", k=.9, at=(25, 41), tilt=-4, slim=.86, head=.92, washes=[(BACK, "#8e8a84", .9), (RUMP, "#8a8680", .9), (BREAST, "#e4dfd4", 1.3), (BELLY, "#f3eee2", 1.4)], mantle="#95918a",
+    return songbird(S, 39, dict(body="#dcd7cc", k=.99, at=(25.4, 38.4), tilt=-4, slim=.86, head=.92, washes=[(BACK, "#8e8a84", .9), (RUMP, "#8a8680", .9), (BREAST, "#e4dfd4", 1.3), (BELLY, "#f3eee2", 1.4)], mantle="#95918a",
         wing=dict(quills=("#2f2c2a", "#3a3634"), coverts=("#57534f", "#4c4845"), lesser="#837f79", edge=("#8f8a82", .6), covert_edge=("#fbf8f0", 1.), lesser_edge=("#f4f0e6", .8)), patch=white,
         tail=dict(length=23, angle=-34, width=3.6, colors=("#fbf8f0", "#24211f", "#2c2927", "#24211f", "#fbf8f0"), spread=13), feet=dict(at=((26, 60.3), (32, 60.5)), color="#3a3432", thick=.6),
         face=["#9a968f", (THROAT, "#ece7dc", .4), ([(-1.1, -.1), (-.3, -.12), (.1, .05), (-.4, .12), (-1.1, .15)], "#4c4744", .18)], bill=straight(.66, .3, .12), bill_color="#1e1b1a", iris="#e0a020", pupil=.55, eye=1.25), yaupon)
@@ -453,7 +454,7 @@ def northern_flicker(S=24):
     tan, grey = "#c39a68", "#8f9298"; dots = spots("#15110f", .30, .62)
     return songbird(S, 48, dict(body="#f0dcb4", k=1.02, at=(29, 39), tilt=34, head_at=(19.4, 17.8), pitch=-8, washes=[(BACK, tan, .7), (RUMP, "#fdf8ee", .6)], mantle=tan, mantle_look=dict(pattern=bars("#1b1511", 1.5, .2)),
         body_vary=lambda one: (lambda x, y: dict(pattern=dots) if np.hypot(x - one(33, 30)[0], y - one(33, 30)[1]) > 6 else None),
-        patch=lambda c, at, k: [c.feather(*q, rad(a), 5, 3, "#0f0d0d", z=1.2, lift=.45) for q, a in (((16.2, 27.6), 105), ((18.6, 28.8), 95), ((21, 29), 82), ((17.4, 29.6), 100), ((19.8, 30.4), 88))],
+        patch=lambda c, at, k: [c.feather(*q, rad(a), 4.4, 2.8, "#0f0d0d", z=.8, lift=.45) for q, a in (((18.6, 27.4), 92), ((20.6, 28.2), 86), ((22.6, 28), 78), ((24.4, 27), 70), ((21.6, 29.2), 82))],
         wing=dict(quills=("#4a3c2e", "#56462f"), coverts=(tan, "#b48c5c"), lesser="#c8a06e", edge=("#f0b420", .9), quill_mark=bars("#1b1511", 6, .18), covert_mark=bars("#1b1511", 2.5, .2), lesser_mark=bars("#1b1511", 1.6, .2)),
         tail=dict(length=18, width=3.7, colors=("#1a1513", "#2a221c"), edge=("#f4b81c", .9), point=.8), feet=dict(at=((15.5, 44), (16, 53)), color="#7a7c80", thick=.7),
         face=["#cfa276", (CAP, grey, .25), (NAPE, grey, .25), ([(.85, -.55), (1.25, -.4), (1.25, .05), (.9, .05)], "#e0180f", .12), ([(-1, .28), (-.5, .24), (-.05, .5), (-.1, .74), (-.6, .62), (-1, .5)], "#120f0f", .1)],

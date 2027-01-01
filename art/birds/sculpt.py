@@ -4,7 +4,7 @@ All sizes are in tile units. The face of a tile is 60 by 80, and angles run cloc
 """
 import numpy as np
 from PIL import Image, ImageDraw
-from scipy.ndimage import distance_transform_edt as edt, gaussian_filter as blur, zoom
+from scipy.ndimage import affine_transform, distance_transform_edt as edt, gaussian_filter as blur, zoom
 from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import spsolve
 from scipy.spatial import cKDTree
@@ -235,6 +235,17 @@ class Carving:
         """Turns the carving to face the other way."""
         for k in ("form", "h", "on", "color", "sheen", "gloss", "paint"):
             setattr(self, k, getattr(self, k)[:, ::-1].copy())
+
+    def fit(self, side=3, top=5, most=1.12):
+        """Centers the carving and sizes it to fill the tile, clear of the rounded edges."""
+        ys, xs = np.where(self.on > .5); S = self.S; H, W = self.on.shape
+        x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+        k = min((W - 2 * side * S) / (x1 - x0), (H - 2 * top * S) / (y1 - y0), most)
+        at = ((y0 + y1 - H / k) / 2, (x0 + x1 - W / k) / 2)
+        for name in ("h", "on", "color", "sheen", "gloss"):
+            a = getattr(self, name); one = lambda b: affine_transform(b, (1 / k, 1 / k), at, order=1, mode="constant")
+            setattr(self, name, one(a) if a.ndim == 2 else np.dstack([one(a[..., i]) for i in range(3)]))
+        self.on = (self.on > .5).astype(np.float32); self.color = np.clip(self.color, 0, 1)
 
     def finish(self):
         """An old dark wash settles in every groove, as on a hand-painted carving."""

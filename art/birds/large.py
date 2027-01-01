@@ -63,7 +63,7 @@ def bald_eagle(S=24):
 def swallow_tailed_kite(S=24):
     """Seen from below as it wheels: white body, black flight feathers and the long forked tail."""
     c = Carving(52, S); white, black = "#fffdf6", "#14161c"
-    for i, (x, y, w) in enumerate(((13, 66, 9), (48, 13, 9))):  # thin clouds
+    for i, (x, y, w) in enumerate(((13, 66, 9), (44, 5, 8))):  # thin clouds
         c.piece([(x - w, y + 1.4), (x - w * .5, y - 1.2), (x, y - 2.6), (x + w * .5, y - 1), (x + w, y + 1.4), (x, y + 2.2)], .8, "#b8d4e4", 0, gloss=.3)
     bx, by = 28.4, 31; ang = 58; u = np.array([np.cos(rad(ang)), np.sin(rad(ang))]); v = np.array([-u[1], u[0]])
     at = lambda a, b: tuple(np.array([bx, by]) + u * a + v * b)
