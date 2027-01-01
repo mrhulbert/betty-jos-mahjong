@@ -1,6 +1,9 @@
 /** In the order the page lists them. Classic is stored as solvable, its name before there were levels. */
 export const MODES = ['relaxed', 'solvable', 'challenging', 'random', 'daily'] as const;
 export type Mode = (typeof MODES)[number];
+/** Modes the 288-tile Big Game can have. The Daily Game is always the regular size. */
+export const BIG_MODES = ['relaxed', 'solvable', 'challenging', 'random'] as const;
+export type BigMode = (typeof BIG_MODES)[number];
 
 /** Whole days since this browser last opened the game. Anything past LONG_AGO is sent as LONG_AGO. */
 export type Away = number | 'new';
@@ -8,12 +11,13 @@ export const LONG_AGO = 31;
 
 /**
  * Everything the game ever sends. Nothing in it says who is playing. "mine" marks the
- * owner's own devices, and is missing from copies of the game older than that.
+ * owner's own devices, and is missing from copies of the game older than that. "big" is
+ * sent only for a Big Game.
  */
 export type PlayEvent = { mine?: boolean } & (
   | { event: 'visit'; away?: Away }
-  | { event: 'start'; mode: Mode }
-  | { event: 'win'; mode: Mode; ms: number; helped: boolean }
+  | { event: 'start'; mode: Mode; big?: true }
+  | { event: 'win'; mode: Mode; big?: true; ms: number; helped: boolean }
   /** This device was counted as another player, and is really the owner's. */
   | { event: 'claim' }
 );
@@ -30,7 +34,7 @@ export function readEvent(text: string): PlayEvent | null {
     return null;
   }
   if (typeof value !== 'object' || value === null) return null;
-  const { event, mode, ms, helped, mine, away } = value as Record<string, unknown>;
+  const { event, mode, ms, helped, mine, away, big } = value as Record<string, unknown>;
   if (mine !== undefined && typeof mine !== 'boolean') return null;
   const whose = mine === undefined ? {} : { mine };
   if (event === 'claim') return { event, mine: true };
@@ -41,8 +45,10 @@ export function readEvent(text: string): PlayEvent | null {
   }
   const known = MODES.find((m) => m === mode);
   if (!known) return null;
-  if (event === 'start') return { event, ...whose, mode: known };
+  if (big !== undefined && (big !== true || known === 'daily')) return null;
+  const size: { big?: true } = big ? { big: true } : {};
+  if (event === 'start') return { event, ...whose, ...size, mode: known };
   if (event !== 'win' || typeof helped !== 'boolean') return null;
   if (typeof ms !== 'number' || !Number.isInteger(ms) || ms < SHORTEST_WIN || ms > LONGEST_WIN) return null;
-  return { event, ...whose, mode: known, ms, helped };
+  return { event, ...whose, ...size, mode: known, ms, helped };
 }
