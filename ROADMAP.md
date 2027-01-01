@@ -16,13 +16,17 @@ Relaxed, Classic and Challenging change how forgiving a regular deal is and noth
 
 ## Layouts (added in 1.4)
 
-Pyramid, Fortress and Butterfly join the Turtle for regular games, each with its own fallback paths, graded levels and statistics. The Daily Game stays on the Turtle so every date keeps its board. The larger 288-tile game comes later, with layouts of its own.
+Pyramid, Fortress and Butterfly join the Turtle for regular games, each with its own fallback paths, graded levels and statistics. The Daily Game stays on the Turtle so every date keeps its board.
 
 ## Third theme • Backyard birds (added in 1.5)
 
 34 single birds need an exact twin. The two families of four are hummingbirds (for flowers, marked HUMMER) and owls (for seasons, marked OWL). The birds are carved by code in `art/birds`.
 
-## Table colors and wood tiles (added in 1.6)
+## Big Game (added in 1.6)
+
+Two full sets, 288 tiles, on the Great Turtle and the Great Pyramid, with its own saved place, graded levels and statistics. Its layouts stay within the Turtle's width and height, so the tiles are as readable on a phone.
+
+## Table colors and wood tiles (added in 1.7)
 
 Navy, burgundy and charcoal felt join emerald, and oak and walnut join ivory. Like tile sets, they change only the looks. A new tile set needs its pictures in every material.
 

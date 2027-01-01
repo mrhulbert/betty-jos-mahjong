@@ -4,6 +4,10 @@ The words this game's code and documents use for playing one board.
 
 ## Language
 
+**Big Game**:
+The undated game with 288 tiles. The one with 144 is the **Regular Game**. Each has its own saved place.
+_Avoid_: extended game, large mode, double set
+
 **Board View**:
 Where the player is looking: how far the board is zoomed in, which part of it shows, and where the **Cursor** is. It never changes the game itself.
 _Avoid_: viewport, camera, pan and zoom

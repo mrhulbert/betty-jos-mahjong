@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, use
 import { LAYOUTS } from '../engine/layouts';
 import { tilesLeft } from '../engine/rules';
 import { formatDate, formatDuration, localDate, longDate, type DateKey } from '../game/dates';
-import { hasProgress } from '../game/game';
+import { hasProgress, sizeOf } from '../game/game';
 import { dailyResults } from '../game/records';
 import type { Session } from '../game/session';
 import { applyUpdate, offline } from '../pwa';
@@ -21,7 +21,7 @@ import { StuckDialog, WinDialog } from './Outcomes';
 import { Settings } from './Settings';
 import { Sound } from './sound';
 import { Statistics } from './Statistics';
-import { LAYOUT_NAMES, matchCount, MODE_NAMES, tileCount } from './words';
+import { LAYOUT_NAMES, matchCount, MODE_NAMES, SIZE_NAMES, tileCount } from './words';
 
 type Panel = 'calendar' | 'statistics' | 'settings' | 'help' | 'about' | 'menu';
 
@@ -175,29 +175,34 @@ export function App({ session, onTakeOver }: { session: Session; onTakeOver: () 
     });
   };
 
+  /** A new board of the size in play. A daily board leads to the regular one. */
+  const size = game.date === null ? sizeOf(game) : 'regular';
+  const otherSize = size === 'regular' ? 'large' : 'regular';
+
   const askNewGame = () => {
-    const regular = save.games.regular;
-    if (!regular || !hasProgress(regular)) return session.newRegular();
+    const open = save.games[size];
+    if (!open || !hasProgress(open)) return session.newGame(size);
     if (game.date !== null) {
       return setConfirm({
         title: 'You have a regular game in progress',
         body: 'You can pick it up where you left off, or start a new one in its place. Your daily board is saved either way.',
         cancel: 'Stay Here',
         choices: [
-          { label: 'Start a New Game', run: () => session.newRegular() },
-          { label: 'Continue It', run: () => session.openRegular() },
+          { label: 'Start a New Game', run: () => session.newGame('regular') },
+          { label: 'Continue It', run: () => session.openGame('regular') },
         ],
       });
     }
+    const other = save.games[otherSize];
     setConfirm({
       title: 'Start a new game?',
-      body: 'The board you are playing now will be replaced.',
+      body: `The board you are playing now will be replaced.${other && hasProgress(other) ? ` Your ${SIZE_NAMES[otherSize]} stays as you left it.` : ''}`,
       cancel: 'Keep Playing',
-      choices: [{ label: 'New Game', run: () => session.newRegular() }],
+      choices: [{ label: 'New Game', run: () => session.newGame(size) }],
     });
   };
 
-  const playAgain = () => (game.date === null ? session.newRegular() : session.restart());
+  const playAgain = () => (game.date === null ? session.newGame(size) : session.restart());
 
   const openDaily = (date: DateKey, again: boolean) => {
     setPanel(null);
@@ -327,13 +332,13 @@ export function App({ session, onTakeOver }: { session: Session; onTakeOver: () 
         <div className="mode">
           {game.date === null ? (
             <>
-              <span>{MODE_NAMES[game.mode]}</span>
-              <span className="layout-name">{LAYOUT_NAMES[game.layout]}</span>
+              <span className="kind"><span>{MODE_NAMES[game.mode]}</span><span className="layout-name">{LAYOUT_NAMES[game.layout]}</span></span>
+              <button type="button" className="text-button" onClick={() => session.openGame(otherSize)}>{SIZE_NAMES[otherSize]}</button>
             </>
           ) : (
             <>
               <span>Daily, {formatDate(game.date, { month: 'short', day: 'numeric', ...(game.date.slice(0, 4) !== today.slice(0, 4) && { year: 'numeric' }) })}</span>
-              <button type="button" className="text-button" onClick={() => session.openRegular()}>Regular Game</button>
+              <button type="button" className="text-button" onClick={() => session.openGame('regular')}>{SIZE_NAMES.regular}</button>
             </>
           )}
         </div>

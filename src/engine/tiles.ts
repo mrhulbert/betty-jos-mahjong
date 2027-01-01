@@ -1,6 +1,7 @@
 /**
- * The 144 physical tiles. A tile has three separate identities:
- *   TileId  which physical piece it is (0 to 143)
+ * The 144 physical tiles of one full set. A large layout uses a second set, numbered 144 to 287
+ * in the same order. A tile has three separate identities:
+ *   TileId  which physical piece it is (0 to 143, or to 287 with two sets)
  *   FaceId  which of the 42 designs it carries
  *   match   which of the 36 groups it pairs within
  * Artwork and wording belong to themes, never to the rules.
@@ -28,6 +29,7 @@ export const TILE_FACES: readonly FaceId[] = [
   ...SEASONS,
 ];
 
+/** Tiles in one full set. */
 export const TILE_COUNT = TILE_FACES.length;
 
 export function matchGroupOfFace(face: FaceId): string {
@@ -39,13 +41,13 @@ export function matchGroupOfFace(face: FaceId): string {
 const TILE_GROUPS: readonly string[] = TILE_FACES.map(matchGroupOfFace);
 
 export function faceOf(tile: TileId): FaceId {
-  const face = TILE_FACES[tile];
+  const face = TILE_FACES[tile % TILE_COUNT];
   if (!face) throw new RangeError(`No tile ${tile}`);
   return face;
 }
 
 export function matchGroup(tile: TileId): string {
-  const group = TILE_GROUPS[tile];
+  const group = TILE_GROUPS[tile % TILE_COUNT];
   if (!group) throw new RangeError(`No tile ${tile}`);
   return group;
 }

@@ -1,4 +1,4 @@
-import { TILE_FACES, type FaceId, type TileId } from '../engine/tiles';
+import { faceOf, type FaceId, type TileId } from '../engine/tiles';
 import type { Material, TileSet } from '../storage/schema';
 
 /**
@@ -34,4 +34,4 @@ export const tilePicture = (theme: Theme, material: Material, face: FaceId, labe
   return (!labels && PICTURES[`${picture}-plain.webp`]) || PICTURES[`${picture}.webp`]!;
 };
 
-export const tileName = (theme: Theme, tile: TileId) => theme.faces[TILE_FACES[tile]!];
+export const tileName = (theme: Theme, tile: TileId) => theme.faces[faceOf(tile)];

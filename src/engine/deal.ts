@@ -1,5 +1,5 @@
 import type { Layout, SlotId } from './layout';
-import { LAYOUTS, type LayoutId } from './layouts';
+import { LAYOUTS, tilesOn, type LayoutId } from './layouts';
 import { below, seededRng, shuffled, type Rng } from './random';
 import { freeSlots, isLegalPair, removePair, tilesLeft, type Board, type Pair } from './rules';
 import { matchGroup, TILE_COUNT, tilesMatch, type TileId } from './tiles';
@@ -11,11 +11,11 @@ export const generatorFor = (layout: LayoutId) => `${layout}-v1`;
 /** Search steps allowed before falling back to a verified path. Counted, never timed. */
 export const SEARCH_BUDGET = 4000;
 
-const ALL_TILES: readonly TileId[] = Array.from({ length: TILE_COUNT }, (_, id) => id);
+const allTiles = (count: number): TileId[] => Array.from({ length: count }, (_, id) => id);
 
 /** Any arrangement at all, including ones with no opening move. */
-export function dealRandom(rng: Rng): Board {
-  return shuffled(rng, ALL_TILES);
+export function dealRandom(rng: Rng, count: number = TILE_COUNT): Board {
+  return shuffled(rng, allTiles(count));
 }
 
 /**
@@ -66,10 +66,10 @@ export function pathClears(layout: Layout, deal: Board, path: readonly Pair[]): 
 
 export type TilePair = readonly [TileId, TileId];
 
-/** All 72 pairs of matching tiles. The two pairs of each group sit side by side. */
-export function pairUp(rng: Rng): TilePair[] {
+/** Every pair of matching tiles, 72 to a full set. The pairs of each group sit side by side. */
+export function pairUp(rng: Rng, count: number = TILE_COUNT): TilePair[] {
   const groups = new Map<string, TileId[]>();
-  for (const tile of ALL_TILES) {
+  for (const tile of allTiles(count)) {
     const key = matchGroup(tile);
     const members = groups.get(key);
     if (members) members.push(tile);
@@ -85,7 +85,7 @@ export function pairUp(rng: Rng): TilePair[] {
 
 /** Lays pairs along a path, so that lifting them in the same order clears the board. */
 export function layPairs(order: readonly TilePair[], path: readonly Pair[]): Board {
-  const board: (TileId | null)[] = Array.from({ length: TILE_COUNT }, () => null);
+  const board: (TileId | null)[] = Array.from({ length: path.length * 2 }, () => null);
   path.forEach(([a, b], i) => {
     board[a] = order[i]![0];
     board[b] = order[i]![1];
@@ -105,7 +105,7 @@ export function dealSolvable(id: LayoutId, rng: Rng, budget: number = SEARCH_BUD
   const fallbacks = VERIFIED_PATHS[id];
   const found = findRemovalPath(layout, rng, budget);
   const witness = found ?? fallbacks[below(rng, fallbacks.length)]!;
-  const board = layPairs(shuffled(rng, pairUp(rng)), witness);
+  const board = layPairs(shuffled(rng, pairUp(rng, tilesOn(id))), witness);
   if (!pathClears(layout, board, witness)) throw new Error('The dealt board failed its own solution.');
   return { board, witness, usedFallback: !found };
 }

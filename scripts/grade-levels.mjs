@@ -36,7 +36,7 @@ const read = (list: string) => list.trim().split(/\\s+/).map(Number);
 
 /** Graded board patterns for each layout and level. Written by scripts/grade-levels.mjs, not by hand. */
 export const LEVEL_PATTERNS: Readonly<Record<LayoutId, Readonly<Record<Level, readonly number[]>>>> = {
-${LAYOUT_IDS.map((layout) => `  ${layout}: {\n${levels(layout)}\n  },`).join('\n')}
+${LAYOUT_IDS.map((layout) => `  ${layout.includes('-') ? `'${layout}'` : layout}: {\n${levels(layout)}\n  },`).join('\n')}
 };
 `);
 } else {
