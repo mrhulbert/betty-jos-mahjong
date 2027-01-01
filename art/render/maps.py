@@ -188,5 +188,20 @@ def build(job, work):
         rough = rough * (1 - on) + on * ((1 - bare) * (.27 + .05 * noise(4, 4, 3) + .25 * scratch + .25 * foot) + bare * .42)
         h -= on * (.10 * chip * (1 - bolt) + .03 * scratch)
 
+    if job.get("bird"):  # a feather-by-feather carving, standing in a pocket cut for it
+        bird = job["bird"](S)
+        pad = lambda a: np.pad(a, ((PAD * S, PAD * S), (PAD * S, PAD * S)) + ((0, 0),) * (a.ndim - 2))
+        on, tall, cover, shine, glint = (pad(getattr(bird, k)) for k in ("on", "h", "color", "gloss", "sheen"))
+        near = edt(on < .5, return_distances=False, return_indices=True)
+        cover = np.where(on[..., None] > .5, cover, cover[near[0], near[1]])
+        d = sdf(on > .5)
+        seat = smooth(d, -.75, -.12)
+        h = h * (1 - seat) - seat * 1.45 - .22 * smooth(d, -2.2, -.7) * (1 - seat)
+        h = h * (1 - on) + on * (tall - 1.45)
+        color = mix(mix(color, hexc("#6b4520"), smooth(d, -.62, -.05) * .75), cover, on)
+        glaze = glaze * (1 - on) + on * shine * (1 - glint)
+        metal = metal * (1 - on) + on * glint
+        rough = rough * (1 - on) + on * (.34 - .08 * glint + .04 * noise(3, 3, 3))
+
     return {k: v.astype(np.float32) for k, v in
             dict(h=h, color=np.clip(color, 0, 1), rough=np.clip(rough, .12, .9), metal=metal, glaze=glaze).items()}
