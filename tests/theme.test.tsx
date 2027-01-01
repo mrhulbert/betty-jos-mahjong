@@ -7,12 +7,13 @@ import { SIGN_FACES } from '../art/signs';
 import { THEMES } from '../src/themes';
 import { tilePicture, type Theme } from '../src/themes/theme';
 import { Board } from '../src/ui/Board';
+import { BoardView } from '../src/ui/boardView';
 
 const draw = (theme: Theme, labels = true) =>
   renderToStaticMarkup(
-    <Board
+    <Board view={new BoardView()}
       theme={theme} labels={labels} tiles={dealDaily('2027-01-01').board} selected={143} hint={null} departure={null} highlight
-      onSelect={() => {}} onZoomChange={() => {}}
+      onSelect={() => {}}
     />,
   );
 

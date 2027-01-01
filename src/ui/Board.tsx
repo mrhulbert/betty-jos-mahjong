@@ -1,53 +1,21 @@
 import {
-  Fragment, memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState,
-  type KeyboardEvent, type MouseEvent, type PointerEvent, type Ref,
+  Fragment, memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useSyncExternalStore,
+  type FocusEvent, type KeyboardEvent, type MouseEvent, type PointerEvent, type Ref, type RefObject,
 } from 'react';
 import { TURTLE, type Slot, type SlotId } from '../engine/layout';
-import { isFree, type Board as Tiles, type Pair } from '../engine/rules';
+import { freeSlots, type Board as Tiles, type Pair } from '../engine/rules';
 import { faceOf, type TileId } from '../engine/tiles';
 import type { Departure } from '../game/session';
 import { tileName, type Theme } from '../themes/theme';
-import { CELL_H, CELL_W, DEPTH, SHADOW, TILE_BOX, TileArt, type TileMark } from './Tile';
-
-const BOARD_W = TURTLE.columns * CELL_W + DEPTH + SHADOW;
-const BOARD_H = TURTLE.rows * CELL_H + DEPTH + SHADOW;
-const LARGEST_UNIT = 1.7;
-const MAX_ZOOM = 4;
-/** Farther than this and a press is a pan, not a tap. */
-const TAP_SLOP = 8;
+import { spot, type BoardView, type Direction } from './boardView';
+import { CELL_H, CELL_W, DEPTH, TILE_BOX, TileArt, type TileMark } from './Tile';
 
 /** Low to high, and within a layer from the upper left, so nearer edges cover farther ones. */
 const DRAW_ORDER = [...TURTLE.slots].sort((a, b) => a.z - b.z || a.x2 + a.y2 - (b.x2 + b.y2) || a.x2 - b.x2);
 
 const LAYERS = [...new Set(DRAW_ORDER.map((slot) => slot.z))].map((z) => DRAW_ORDER.filter((slot) => slot.z === z));
 
-const centre = (slot: Slot) => ({
-  x: (slot.x2 / 2) * CELL_W - slot.z * DEPTH,
-  y: (slot.y2 / 2) * CELL_H - slot.z * DEPTH,
-});
-
-/** The closest candidate, or the closest one in a direction. */
-function nearest(from: SlotId, candidates: readonly SlotId[], dx = 0, dy = 0): SlotId | null {
-  const start = centre(TURTLE.slots[from]!);
-  let winner: SlotId | null = null;
-  let lowest = Infinity;
-  for (const id of candidates) {
-    if (id === from) continue;
-    const point = centre(TURTLE.slots[id]!);
-    const x = point.x - start.x;
-    const y = point.y - start.y;
-    const ahead = x * dx + y * dy;
-    if ((dx || dy) && ahead <= 1) continue;
-    const score = dx || dy ? ahead + 2.2 * Math.abs(x * dy + y * dx) : Math.hypot(x, y);
-    if (score < lowest) {
-      lowest = score;
-      winner = id;
-    }
-  }
-  return winner;
-}
-
-const ARROWS: Record<string, [number, number]> = {
+const ARROWS: Record<string, Direction> = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
   ArrowUp: [0, -1],
@@ -55,12 +23,13 @@ const ARROWS: Record<string, [number, number]> = {
 };
 
 export interface BoardHandle {
-  zoomIn: () => void;
-  fit: () => void;
+  /** Puts the keyboard back on the cursor without moving the board. */
+  focus: () => void;
 }
 
 interface BoardProps {
   ref?: Ref<BoardHandle>;
+  view: BoardView;
   theme: Theme;
   labels: boolean;
   tiles: Tiles;
@@ -69,25 +38,31 @@ interface BoardProps {
   departure: Departure | null;
   highlight: boolean;
   onSelect: (slot: SlotId) => void;
-  onZoomChange: (zoomed: boolean) => void;
 }
 
-export function Board({ ref, theme, labels, tiles, selected, hint, departure, highlight, onSelect, onZoomChange }: BoardProps) {
+export function Board({ ref, view, theme, labels, tiles, selected, hint, departure, highlight, onSelect }: BoardProps) {
   const viewport = useRef<HTMLDivElement>(null);
   const surface = useRef<HTMLDivElement>(null);
-  const view = usePanZoom(viewport, surface, onZoomChange);
-  useImperativeHandle(ref, () => ({ zoomIn: view.zoomIn, fit: view.fit }), [view]);
+  const handlers = useBoardView(view, viewport, surface);
 
-  const free = useMemo(() => TURTLE.slots.filter((s) => isFree(TURTLE, tiles, s.id)).map((s) => s.id), [tiles]);
+  const free = useMemo(() => freeSlots(TURTLE, tiles), [tiles]);
   const freeSet = useMemo(() => new Set(free), [free]);
 
   // One tab stop for the whole board; arrows move it among free tiles.
-  const [cursor, setCursor] = useState<SlotId>(() => TURTLE.slots.length - 1);
-  const tabStop = freeSet.has(cursor) ? cursor : nearest(cursor, free);
+  useSyncExternalStore(view.subscribe, view.getState, view.getState);
+  const tabStop = view.tabStop(free);
   const hadFocus = useRef(false);
   const focusTile = (slot: SlotId | null) => {
     if (slot !== null) surface.current?.querySelector<HTMLElement>(`[data-slot="${slot}"]`)?.focus({ preventScroll: true });
   };
+  const holdStill = useRef(false);
+  useImperativeHandle(ref, () => ({
+    focus: () => {
+      holdStill.current = true;
+      focusTile(tabStop);
+      holdStill.current = false;
+    },
+  }), [tabStop]);
 
   useEffect(() => {
     // The focused tile may have just left the board. Carry on from its neighbour.
@@ -95,38 +70,37 @@ export function Board({ ref, theme, labels, tiles, selected, hint, departure, hi
   }, [tiles, tabStop]);
 
   useEffect(() => {
-    if (!hint) return;
-    setCursor(hint[0]);
-    if (surface.current?.contains(document.activeElement)) focusTile(hint[0]);
+    if (hint && surface.current?.contains(document.activeElement)) focusTile(hint[0]);
   }, [hint]);
 
   const onKeyDown = (event: KeyboardEvent) => {
     const arrow = ARROWS[event.key];
-    if (!arrow || event.ctrlKey || event.metaKey || event.altKey || tabStop === null) return;
+    if (!arrow || event.ctrlKey || event.metaKey || event.altKey) return;
     event.preventDefault();
-    const next = nearest(tabStop, free, ...arrow);
-    if (next === null) return;
-    setCursor(next);
-    focusTile(next);
+    focusTile(view.step(arrow, free));
   };
 
   const choose = useCallback(
     (slot: SlotId) => {
-      setCursor(slot);
+      view.moveTo(slot);
       onSelect(slot);
     },
-    [onSelect],
+    [onSelect, view],
   );
 
   return (
-    <div className="board-viewport" ref={viewport} {...view.handlers}>
+    <div className="board-viewport" ref={viewport} {...handlers}>
       <div
         className={`board-surface${highlight ? ' highlight' : ''}`}
         ref={surface}
         role="group"
         aria-label="Mahjong board. Use the arrow keys to move between free tiles, and Enter or Space to choose one."
         onKeyDown={onKeyDown}
-        onFocus={() => (hadFocus.current = true)}
+        onFocus={(event: FocusEvent<HTMLElement>) => {
+          hadFocus.current = true;
+          // Tab can arrive at a tile that was panned out of sight. A tap is already looking at its tile.
+          if (!holdStill.current && event.target.matches(':focus-visible')) view.show([Number(event.target.dataset.slot)]);
+        }}
         onBlur={(event) => {
           if (event.relatedTarget) hadFocus.current = false;
         }}
@@ -168,8 +142,7 @@ export function Board({ ref, theme, labels, tiles, selected, hint, departure, hi
 
 /** Positions scale with --u, so resizing never redraws a tile. */
 function place(slot: Slot) {
-  const x = (slot.x2 / 2) * CELL_W - slot.z * DEPTH;
-  const y = (slot.y2 / 2) * CELL_H - slot.z * DEPTH;
+  const { x, y } = spot(slot);
   return {
     left: `calc(var(--ox) + var(--u) * ${x}px)`,
     top: `calc(var(--oy) + var(--u) * ${y}px)`,
@@ -229,17 +202,8 @@ const LeavingTile = memo(function LeavingTile({ slot, theme, labels, tile }: { s
   );
 });
 
-/** Fits the board to its space, then lets touch or buttons zoom and pan from there. */
-function usePanZoom(
-  viewport: React.RefObject<HTMLDivElement | null>,
-  surface: React.RefObject<HTMLDivElement | null>,
-  onZoomChange: (zoomed: boolean) => void,
-) {
-  const view = useRef({ scale: 1, x: 0, y: 0 });
-  const size = useRef({ w: 0, h: 0 });
-  const pointers = useRef(new Map<number, { x: number; y: number }>());
-  const travelled = useRef(0);
-  const panned = useRef(false);
+/** Joins the view to the page: measures, passes on what fingers do, and draws the result. */
+function useBoardView(view: BoardView, viewport: RefObject<HTMLDivElement | null>, surface: RefObject<HTMLDivElement | null>) {
   const settle = useRef(0);
 
   /** While fingers move, slide and scale the finished picture. Once they rest, it is redrawn sharp. */
@@ -251,113 +215,50 @@ function usePanZoom(
     settle.current = window.setTimeout(() => { element.style.willChange = ''; }, 180);
   };
 
-  const api = useMemo(() => {
-    const apply = () => {
-      const { w, h } = size.current;
-      const v = view.current;
-      v.scale = Math.min(MAX_ZOOM, Math.max(1, v.scale));
-      v.x = Math.min(0, Math.max(w * (1 - v.scale), v.x));
-      v.y = Math.min(0, Math.max(h * (1 - v.scale), v.y));
-      const zoomed = v.scale > 1.01;
-      if (surface.current) surface.current.style.transform = zoomed ? `translate(${v.x}px, ${v.y}px) scale(${v.scale})` : 'none';
-      viewport.current?.classList.toggle('zoomed', zoomed);
-      onZoomChange(zoomed);
-    };
-    const zoomAt = (factor: number, x: number, y: number) => {
-      const v = view.current;
-      const scale = Math.min(MAX_ZOOM, Math.max(1, v.scale * factor));
-      const ratio = scale / v.scale;
-      view.current = { scale, x: x - (x - v.x) * ratio, y: y - (y - v.y) * ratio };
-      apply();
-    };
-    return {
-      apply,
-      zoomAt,
-      zoomIn: () => zoomAt(1.5, size.current.w / 2, size.current.h / 2),
-      fit: () => {
-        view.current = { scale: 1, x: 0, y: 0 };
-        apply();
-      },
-    };
-  }, [onZoomChange, surface, viewport]);
-
   useLayoutEffect(() => {
     const element = viewport.current!;
-    const measure = () => {
-      const w = element.clientWidth;
-      const h = element.clientHeight;
-      const before = size.current;
-      if (!w || !h || (w === before.w && h === before.h)) return;
-      const unit = Math.min(w / BOARD_W, h / BOARD_H, LARGEST_UNIT);
-      const style = surface.current!.style;
+    const { style } = surface.current!;
+    const draw = () => {
+      const { unit, left, top, scale, x, y } = view.frame;
+      const { zoomed } = view.getState();
       style.setProperty('--u', String(unit));
-      style.setProperty('--ox', `${(w - BOARD_W * unit) / 2}px`);
-      style.setProperty('--oy', `${(h - BOARD_H * unit) / 2}px`);
-      if (before.w) {
-        view.current.x *= w / before.w;
-        view.current.y *= h / before.h;
-      }
-      size.current = { w, h };
-      api.apply();
+      style.setProperty('--ox', `${left}px`);
+      style.setProperty('--oy', `${top}px`);
+      style.transform = zoomed ? `translate(${x}px, ${y}px) scale(${scale})` : 'none';
+      element.classList.toggle('zoomed', zoomed);
     };
+    const measure = () => view.resize(element.clientWidth, element.clientHeight);
+    const unsubscribe = view.subscribe(draw);
     measure();
+    draw();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     // Older iPhones zoom the page from these even when touch-action says not to.
     const stop = (event: Event) => event.preventDefault();
     element.addEventListener('gesturestart', stop);
     return () => {
+      unsubscribe();
+      view.releaseAll();
       observer.disconnect();
       element.removeEventListener('gesturestart', stop);
     };
-  }, [api, surface, viewport]);
+  }, [view, surface, viewport]);
 
-  const middle = () => {
-    const points = [...pointers.current.values()];
+  const at = (event: PointerEvent) => {
     const box = viewport.current!.getBoundingClientRect();
-    const [a, b] = points;
-    if (!a || !b) return null;
-    return { x: (a.x + b.x) / 2 - box.left, y: (a.y + b.y) / 2 - box.top, gap: Math.hypot(a.x - b.x, a.y - b.y) };
+    return [event.pointerId, event.clientX - box.left, event.clientY - box.top] as const;
   };
+  const release = (event: PointerEvent) => view.release(event.pointerId);
 
-  const release = (event: PointerEvent) => void pointers.current.delete(event.pointerId);
-
-  const handlers = {
+  return {
     onPointerDown: (event: PointerEvent) => {
-      if (event.pointerType === 'mouse' && event.button !== 0) return;
-      if (pointers.current.size === 0) {
-        travelled.current = 0;
-        panned.current = false;
-      }
-      pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
-      if (pointers.current.size > 1) panned.current = true;
+      if (event.pointerType !== 'mouse' || event.button === 0) view.press(...at(event));
     },
     onPointerMove: (event: PointerEvent) => {
-      const last = pointers.current.get(event.pointerId);
-      if (!last) return;
-      const before = middle();
-      const dx = event.clientX - last.x;
-      const dy = event.clientY - last.y;
-      pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
-      if (before) {
-        glide();
-        const after = middle()!;
-        view.current.x += after.x - before.x;
-        view.current.y += after.y - before.y;
-        api.zoomAt(after.gap / Math.max(1, before.gap), after.x, after.y);
-        return;
-      }
-      travelled.current += Math.hypot(dx, dy);
-      if (view.current.scale <= 1.01 || travelled.current < TAP_SLOP) return;
-      if (!panned.current) {
-        panned.current = true;
-        // Keep the drag alive outside the board. Not before now, or taps would miss their tile.
-        viewport.current!.setPointerCapture(event.pointerId);
-      }
+      if (!view.drag(...at(event))) return;
       glide();
-      view.current.x += dx;
-      view.current.y += dy;
-      api.apply();
+      // Keep the drag alive outside the board. Not before it moves, or taps would miss their tile.
+      if (!viewport.current!.hasPointerCapture(event.pointerId)) viewport.current!.setPointerCapture(event.pointerId);
     },
     onPointerUp: release,
     onPointerCancel: release,
@@ -366,11 +267,9 @@ function usePanZoom(
     },
     onClickCapture: (event: MouseEvent) => {
       // Keyboard clicks have no travel and always count.
-      if (event.detail === 0 || !panned.current) return;
+      if (event.detail === 0 || !view.wasPan) return;
       event.preventDefault();
       event.stopPropagation();
     },
   };
-
-  return { ...api, handlers };
 }

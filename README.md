@@ -74,7 +74,8 @@ Open it once from the new icon while online, then try it offline. On iPhone the 
 | `src/storage` | Save format, checks, migration, backups and IndexedDB |
 | `src/themes` | The tile sets: names and finished pictures for the 42 faces |
 | `art` | The drawings behind the tiles, and how they are carved and photographed. See [art/README.md](art/README.md). |
-| `src/ui` | React screens, board, sound and styles |
+| `src/ui` | React screens, board, sound and styles. `boardView.ts` holds zoom, pan and arrow-key movement |
+| `GLOSSARY.md` | What the game's own words mean |
 | `src/counting.ts` | What the published game reports to the private scoreboard, and its address |
 | `counter` | The [private scoreboard](counter/README.md), a separate Cloudflare Worker |
 | `scripts/offline-plugin.ts` | Writes the service worker and content policy at build time |
