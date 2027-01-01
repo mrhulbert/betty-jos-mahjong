@@ -1,12 +1,12 @@
 # Backyard birds (in progress)
 
-Ten of the 42 birds so far: painted bunting, crested caracara, and both families of four. The hummingbirds are ruby-throated, buff-bellied, black-chinned and broad-tailed. The owls are great horned, barn, barred and burrowing. They are not in the game yet.
+All 42 birds: 34 singles and two families of four. The hummingbirds are ruby-throated, buff-bellied, black-chinned and broad-tailed. The owls are great horned, barn, barred and burrowing. They are not in the game yet.
 
-Each bird is carved by code. `sculpt.py` builds a smooth body, then lays every feather over it from tail to head, each with its own shaft, barbs and color. `birds.py` holds the birds. `photograph.py` sets them in ivory and lights them with the same renderer as the other tiles.
+Each bird is carved by code. `sculpt.py` builds a smooth body, then lays every feather over it from tail to head, each with its own shaft, barbs and color. `birds.py` holds the first ten birds. `flock.py` holds the songbirds, woodpeckers, kingfisher and kestrel, which share one set of poses. `large.py` holds the hunters, runners, waders and swimmers, each with its own outline. `photograph.py` sets them in ivory and lights them with the same renderer as the other tiles.
 
 ```sh
 pip install bpy==4.5.18 numpy scipy pillow                   # Python 3.11
-python art/birds/birds.py <folder> [name ...]                # quick flat previews, about 10 seconds each
+python art/birds/look.py <folder> [name ...]                # quick flat previews, about 10 seconds each
 python art/birds/photograph.py <folder> [name ...]           # pictures at the game's size, about 20 seconds each
 STUDIO=1 PX=900 python art/birds/photograph.py <folder>      # close-ups on felt, a few minutes each
 ```
@@ -25,6 +25,8 @@ The birds are original. No photograph or print is in them. These were looked at 
 | Burrowing owl | Public domain and CC0 photographs in the Commons category *Athene cunicularia* |
 | Black-chinned and broad-tailed hummingbirds | Public domain and CC0 photographs in the Commons categories *Archilochus alexandri* and *Selasphorus platycercus* |
 | Barn owl, buff-bellied hummingbird | Drawn from written field marks, including the USGS Patuxent bird identification pages |
+
+The other 32 were drawn from general knowledge of each bird's field marks. No picture was looked at, so a birder's eye over them is welcome.
 
 ## Flowers and perches
 

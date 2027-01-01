@@ -11,7 +11,8 @@ here = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [here, os.path.join(here, "../render")]
 os.environ.setdefault("MAP_DETAIL", "24" if os.environ.get("STUDIO") else "16")
 import render  # noqa: E402
-from birds import BIRDS, LABELS  # noqa: E402
+from look import BIRDS  # noqa: E402
+from birds import LABELS  # noqa: E402
 
 work = sys.argv[1]
 os.makedirs(f"{work}/birds", exist_ok=True)

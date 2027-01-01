@@ -154,7 +154,7 @@ class Carving:
                 kept.append(i); grid.setdefault(key, []).append(i)
         return P[kept], ang[kept]
 
-    def plumage(self, mask, flow, size, order=None, jitter=.07, tone=.10, density=.50, color=None, **look):
+    def plumage(self, mask, flow, size, order=None, jitter=.07, tone=.10, density=.50, color=None, vary=None, **look):
         """Covers an area with body feathers. `size(x, y)` gives their length and width."""
         P, A = self.spread(mask, lambda x, y: size(x, y)[1] * density * 1.15, flow)
         key = order or (lambda x, y: x * np.cos(A.mean()) + y * np.sin(A.mean()))
@@ -162,7 +162,7 @@ class Carving:
             (x, y), a = P[i], A[i] + self.rng.normal(0, jitter)
             length, width = np.array(size(x, y)) * self.rng.uniform(.92, 1.08)
             c = (self.at(self.paint, x, y) if color is None else color(x, y)) * self.rng.uniform(1 - tone, 1 + tone)
-            self.feather(x - np.cos(a) * length * .55, y - np.sin(a) * length * .55, a, length, width, c, **look)
+            self.feather(x - np.cos(a) * length * .55, y - np.sin(a) * length * .55, a, length, width, c, **{**look, **((vary(x, y) or {}) if vary else {})})
 
     # Everything that is not a feather
 

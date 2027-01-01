@@ -583,10 +583,3 @@ def LABELS(name, work):
         im = Image.new("RGBA", cover.size, ink); im.putalpha(cover if kind == "ink" else cover.point(lambda v: 255 * (v > 127))); im.save(f"{work}/birds/{name}.{kind}.png")
     json.dump(["fill"], open(f"{work}/birds/{name}.kinds.json", "w"))
     return {"ink": word}
-
-
-if __name__ == "__main__":
-    import sys, time
-    from sculpt import preview
-    for name in sys.argv[2:] or BIRDS:
-        t = time.time(); c = BIRDS[name](); preview(c, f"{sys.argv[1]}/{name}.png"); print(name, round(time.time() - t, 1), "s, top", round(float(c.h.max()), 2))
