@@ -1,6 +1,6 @@
-# Backyard birds (trial)
+# Backyard birds (in progress)
 
-Four trial tiles: painted bunting, crested caracara, ruby-throated hummingbird and great horned owl. They are not in the game yet.
+Ten of the 42 birds so far: painted bunting, crested caracara, and both families of four. The hummingbirds are ruby-throated, buff-bellied, black-chinned and broad-tailed. The owls are great horned, barn, barred and burrowing. They are not in the game yet.
 
 Each bird is carved by code. `sculpt.py` builds a smooth body, then lays every feather over it from tail to head, each with its own shaft, barbs and color. `birds.py` holds the birds. `photograph.py` sets them in ivory and lights them with the same renderer as the other tiles.
 
@@ -21,3 +21,11 @@ The birds are original. No photograph or print is in them. These were looked at 
 | Crested caracara | Helio Bastos Salmon, *GaviaoCarcara 8096* (CC0), for the pose; US Fish and Wildlife Service 6852443968 and Bureau of Land Management Arizona 54580228661, for the northern bird's markings |
 | Ruby-throated hummingbird | Debbie Koenigs, US Fish and Wildlife Service, *Minnesota Valley NWR ruby-throated hummingbird common milkweed flower* |
 | Great horned owl | Great Sand Dunes National Park, 30706490070 |
+| Barred owl | Public domain photographs in the Commons category *Strix varia* |
+| Burrowing owl | Public domain and CC0 photographs in the Commons category *Athene cunicularia* |
+| Black-chinned and broad-tailed hummingbirds | Public domain and CC0 photographs in the Commons categories *Archilochus alexandri* and *Selasphorus platycercus* |
+| Barn owl, buff-bellied hummingbird | Drawn from written field marks, including the USGS Patuxent bird identification pages |
+
+## Flowers and perches
+
+Ruby-throated: trumpet creeper. Buff-bellied: Turk's cap. Black-chinned: yellow bells. Broad-tailed: Rocky Mountain penstemon. Great horned: pine. Barn: a barn beam. Barred: a mossy limb with fern. Burrowing: its burrow.

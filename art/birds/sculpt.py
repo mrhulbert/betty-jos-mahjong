@@ -231,6 +231,11 @@ class Carving:
         for k in ("form", "h", "on", "color", "sheen", "gloss"):
             setattr(self, k, np.roll(getattr(self, k), (round(dy * self.S), round(dx * self.S)), (0, 1)))
 
+    def flip(self):
+        """Turns the carving to face the other way."""
+        for k in ("form", "h", "on", "color", "sheen", "gloss", "paint"):
+            setattr(self, k, getattr(self, k)[:, ::-1].copy())
+
     def finish(self):
         """An old dark wash settles in every groove, as on a hand-painted carving."""
         S = self.S
