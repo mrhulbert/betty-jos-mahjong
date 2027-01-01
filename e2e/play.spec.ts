@@ -234,7 +234,7 @@ test('backups move to a fresh profile, and bad files change nothing', async ({ p
   await button(fresh, 'Replace').click();
   await expect(fresh.getByRole('dialog')).toHaveCount(0);
   expect(await boardTiles(fresh)).toEqual(board);
-  await expect(fresh.locator('symbol text')).toHaveCount(0);
+  await expect(fresh.locator('.tile[data-tile] image:not([href*="-plain"])')).toHaveCount(0);
   for (let i = 0; i < 3; i++) await button(fresh, 'Undo').click();
   await expect(count(fresh, 'Tiles')).toHaveText('144');
   await fresh.context().close();
@@ -295,7 +295,7 @@ test('changing the tile set mid-game changes only the pictures', async ({ page }
   await button(page, 'Settings').click();
   await page.getByLabel('American Road Signs').check();
   await page.keyboard.press('Escape');
-  await expect(page.locator('.tile[data-tile] use[href^="#signs-"]')).toHaveCount(142);
+  await expect(page.locator('.tile[data-tile] image[href*="/signs-"]')).toHaveCount(142);
   expect(await boardTiles(page)).toEqual(before);
   await expect(count(page, 'Matches')).toHaveText(matches);
   await expect(tile(page, chosen)).toHaveAttribute('aria-pressed', 'true');
@@ -303,7 +303,7 @@ test('changing the tile set mid-game changes only the pictures', async ({ page }
 
   // It is remembered, and the move made with the other tiles can still be taken back.
   await page.reload();
-  await expect(page.locator('.tile[data-tile] use[href^="#signs-"]')).toHaveCount(142);
+  await expect(page.locator('.tile[data-tile] image[href*="/signs-"]')).toHaveCount(142);
   await button(page, 'Undo').click();
   await expect(count(page, 'Tiles')).toHaveText('144');
 

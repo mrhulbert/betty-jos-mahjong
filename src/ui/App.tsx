@@ -19,7 +19,6 @@ import { StuckDialog, WinDialog } from './Outcomes';
 import { Settings } from './Settings';
 import { Sound } from './sound';
 import { Statistics } from './Statistics';
-import { FaceSprites } from './Tile';
 import { matchCount, tileCount } from './words';
 
 type Panel = 'calendar' | 'statistics' | 'settings' | 'help' | 'about' | 'menu';
@@ -271,7 +270,6 @@ export function App({ session, onTakeOver }: { session: Session; onTakeOver: () 
 
   return (
     <div className="app">
-      <FaceSprites theme={theme} labels={settings.cornerLabels} />
 
       <header className="top">
         <h1><Lotus />Betty Jo's Mahjong</h1>
@@ -371,6 +369,7 @@ export function App({ session, onTakeOver }: { session: Session; onTakeOver: () 
           <Board
             ref={board}
             theme={theme}
+            labels={settings.cornerLabels}
             tiles={game.current}
             selected={state.selected}
             hint={state.hint}
@@ -414,7 +413,7 @@ export function App({ session, onTakeOver }: { session: Session; onTakeOver: () 
       )}
       {panel === 'calendar' && <Calendar save={save} today={today} initial={game.date ?? today} onPlay={openDaily} onClose={closePanel} />}
       {panel === 'statistics' && <Statistics ledger={save.ledger} today={today} onClose={closePanel} />}
-      {panel === 'help' && <Help theme={theme} onClose={closePanel} />}
+      {panel === 'help' && <Help theme={theme} labels={settings.cornerLabels} onClose={closePanel} />}
       {panel === 'about' && <About onClose={closePanel} />}
       {panel === 'settings' && (
         <Settings

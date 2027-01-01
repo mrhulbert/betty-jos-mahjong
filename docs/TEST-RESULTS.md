@@ -17,17 +17,17 @@ Run on January 1, 2027 on Ubuntu 24.04 with Node 22.24.0. Full output is in `doc
 - **Deals:** 1,000 solvable seeds and all 366 dates of 2028 replayed to an empty board, the fallback paths, a stuck random deal, and six frozen dates. Firefox and WebKit dealt two of those dates, one a leap day, exactly as frozen.
 - **Play:** selecting, rapid taps during the fade, hints, highlight, unlimited undo through a shuffle and a reload, restart, both kinds of dead end, every confirmation and its cancel.
 - **Time and records:** every pause reason, sleep, reloads, streaks across leap day, new year and daylight saving, late finishes, practice rounds, ties, personal bests, message rotation.
-- **Tile sets:** all 42 faces drawn and named in both sets, the two family labels, and a change of set mid-game that keeps the board, selection, count and undo history and survives a reload.
+- **Tile sets:** all 42 faces named and pictured in both sets, with and without corner labels, the two family labels, and a change of set mid-game that keeps the board, selection, count and undo history and survives a reload.
 - **Saves:** switching boards, backup to a fresh profile, 18 kinds of damaged backup, failed writes and recovery, a second window.
 - **Access:** automated axe checks on the board and five dialogs, keyboard play, shortcuts, focus return, reduced motion, mute and all four sounds triggering.
 - **Fit:** the whole board and every control inside the window at eight sizes from 320 by 568 to 1920 by 1080, with targets of at least 44 pixels.
-- **Offline:** cold start with the server off at both addresses, the next day's board offline, and an update that waits and keeps the game.
+- **Offline:** cold start with the server off at both addresses, the next day's board offline, and an update that waits and keeps the game. Every picture in both sets loads with the server off.
 - **Privacy:** every browser test fails on a console error or any request to another site.
 
 ## Not tested
 
 - **Real devices:** iPhone or iPad Safari, Mac Safari, Windows Edge. WebKitGTK shares Safari's engine but is not Safari.
-- **The road signs in Firefox and WebKit:** the 14-point runs above were made before the signs were added.
+- **The carved tiles and road signs in Firefox and WebKit:** the 14-point runs above were made before both.
 - **Installing** the app on any device, and safe areas around a real notch.
 - **Screen readers:** names, states and announcements were checked in the page, but nobody has listened to them in VoiceOver or NVDA.
 - **Sound by ear:** tests confirm the sounds start. Nobody has judged how they sound.

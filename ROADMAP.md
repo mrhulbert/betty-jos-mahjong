@@ -2,7 +2,7 @@
 
 Ship one classic Turtle and one traditional Chinese SVG set on emerald felt. Include regular Solvable and Random modes plus Daily Game, calendar, assistance, local statistics, backup, offline installation and the full tribute. Hide selectors for unavailable content.
 
-## Second theme • American road signs (added in 1.1)
+## Second theme • American road signs (added in 1.1, both sets carved in 3D in 1.2)
 
 The two families of four are wildlife crossings (for flowers) and park signs (for seasons).
 

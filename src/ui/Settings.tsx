@@ -4,7 +4,7 @@ import { TILE_SETS, type Settings as Values } from '../storage/schema';
 import { THEMES } from '../themes';
 import { Dialog } from './Dialog';
 import { Icon } from './icons';
-import { PreviewSprites, TileArt } from './Tile';
+import { TileArt } from './Tile';
 
 const OFFLINE: Record<OfflineState, string> = {
   ready: 'Ready. You can play without an internet connection.',
@@ -43,9 +43,8 @@ export function Settings({ values, offline, onChange, onVolumePreview, onExport,
             const theme = THEMES[id];
             return (
               <label key={id} className="tile-set">
-                {id !== values.tileSet && <PreviewSprites theme={theme} labels={values.cornerLabels} />}
                 <span className="tile-set-art" aria-hidden="true">
-                  {theme.preview.map((face, i) => <span key={face}><TileArt theme={theme} face={face} piece={i} /></span>)}
+                  {theme.preview.map((face) => <span key={face}><TileArt theme={theme} face={face} labels={values.cornerLabels} /></span>)}
                 </span>
                 <span className="tile-set-name">
                   <input type="radio" name="tile-set" value={id} checked={id === values.tileSet} onChange={() => onChange({ tileSet: id })} />

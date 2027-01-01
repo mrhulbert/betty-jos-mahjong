@@ -62,6 +62,7 @@ export interface BoardHandle {
 interface BoardProps {
   ref?: Ref<BoardHandle>;
   theme: Theme;
+  labels: boolean;
   tiles: Tiles;
   selected: SlotId | null;
   hint: Pair | null;
@@ -71,7 +72,7 @@ interface BoardProps {
   onZoomChange: (zoomed: boolean) => void;
 }
 
-export function Board({ ref, theme, tiles, selected, hint, departure, highlight, onSelect, onZoomChange }: BoardProps) {
+export function Board({ ref, theme, labels, tiles, selected, hint, departure, highlight, onSelect, onZoomChange }: BoardProps) {
   const viewport = useRef<HTMLDivElement>(null);
   const surface = useRef<HTMLDivElement>(null);
   const view = usePanZoom(viewport, surface, onZoomChange);
@@ -141,7 +142,7 @@ export function Board({ ref, theme, tiles, selected, hint, departure, highlight,
             if (tile == null) {
               const leaving = departure?.slots.indexOf(slot.id) ?? -1;
               if (!departure || leaving < 0) return null;
-              return <LeavingTile key={`gone-${departure.id}-${slot.id}`} slot={slot} theme={theme} tile={departure.tiles[leaving]!} />;
+              return <LeavingTile key={`gone-${departure.id}-${slot.id}`} slot={slot} theme={theme} labels={labels} tile={departure.tiles[leaving]!} />;
             }
             const mark: TileMark = selected === slot.id ? 'selected' : hint?.includes(slot.id) ? 'hinted' : null;
             return (
@@ -149,6 +150,7 @@ export function Board({ ref, theme, tiles, selected, hint, departure, highlight,
                 key={slot.id}
                 slot={slot}
                 theme={theme}
+                labels={labels}
                 tile={tile}
                 free={freeSet.has(slot.id)}
                 mark={mark}
@@ -190,6 +192,7 @@ function shadowPlace(slot: Slot) {
 interface BoardTileProps {
   slot: Slot;
   theme: Theme;
+  labels: boolean;
   tile: TileId;
   free: boolean;
   mark: TileMark;
@@ -197,7 +200,7 @@ interface BoardTileProps {
   onChoose: (slot: SlotId) => void;
 }
 
-const BoardTile = memo(function BoardTile({ slot, theme, tile, free, mark, tabStop, onChoose }: BoardTileProps) {
+const BoardTile = memo(function BoardTile({ slot, theme, labels, tile, free, mark, tabStop, onChoose }: BoardTileProps) {
   const where = `row ${slot.y2 / 2 + 1}, column ${slot.x2 / 2 + 1}, layer ${slot.z + 1}`;
   const state = free ? 'free' : 'blocked';
   return (
@@ -213,15 +216,15 @@ const BoardTile = memo(function BoardTile({ slot, theme, tile, free, mark, tabSt
       aria-disabled={!free}
       onClick={() => onChoose(slot.id)}
     >
-      <TileArt theme={theme} face={faceOf(tile)} mark={mark} layer={slot.z} piece={tile} />
+      <TileArt theme={theme} face={faceOf(tile)} labels={labels} mark={mark} layer={slot.z} />
     </button>
   );
 });
 
-const LeavingTile = memo(function LeavingTile({ slot, theme, tile }: { slot: Slot; theme: Theme; tile: TileId }) {
+const LeavingTile = memo(function LeavingTile({ slot, theme, labels, tile }: { slot: Slot; theme: Theme; labels: boolean; tile: TileId }) {
   return (
     <div className="tile leaving" style={place(slot)} aria-hidden="true">
-      <TileArt theme={theme} face={faceOf(tile)} mark="selected" layer={slot.z} piece={tile} />
+      <TileArt theme={theme} face={faceOf(tile)} labels={labels} mark="selected" layer={slot.z} />
     </div>
   );
 });

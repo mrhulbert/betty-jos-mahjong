@@ -72,9 +72,9 @@ Open it once from the new icon while online, then try it offline. On iPhone the 
 | `src/engine` | Tiles, Turtle geometry, rules, seeded numbers and deals. No browser code. |
 | `src/game` | One attempt, the session and its clock, records, dates and wording |
 | `src/storage` | Save format, checks, migration, backups and IndexedDB |
-| `src/themes` | The tile sets: artwork and names for the 42 faces |
+| `src/themes` | The tile sets: names and finished pictures for the 42 faces |
+| `art` | The drawings behind the tiles, and how they are carved and photographed. See [art/README.md](art/README.md). |
 | `src/ui` | React screens, board, sound and styles |
-| `scripts/build-signs.py` | Writes `src/themes/signs/artwork.ts` from the federal sign drawings. Only needed to change a sign. |
 | `scripts/offline-plugin.ts` | Writes the service worker and content policy at build time |
 
 Two things to leave alone:
