@@ -292,6 +292,10 @@ export function App({ session, onTakeOver }: { session: Session; onTakeOver: () 
 
   if (!ready) return <Elsewhere onTakeOver={onTakeOver} />;
 
+  // Large enough to read on a phone, where the names on the tiles are tiny. It is already spoken when a tile is chosen.
+  const chosenTile = boardShown && settings.birdNames && theme.named && state.selected !== null ? game.current[state.selected] : null;
+  const chosenName = chosenTile != null && tileName(theme, chosenTile);
+
   const todayDone = dailyResults(save.ledger).has(today);
   const control = (icon: IconName, label: string, reason: string | null, run: () => void, key?: string) => (
     <button type="button" className="button" aria-disabled={reason !== null} title={reason ?? undefined} aria-keyshortcuts={key} onClick={run}>
@@ -415,6 +419,7 @@ export function App({ session, onTakeOver }: { session: Session; onTakeOver: () 
             theme={theme}
             material={settings.material}
             labels={settings.cornerLabels}
+            names={settings.birdNames}
             tiles={game.current}
             selected={state.selected}
             hint={state.hint}
@@ -423,6 +428,7 @@ export function App({ session, onTakeOver }: { session: Session; onTakeOver: () 
             onSelect={select}
           />
         )}
+        {chosenName && !toast && <p className="chosen-name" aria-hidden="true">{chosenName}</p>}
         {!settings.landscapeTipDismissed && !game.won && !game.paused && (
           <div className="tip">
             <p>Turn your phone sideways for larger tiles, or pinch to zoom.</p>
@@ -457,7 +463,7 @@ export function App({ session, onTakeOver }: { session: Session; onTakeOver: () 
       )}
       {panel === 'calendar' && <Calendar save={save} today={today} initial={game.date ?? today} onPlay={openDaily} onClose={closePanel} />}
       {panel === 'statistics' && <Statistics ledger={save.ledger} initial={game.layout} today={today} onClose={closePanel} />}
-      {panel === 'help' && <Help theme={theme} material={settings.material} labels={settings.cornerLabels} onClose={closePanel} />}
+      {panel === 'help' && <Help theme={theme} material={settings.material} labels={settings.cornerLabels} names={settings.birdNames} onClose={closePanel} />}
       {panel === 'about' && <About onClose={closePanel} />}
       {panel === 'settings' && (
         <Settings

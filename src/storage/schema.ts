@@ -29,6 +29,8 @@ export interface Settings {
   futureLarge: LargeLayoutId;
   highlight: boolean;
   cornerLabels: boolean;
+  /** Names on the bird tiles, and the chosen bird's full name by the board. */
+  birdNames: boolean;
   showTimer: boolean;
   muted: boolean;
   /** 0 to 1. */
@@ -45,6 +47,7 @@ export const DEFAULT_SETTINGS: Settings = {
   futureLarge: 'great-turtle',
   highlight: false,
   cornerLabels: true,
+  birdNames: false,
   showTimer: true,
   muted: false,
   volume: 0.6,
@@ -167,15 +170,15 @@ export function parseRecord(raw: unknown): AttemptRecord {
 export function parseSettings(raw: unknown): Settings {
   need(isObject(raw), 'The saved settings are damaged.');
   const merged = { ...DEFAULT_SETTINGS, ...raw } as Raw;
-  const { tileSet, material, table, futureDeals, futureLayout, futureLarge, highlight, cornerLabels, showTimer, muted, volume, landscapeTipDismissed } = merged;
+  const { tileSet, material, table, futureDeals, futureLayout, futureLarge, highlight, cornerLabels, birdNames, showTimer, muted, volume, landscapeTipDismissed } = merged;
   need(TILE_SETS.includes(tileSet as TileSet), 'The saved settings are damaged.');
   need(MATERIALS.includes(material as Material) && TABLES.includes(table as Table), 'The saved settings are damaged.');
   need(isRegularMode(futureDeals) && isLayout(futureLayout) && !isLarge(futureLayout) && isLayout(futureLarge) && isLarge(futureLarge), 'The saved settings are damaged.');
-  need(isBool(highlight) && isBool(cornerLabels) && isBool(showTimer) && isBool(muted) && isBool(landscapeTipDismissed), 'The saved settings are damaged.');
+  need(isBool(highlight) && isBool(cornerLabels) && isBool(birdNames) && isBool(showTimer) && isBool(muted) && isBool(landscapeTipDismissed), 'The saved settings are damaged.');
   need(isTime(volume) && volume <= 1, 'The saved settings are damaged.');
   return {
     tileSet: tileSet as TileSet, material: material as Material, table: table as Table,
-    futureDeals, futureLayout, futureLarge, highlight, cornerLabels, showTimer, muted, volume, landscapeTipDismissed,
+    futureDeals, futureLayout, futureLarge, highlight, cornerLabels, birdNames, showTimer, muted, volume, landscapeTipDismissed,
   };
 }
 

@@ -240,7 +240,7 @@ def northern_cardinal(S=24):
     return songbird(S, 31, dict(body=red, k=.98, at=(30, 38), tilt=6, washes=[(BACK, deep, 1.2), (BELLY, "#b8100e", 1.5), (BREAST, "#e62014", 1.4)], mantle="#a81614",
         wing=dict(quills=("#7c1416", "#6c1214"), coverts=("#b41614", "#9c1414"), lesser="#c41a16", edge=("#e0402c", .8), covert_edge=("#e84a34", .6), lesser_edge=("#ea4a34", .6)),
         tail=dict(length=23, colors=("#a81614", "#8c1214"), edge=("#dc3a28", .6)), feet=dict(at=((26.5, 60.3), (32.5, 60.5)), color="#7a4a40"),
-        face=[red, ([(-1.3, -.34), (-.72, -.42), (-.45, .05), (-.5, .6), (-.95, .95), (-1.3, .6)], "#100a0a", .25)],
+        face=[red, ([(-1.3, -.34), (-.72, -.42), (-.4, .05), (-.3, .6), (-.5, 1.1), (-1.1, 1.2), (-1.3, .6)], "#100a0a", .2)],
         crest_under=[dict(plumes=((.25, -.5, -44, 1.35), (.1, -.6, -52, 1.45), (-.1, -.62, -58, 1.35)), color=deep, width=2.4)], crest=[dict(plumes=((.2, -.45, -38, 1.1), (-.1, -.52, -46, 1.25), (-.35, -.5, -52, 1.15), (-.5, -.42, -50, .9)), color=red, width=2.4)],
         bill_color="#f0581c", bill={**FINCH}, eye=1.25), dogwood)
 
@@ -250,7 +250,7 @@ def eastern_bluebird(S=24):
     def rail(c):
         post(c, 29, 61.5, 11.5, 73, seed=32)
         grass(c, 9, 72, 6, 9); grass(c, 50, 72, 6, 10)
-    return songbird(S, 32, dict(body="#d2652a", k=1.02, at=(30, 37), tilt=14, washes=[(BACK, blue, .8), (RUMP, blue, .9), (BELLY, "#fbf4e6", 1.6), (VENT, "#fdf8ee", 1)], mantle="#2a6cd8",
+    return songbird(S, 32, dict(body="#d2652a", k=1.02, at=(30, 37), tilt=14, washes=[(BACK, blue, .8), (RUMP, blue, .9), ([(19, 42), (27, 42), (38, 43), (48, 46), (42, 53), (22, 52)], "#fbf4e6", 1.3), (VENT, "#fdf8ee", 1)], mantle="#2a6cd8",
         wing=dict(quills=("#1c3f86", "#234a98"), coverts=("#2a66cc", "#2058b8"), lesser="#3478e0", edge=("#4f92ee", .8), covert_edge=("#6aa6f2", .6), lesser_edge=("#6aa6f2", .5)),
         tail=dict(length=17, colors=("#2456b0", "#1e4a9c"), edge=("#4a8ae6", .6)), feet=dict(at=((27, 61), (33.5, 61)), color="#2c2624"),
         face=[blue, (THROAT, "#d2652a", .35), ([(.1, .4), (.9, .5), (.8, 1.1), (0, 1.1)], "#d2652a", .3)], bill=straight(.5, .32), bill_color="#26221f", eye=1.45), rail)
@@ -331,7 +331,7 @@ def green_jay(S=24):
                 px, py = x + np.cos(rad(a)) * k * 1.3, y + np.sin(rad(a)) * k * 1.3
                 for s in (-1, 1): c.leaf(px, py, rad(a + s * 62), 3.1, .95, "#7aa63a", 0, .2)
         twig(c, seed=12)
-    return songbird(S, 38, dict(body="#e4d23a", k=.97, at=(28.5, 37), tilt=2, slim=.94, flip=True, washes=[(BACK, green, .8), (RUMP, green, .8), (BREAST, "#a6cc3c", 1.5), (BELLY, "#f0d838", 1.4)], mantle="#45b43c",
+    return songbird(S, 38, dict(body="#e4d23a", k=.97, at=(28.5, 37), tilt=2, slim=.94, flip=True, washes=[(BACK, green, .8), (RUMP, green, .8), (BREAST, "#a6cc3c", 1.5), (BELLY, "#f0d838", 1.4), ([(10, 24), (22, 25), (22.5, 30), (19, 34.5), (15.5, 35.5), (11, 32)], "#0c0c10", .35)], mantle="#45b43c",
         wing=dict(quills=("#1f8a4a", "#2a9a50"), coverts=("#36a844", "#2c9a40"), lesser="#48b83e", edge=("#6cc85c", .7), covert_edge=("#8ada60", .6), lesser_edge=("#8ada60", .5)),
         tail=dict(length=23, width=4, colors=("#f6d41c", "#1f8f5a", "#1f9a6a", "#1f8f5a", "#f6d41c")), feet=dict(at=((26, 60.3), (32, 60.5)), color="#3a3230"),
         face=["#0c0c10", ([(-1.1, -.5), (-.7, -1.2), (.2, -1.3), (1, -.9), (1.25, .2), (.8, .9), (.62, 0), (.1, -.5), (-.6, -.5)], blue, .25), ([(-.95, .18), (-.5, .2), (-.25, .42), (-.55, .62), (-.95, .5)], blue, .18), ([(-.38, -.55), (.05, -.6), (.1, -.36), (-.3, -.34)], "#2a6cf0", .15)],
@@ -366,10 +366,10 @@ def altamira_oriole(S=24):
         pouch = c.area([(6.6, 60), (11.4, 60), (13, 66), (13.2, 71.4), (9, 74.4), (4.6, 71.4), (5, 66)]); c.swell(pouch, 1.8)
         for i in range(90):
             ys, xs = np.nonzero(pouch); j = c.rng.integers(len(xs)); c.feather(xs[j] / S, ys[j] / S - 2, rad(90 + c.rng.normal(0, 26)), 5, .7, ("#b89a5c", "#8c6f3c", "#d2b878")[i % 3], lift=.15, flat=1.5 + .004 * i)
-    return songbird(S, 40, dict(body="#ff8a06", k=.97, at=(29, 36), tilt=10, slim=.94, washes=[(BELLY, "#ff9a14", 1.4), (BREAST, "#ff7d04", 1.2)], mantle="#121010",
+    return songbird(S, 40, dict(body="#ff8a06", k=.97, at=(29, 36), tilt=10, slim=.94, washes=[(BELLY, "#ff9a14", 1.4), (BREAST, "#ff7d04", 1.2), ([(10, 25), (18.5, 26), (18, 31), (15.8, 36.5), (13.6, 35), (11, 31)], "#0f0d0d", .25)], mantle="#121010",
         wing=dict(quills=("#141110", "#1e1a18"), coverts=("#141110", "#1c1816"), lesser="#ff8c0a", edge=("#f8f2e6", .9), covert_edge=("#fbf6ec", 1.), lesser_edge=("#ffb040", .5)),
         tail=dict(length=21, colors=("#121010", "#1d1918"), edge=("#4a443e", .3)), feet=dict(at=((27, 59.4), (33, 59.4)), color="#5a5c66"),
-        face=["#ff8a06", ([(-1.25, -.28), (-.62, -.3), (-.3, .0), (-.28, .35), (-.4, 1.2), (-1, 1.2), (-1.3, .5)], "#0f0d0d", .2)], bill=straight(.82, .46, .04), bill_color="#1c1c22", eye=1.25, body_vary=None), nest)
+        face=["#ff8a06", ([(-1.25, -.28), (-.62, -.3), (-.3, .0), (-.24, .35), (-.12, 1.2), (-1, 1.3), (-1.3, .5)], "#0f0d0d", .15)], bill=straight(.82, .46, .04), bill_color="#1c1c22", eye=1.25, body_vary=None), nest)
 
 
 def great_kiskadee(S=24):
@@ -402,10 +402,10 @@ def carolina_chickadee(S=24):
         for x, y, a in ((8, 62, -120), (53, 61, -58), (9, 65, 120), (50, 65, 58)):
             for i in range(11): c.tube([(x, y), (x + np.cos(rad(a + 8 * (i - 5))) * 8.6, y + np.sin(rad(a + 8 * (i - 5))) * 8.6)], [.34, .12], ("#2c7a3a", "#48984a")[i % 2], .2 + .02 * i)
         twig(c, seed=16)
-    return songbird(S, 43, dict(body="#e6dccb", k=.96, at=(30, 38), tilt=-2, slim=1.06, head=1.16, flip=True, washes=[(BACK, "#8b8a88", .9), (RUMP, "#8b8a88", .9), (BELLY, "#e0c49c", 1.6), (BREAST, "#f2ece0", 1)], mantle="#8f8e8c",
+    return songbird(S, 43, dict(body="#e6dccb", k=.96, at=(30, 38), tilt=-2, slim=1.06, head=1.16, flip=True, washes=[(BACK, "#8b8a88", .9), (RUMP, "#8b8a88", .9), (BELLY, "#e0c49c", 1.6), (BREAST, "#f2ece0", 1), ([(10, 24), (20, 26), (19.5, 29.5), (16.5, 32), (11, 31)], "#0d0c0d", .25)], mantle="#8f8e8c",
         wing=dict(quills=("#55555a", "#626268"), coverts=("#76767a", "#6a6a6e"), lesser="#88888a", edge=("#c4c4c4", .8), covert_edge=("#a8a8aa", .5), lesser_edge=("#a8a8aa", .4)),
         tail=dict(length=18, colors=("#5a5a60", "#66666c"), edge=("#b4b4b6", .6)), feet=dict(at=((28.5, 60.4), (33.5, 60.5)), color="#4a525c"),
-        face=["#fdfaf2", ([(-1.2, -.12), (-.95, -.8), (-.1, -1.35), (.8, -1.1), (1.2, -.1), (1.15, .5), (.8, .3), (.4, -.2), (-.3, -.24), (-.85, -.02)], "#0d0c0d", .15), ([(-1.15, .3), (-.7, .34), (-.25, .62), (-.05, 1.2), (-.9, 1.2), (-1.2, .8)], "#0d0c0d", .15)],
+        face=["#fdfaf2", ([(-1.2, -.12), (-.95, -.8), (-.1, -1.35), (.8, -1.1), (1.2, -.1), (1.15, .5), (.8, .3), (.4, -.2), (-.3, -.24), (-.85, -.02)], "#0d0c0d", .15), ([(-1.15, .3), (-.7, .3), (-.2, .5), (.1, 1.2), (-.9, 1.3), (-1.2, .8)], "#0d0c0d", .15)],
         bill=straight(.38, .3, .03), bill_color="#161416", eye=1.25), pine)
 
 

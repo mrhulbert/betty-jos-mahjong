@@ -30,6 +30,10 @@ Two full sets, 288 tiles, on the Great Turtle and the Great Pyramid, with its ow
 
 Navy, burgundy and charcoal felt join emerald, and oak and walnut join ivory. Like tile sets, they change only the looks. A new tile set needs its pictures in every material.
 
+## Bird names (added in 1.8)
+
+A switch in Settings carves each single bird's short name under it and shows the chosen bird's full name by the board, since the names on the tiles are tiny on a phone. Off until asked for. All 42 birds have now been compared with pictures or written field marks, and ten were corrected.
+
 ## Later additions
 
 Add further layouts as independent geometry files with verified solution paths. Add further Chinese artwork, alternate sounds and new encouragement lines through separate catalogs. Keep existing daily dates reproducible and saved games readable. No powerups or reward systems.

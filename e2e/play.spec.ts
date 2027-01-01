@@ -322,6 +322,40 @@ test('changing the tile set mid-game changes only the pictures', async ({ page }
   expect(violations.map((v) => v.id)).toEqual([]);
 });
 
+test('bird names can be turned on, and the chosen name is easy to read', async ({ page }) => {
+  await open(page);
+  await button(page, 'Settings').click();
+  await expect(page.getByLabel('Bird names')).toHaveCount(0);
+  await page.getByLabel('Backyard Birds').check();
+  await page.getByLabel('Bird names').click();
+  await page.getByLabel('Walnut').check();
+  await page.keyboard.press('Escape');
+  const named = page.locator('.tile[data-tile] image[href*="/birds-"][href*="-named"]');
+  await expect(named).toHaveCount(136);
+
+  const [chosen] = await findPair(page);
+  await tap(page, chosen);
+  const caption = page.locator('.chosen-name');
+  const spoken = await tile(page, chosen).getAttribute('aria-label');
+  expect(spoken).toContain(`${await caption.textContent()},`);
+  for (const [width, height] of [[1440, 900], [390, 844], [844, 390], [320, 568]] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(caption).toBeInViewport({ ratio: 1 });
+    await expect(tile(page, chosen)).toBeInViewport({ ratio: 1 });
+    expect(await caption.evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(16);
+  }
+  await page.keyboard.press('Escape');
+  await expect(caption).toHaveCount(0);
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.reload();
+  await expect(named).toHaveCount(136);
+  await button(page, 'Settings').click();
+  await page.getByLabel('Bird names').click();
+  await page.keyboard.press('Escape');
+  await expect(named).toHaveCount(0);
+});
+
 test('wood tiles and table colors change only the looks', async ({ page }) => {
   await open(page);
   const [first, second] = await findPair(page);

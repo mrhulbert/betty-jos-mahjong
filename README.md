@@ -10,6 +10,10 @@ Settings offers three tile sets, Traditional Chinese, American Road Signs and Ba
 
 ![The same board with backyard birds](docs/screenshots/birds-desktop.png)
 
+With the birds, Settings also has Bird names. It adds a name to each tile, and shows the full name of the bird you choose.
+
+![Backyard birds with their names](docs/screenshots/birds-named.png)
+
 The tiles can be ivory, oak or walnut, and the table emerald, navy, burgundy or charcoal.
 
 | Walnut on navy | Oak on burgundy |
