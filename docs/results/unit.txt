@@ -1,9 +1,11 @@
 
+
+
  RUN  v5.1.2 /home/user/betty-jos-mahjong
 
 
  Test Files  9 passed (9)
       Tests  197 passed (197)
-   Start at  17:50:45
-   Duration  103.87s (tests 94%, import 5%, transform 1%)
+   Start at  19:08:53
+   Duration  150.85s (tests 94%, import 5%, transform 1%)
 

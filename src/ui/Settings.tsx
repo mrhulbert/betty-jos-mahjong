@@ -14,6 +14,7 @@ import { LAYOUT_NAMES, MATERIAL_NAMES, MODE_NAMES, TABLE_NAMES } from './words';
 const OFFLINE: Record<OfflineState, string> = {
   ready: 'Ready. You can play without an internet connection.',
   update: 'Ready. A newer version is waiting.',
+  saving: 'The game is ready to play offline. Stay online a little longer to save the other tile sets too.',
   preparing: 'Getting ready. Stay online for a moment.',
   unsupported: 'Not available in this browser or at this address.',
 };

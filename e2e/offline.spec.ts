@@ -1,4 +1,4 @@
-import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -16,8 +16,13 @@ const TYPES: Record<string, string> = {
 async function host(source: string, base: string) {
   const folder = await mkdtemp(join(tmpdir(), 'betty-'));
   await cp(source, folder, { recursive: true });
+  const asked: string[] = [];
+  const control = { hold: null as RegExp | null, slow: null as RegExp | null };
   const listener = createServer(async (request, response) => {
     const path = new URL(request.url!, 'http://localhost').pathname;
+    asked.push(path.slice(base.length));
+    if (control.hold?.test(path)) return; // Never answered.
+    if (control.slow?.test(path)) await new Promise((done) => setTimeout(done, 1500));
     const file = path === base ? 'index.html' : path.slice(base.length);
     try {
       if (!path.startsWith(base)) throw new Error('outside');
@@ -27,12 +32,17 @@ async function host(source: string, base: string) {
       response.writeHead(404).end();
     }
   });
-  await new Promise<void>((resolve) => listener.listen(0, 'localhost', resolve));
+  const listen = (port: number) => new Promise<void>((resolve) => listener.listen(port, 'localhost', resolve));
+  await listen(0);
   const { port } = listener.address() as AddressInfo;
   return {
     url: `http://localhost:${port}${base}`,
     folder,
+    /** Every address asked for, in order. */
+    asked,
+    control,
     stop: () => close(listener),
+    start: () => listen(port),
     clean: async () => {
       await close(listener);
       await rm(folder, { recursive: true, force: true });
@@ -55,7 +65,7 @@ const picturesDrawn = (page: Page, set: string) =>
 
 async function offlineReady(page: Page) {
   await button(page, 'Settings').click();
-  await expect(page.getByText('You can play without an internet connection.')).toBeVisible();
+  await expect(page.getByText('You can play without an internet connection.')).toBeVisible({ timeout: 20_000 });
   await page.keyboard.press('Escape');
   await expect(page.locator('.notice')).toHaveCount(0);
 }
@@ -108,6 +118,46 @@ for (const [name, folder, base] of [['site root', 'dist', '/'], ['repository pat
   });
 }
 
+test('the board comes before offline saving, and the rest is picked up on a later visit', async ({ browser }) => {
+  // Its own context, because losing the connection halfway rightly leaves errors in the console.
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const site = await host('dist', '/');
+  try {
+    site.control.slow = /chinese-dots-1-/;
+    site.control.hold = /(birds|signs)-/;
+    await open(page, site.url);
+    await expect.poll(() => site.asked.some((path) => /chinese-dots-1-/.test(path))).toBe(true);
+    await page.waitForTimeout(500);
+    expect(site.asked).not.toContain('sw.js');
+
+    // The game and the tiles in use are saved, though the other sets never arrive.
+    await page.evaluate(async () => void (await navigator.serviceWorker.ready));
+    await button(page, 'Settings').click();
+    await expect(page.getByText('The game is ready to play offline.')).toBeVisible();
+    await page.close();
+    await site.stop();
+    const offline = await context.newPage();
+    await open(offline, site.url);
+    expect(await picturesDrawn(offline, 'chinese')).toBe(true);
+    await offline.close();
+
+    site.control.hold = null;
+    await site.start();
+    const later = await context.newPage();
+    await open(later, site.url);
+    await offlineReady(later);
+    await site.stop();
+    await button(later, 'Settings').click();
+    await later.getByLabel('Backyard Birds').check();
+    await later.keyboard.press('Escape');
+    expect(await picturesDrawn(later, 'birds')).toBe(true);
+  } finally {
+    await context.close();
+    await site.clean();
+  }
+});
+
 test('an update waits for the player and keeps the game', async ({ page }) => {
   const site = await host('dist', '/');
   try {
@@ -125,9 +175,13 @@ test('an update waits for the player and keeps the game', async ({ page }) => {
     await writeFile(index, (await readFile(index, 'utf8')).replace('<html lang="en">', '<html lang="en" data-version="two">'));
     const worker = join(site.folder, 'sw.js');
     await writeFile(worker, (await readFile(worker, 'utf8')).replace(/PREFIX \+ "\w+"/, 'PREFIX + "version-two"'));
+    site.asked.length = 0;
     await page.evaluate(async () => void (await (await navigator.serviceWorker.ready).update()));
 
     await expect(page.getByText('A newer version is ready.')).toBeVisible();
+    // Pictures that have not changed are carried over, not downloaded again.
+    expect(site.asked).toContain('');
+    expect(site.asked.filter((path) => path.startsWith('assets/'))).toEqual([]);
     expect(await boardTiles(page)).toEqual(board);
     // The notice never covers a tile.
     const notice = (await page.locator('.notice').boundingBox())!;
@@ -152,6 +206,9 @@ test('an update waits for the player and keeps the game', async ({ page }) => {
     await expect(page.locator('html')).toHaveAttribute('data-version', 'two');
     await expect(count(page, 'Tiles')).toHaveText('138');
     expect(await boardTiles(page)).toEqual(shuffled);
+    const pictures = (await readdir(join(site.folder, 'assets'))).filter((name) => name.endsWith('.webp')).length;
+    const saved = await page.evaluate(async () => (await (await caches.open((await caches.keys()).at(-1)!)).keys()).filter((r) => r.url.endsWith('.webp')).length);
+    expect(saved).toBe(pictures);
     await expect.poll(() => page.evaluate(async () => (await caches.keys()).length)).toBe(1);
   } finally {
     await site.clean();

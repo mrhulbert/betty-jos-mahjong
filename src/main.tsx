@@ -1,4 +1,5 @@
 import { StrictMode } from 'react';
+import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { report, reportVisit } from './counting';
 import type { Rng } from './engine/random';
@@ -27,10 +28,13 @@ async function open(takeOver: boolean) {
 
 await open(false);
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App session={session} onTakeOver={() => void open(true)} />
-  </StrictMode>,
+// Drawn at once, so that startOffline can see which pictures the board is waiting for.
+flushSync(() =>
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App session={session} onTakeOver={() => void open(true)} />
+    </StrictMode>,
+  ),
 );
 
 void startOffline();

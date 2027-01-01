@@ -84,7 +84,7 @@ Play it at https://mrhulbert.github.io/betty-jos-mahjong/. To publish a new vers
 
 ### Install it
 
-Wait until Settings says the game is ready offline. Then:
+Wait until Settings says "Ready. You can play without an internet connection." The game itself is saved first, and the other tile sets follow. Then:
 
 - Chrome or Edge: Install, in the address bar.
 - Safari on a Mac: File, Add to Dock.
