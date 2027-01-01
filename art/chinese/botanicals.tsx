@@ -1,8 +1,8 @@
 import type { FC, ReactNode } from 'react';
-import type { FaceId } from '../../engine/tiles';
-import type { FaceArt } from '../theme';
+import type { FaceId } from '../../src/engine/tiles';
+import type { FaceDrawing } from '../types';
 import type { Glyph } from './glyphs';
-import { around, Blend, brush, Glow, leaf, roundPetal, silhouette, WASH, wobble, type Point } from './paint';
+import { around, Blend, brush, Glow, leaf, roundPetal, WASH, wobble, type Point } from './paint';
 import { BLUE, GREEN, RED } from './ink';
 
 type CharProps = { of: Glyph; x: number; y: number; size: number; color: string; weight?: number };
@@ -174,21 +174,21 @@ const bambooPlant = (
   </>
 );
 
-export function botanicals(Char: FC<CharProps>): Partial<Record<FaceId, FaceArt>> {
-  const flower = (name: string, glyph: Glyph, drawing: ReactNode): FaceArt => {
+export function botanicals(Char: FC<CharProps>): Partial<Record<FaceId, FaceDrawing>> {
+  const flower = (glyph: Glyph, drawing: ReactNode): FaceDrawing => {
     const art = (
       <>
         <g transform="translate(1 6) scale(0.89)">{drawing}</g>
         <Char of={glyph} x={52} y={10} size={12} color={RED} />
       </>
     );
-    return { name: `${name} (Flower)`, family: 'FLOWER', cornerColor: RED, art, relief: silhouette(art) };
+    return { family: 'FLOWER', color: RED, art };
   };
   return {
-    'flower-plum': flower('Plum', '梅', plum),
-    'flower-orchid': flower('Orchid', '蘭', orchid),
-    'flower-chrysanthemum': flower('Chrysanthemum', '菊', chrysanthemum),
-    'flower-bamboo': flower('Bamboo Plant', '竹', bambooPlant),
+    'flower-plum': flower('梅', plum),
+    'flower-orchid': flower('蘭', orchid),
+    'flower-chrysanthemum': flower('菊', chrysanthemum),
+    'flower-bamboo': flower('竹', bambooPlant),
   };
 }
 
@@ -292,20 +292,20 @@ const winter = (
   </>
 );
 
-export function seasons(Char: FC<CharProps>): Partial<Record<FaceId, FaceArt>> {
-  const season = (name: string, glyph: Glyph, color: string, drawing: ReactNode): FaceArt => {
+export function seasons(Char: FC<CharProps>): Partial<Record<FaceId, FaceDrawing>> {
+  const season = (glyph: Glyph, color: string, drawing: ReactNode): FaceDrawing => {
     const art = (
       <>
         <g transform="translate(2.4 5.8) scale(0.92 0.91)">{drawing}</g>
         <Char of={glyph} x={52} y={10} size={12} color={color} />
       </>
     );
-    return { name: `${name} (Season)`, family: 'SEASON', cornerColor: BLUE, art, relief: silhouette(art) };
+    return { family: 'SEASON', color: BLUE, art };
   };
   return {
-    'season-spring': season('Spring', '春', GREEN, spring),
-    'season-summer': season('Summer', '夏', RED, summer),
-    'season-autumn': season('Autumn', '秋', '#8a3d10', autumn),
-    'season-winter': season('Winter', '冬', BLUE, winter),
+    'season-spring': season('春', GREEN, spring),
+    'season-summer': season('夏', RED, summer),
+    'season-autumn': season('秋', '#8a3d10', autumn),
+    'season-winter': season('冬', BLUE, winter),
   };
 }

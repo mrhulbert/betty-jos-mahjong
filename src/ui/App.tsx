@@ -7,7 +7,8 @@ import type { Session } from '../game/session';
 import { applyUpdate, offline } from '../pwa';
 import { deliver } from '../deliver';
 import { InvalidSave } from '../storage/schema';
-import { tileName, type Theme } from '../themes/theme';
+import { THEMES } from '../themes';
+import { tileName } from '../themes/theme';
 import { About } from './About';
 import { Board, type BoardHandle } from './Board';
 import { Calendar, DayMark } from './Calendar';
@@ -18,7 +19,6 @@ import { StuckDialog, WinDialog } from './Outcomes';
 import { Settings } from './Settings';
 import { Sound } from './sound';
 import { Statistics } from './Statistics';
-import { FaceSprites } from './Tile';
 import { matchCount, tileCount } from './words';
 
 type Panel = 'calendar' | 'statistics' | 'settings' | 'help' | 'about' | 'menu';
@@ -26,11 +26,12 @@ type Panel = 'calendar' | 'statistics' | 'settings' | 'help' | 'about' | 'menu';
 const MODE = { solvable: 'Solvable', random: 'Random', daily: 'Daily Game' } as const;
 const LARGEST_BACKUP = 50_000_000;
 
-export function App({ session, theme, onTakeOver }: { session: Session; theme: Theme; onTakeOver: () => void }) {
+export function App({ session, onTakeOver }: { session: Session; onTakeOver: () => void }) {
   const state = useSyncExternalStore(session.subscribe, session.getState);
   const offlineState = useSyncExternalStore(offline.subscribe, offline.getState);
   const { ready, save, game, pairs, today } = state;
   const { settings } = save;
+  const theme = THEMES[settings.tileSet];
 
   const [panel, setPanel] = useState<Panel | null>(null);
   const [confirm, setConfirm] = useState<ConfirmRequest | null>(null);
@@ -269,7 +270,6 @@ export function App({ session, theme, onTakeOver }: { session: Session; theme: T
 
   return (
     <div className="app">
-      <FaceSprites theme={theme} labels={settings.cornerLabels} />
 
       <header className="top">
         <h1><Lotus />Betty Jo's Mahjong</h1>
@@ -369,6 +369,7 @@ export function App({ session, theme, onTakeOver }: { session: Session; theme: T
           <Board
             ref={board}
             theme={theme}
+            labels={settings.cornerLabels}
             tiles={game.current}
             selected={state.selected}
             hint={state.hint}
@@ -412,7 +413,7 @@ export function App({ session, theme, onTakeOver }: { session: Session; theme: T
       )}
       {panel === 'calendar' && <Calendar save={save} today={today} initial={game.date ?? today} onPlay={openDaily} onClose={closePanel} />}
       {panel === 'statistics' && <Statistics ledger={save.ledger} today={today} onClose={closePanel} />}
-      {panel === 'help' && <Help theme={theme} onClose={closePanel} />}
+      {panel === 'help' && <Help theme={theme} labels={settings.cornerLabels} onClose={closePanel} />}
       {panel === 'about' && <About onClose={closePanel} />}
       {panel === 'settings' && (
         <Settings

@@ -41,6 +41,7 @@ describe('backups', () => {
     ['a false win', (b) => (b.data.games.regular.won = true)],
     ['a result under the wrong id', (b) => (b.data.ledger.nope = Object.values(b.data.ledger)[0])],
     ['lost statistics', (b) => (b.data.ledger = {})],
+    ['an unknown tile set', (b) => (b.data.settings.tileSet = 'dominoes')],
     ['a volume out of range', (b) => (b.data.settings.volume = 7)],
     ['no games', (b) => delete b.data.games],
   ])('rejects %s', (_, change) => {
@@ -63,6 +64,7 @@ describe('migration', () => {
   it('fills in settings added since the save was made', () => {
     const data = JSON.parse(text).data;
     delete data.settings.showTimer;
-    expect(parseSaveData(data).settings.showTimer).toBe(true);
+    delete data.settings.tileSet;
+    expect(parseSaveData(data).settings).toMatchObject({ showTimer: true, tileSet: 'chinese' });
   });
 });

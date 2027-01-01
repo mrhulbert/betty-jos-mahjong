@@ -8,7 +8,12 @@ import type { AttemptRecord, Ledger } from '../game/records';
 export const SCHEMA_VERSION = 1;
 export const BACKUP_KIND = 'betty-jos-mahjong-backup';
 
+export const TILE_SETS = ['chinese', 'signs'] as const;
+export type TileSet = (typeof TILE_SETS)[number];
+
 export interface Settings {
+  /** Only how the tiles look. Games and records never depend on it. */
+  tileSet: TileSet;
   futureDeals: RegularMode;
   highlight: boolean;
   cornerLabels: boolean;
@@ -20,6 +25,7 @@ export interface Settings {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
+  tileSet: 'chinese',
   futureDeals: 'solvable',
   highlight: false,
   cornerLabels: true,
@@ -139,11 +145,12 @@ export function parseRecord(raw: unknown): AttemptRecord {
 export function parseSettings(raw: unknown): Settings {
   need(isObject(raw), 'The saved settings are damaged.');
   const merged = { ...DEFAULT_SETTINGS, ...raw } as Raw;
-  const { futureDeals, highlight, cornerLabels, showTimer, muted, volume, landscapeTipDismissed } = merged;
+  const { tileSet, futureDeals, highlight, cornerLabels, showTimer, muted, volume, landscapeTipDismissed } = merged;
+  need(TILE_SETS.includes(tileSet as TileSet), 'The saved settings are damaged.');
   need(futureDeals === 'solvable' || futureDeals === 'random', 'The saved settings are damaged.');
   need(isBool(highlight) && isBool(cornerLabels) && isBool(showTimer) && isBool(muted) && isBool(landscapeTipDismissed), 'The saved settings are damaged.');
   need(isTime(volume) && volume <= 1, 'The saved settings are damaged.');
-  return { futureDeals, highlight, cornerLabels, showTimer, muted, volume, landscapeTipDismissed };
+  return { tileSet: tileSet as TileSet, futureDeals, highlight, cornerLabels, showTimer, muted, volume, landscapeTipDismissed };
 }
 
 function isSaveKey(value: unknown): value is SaveKey {

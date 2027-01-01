@@ -5,7 +5,6 @@ import { Session } from './game/session';
 import { holdGame } from './oneWindow';
 import { startOffline } from './pwa';
 import { BrowserSaveStore } from './storage/store';
-import { CHINESE } from './themes/chinese';
 import { App } from './ui/App';
 import './ui/styles.css';
 
@@ -28,7 +27,7 @@ await open(false);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App session={session} theme={CHINESE} onTakeOver={() => void open(true)} />
+    <App session={session} onTakeOver={() => void open(true)} />
   </StrictMode>,
 );
 

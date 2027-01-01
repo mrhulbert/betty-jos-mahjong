@@ -1,50 +1,61 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { dealDaily } from '../src/engine/deal';
-import { FACES, type FaceId } from '../src/engine/tiles';
-import { CHINESE } from '../src/themes/chinese';
-import type { FaceArt, Theme } from '../src/themes/theme';
+import { FACES, matchGroupOfFace } from '../src/engine/tiles';
+import { CHINESE as CHINESE_ART } from '../art/chinese';
+import { SIGN_FACES } from '../art/signs';
+import { THEMES } from '../src/themes';
+import { tilePicture, type Theme } from '../src/themes/theme';
 import { Board } from '../src/ui/Board';
-import { FaceSprites } from '../src/ui/Tile';
 
-/** A second mapping, for tests only, to prove artwork can change without touching the game. */
-const SIGNS: Theme = {
-  id: 'signs',
-  name: 'Test signs',
-  faces: Object.fromEntries(
-    FACES.map((face, i): [FaceId, FaceArt] => [face, { name: `Sign ${i + 1}`, art: <circle r={i + 1} /> }]),
-  ) as Record<FaceId, FaceArt>,
-};
-
-const draw = (theme: Theme) =>
+const draw = (theme: Theme, labels = true) =>
   renderToStaticMarkup(
     <Board
-      theme={theme} tiles={dealDaily('2027-01-01').board} selected={143} hint={null} departure={null} highlight
+      theme={theme} labels={labels} tiles={dealDaily('2027-01-01').board} selected={143} hint={null} departure={null} highlight
       onSelect={() => {}} onZoomChange={() => {}}
     />,
   );
 
+const { chinese: CHINESE, signs: ROAD_SIGNS } = THEMES;
+
 describe('themes', () => {
-  it('names and draws all 42 faces differently', () => {
-    const names = FACES.map((face) => CHINESE.faces[face].name);
-    const art = FACES.map((face) => renderToStaticMarkup(<svg>{CHINESE.faces[face].art}</svg>));
-    expect(new Set(names).size).toBe(42);
-    expect(new Set(art).size).toBe(42);
+  it.each(Object.values(THEMES))('$name names and pictures all 42 faces differently', (theme) => {
+    expect(new Set(FACES.map((face) => theme.faces[face])).size).toBe(42);
+    for (const labels of [true, false]) {
+      const pictures = FACES.map((face) => tilePicture(theme, face, labels));
+      expect(pictures.every(Boolean)).toBe(true);
+      expect(new Set(pictures).size).toBe(42);
+    }
+  });
+
+  it.each([
+    ['chinese', (face: (typeof FACES)[number]) => CHINESE_ART.faces[face].family],
+    ['signs', (face: (typeof FACES)[number]) => SIGN_FACES[face].family],
+  ] as const)('%s labels exactly the two families whose designs differ', (id, word) => {
+    const inFamily = FACES.filter(word);
+    expect(inFamily).toEqual(FACES.filter((face) => matchGroupOfFace(face) !== face));
+    for (const a of inFamily) for (const b of inFamily) {
+      expect(word(a) === word(b)).toBe(matchGroupOfFace(a) === matchGroupOfFace(b));
+    }
+    for (const { show } of THEMES[id].families) expect(new Set(show.map(matchGroupOfFace)).size).toBe(1);
   });
 
   it('changes only pictures and words on the board', () => {
     const plain = (html: string) =>
-      html.replace(/aria-label="[^",]*,/g, 'aria-label="*,').replace(/href="#(chinese|signs)-/g, 'href="#*-');
+      html.replace(/aria-label="[^",]*,/g, 'aria-label="*,').replace(/pictures\/(chinese|signs)-/g, 'pictures/*-');
     const chinese = draw(CHINESE);
-    const signs = draw(SIGNS);
-    expect(signs).toContain('Sign 1,');
+    const signs = draw(ROAD_SIGNS);
+    expect(signs).toContain('Stop,');
     expect(signs).not.toBe(chinese);
     expect(plain(signs)).toBe(plain(chinese));
     expect(signs.match(/aria-pressed="true"/g)).toHaveLength(1);
   });
 
-  it('drops corner labels when they are switched off', () => {
-    expect(renderToStaticMarkup(<FaceSprites theme={CHINESE} labels />)).toContain('<text');
-    expect(renderToStaticMarkup(<FaceSprites theme={CHINESE} labels={false} />)).not.toContain('<text');
+  it('uses the pictures without corner labels when they are switched off', () => {
+    expect(draw(CHINESE)).not.toContain('-plain');
+    for (const face of FACES) {
+      expect(tilePicture(CHINESE, face, false)).toContain(`${face}-plain`);
+      expect(tilePicture(ROAD_SIGNS, face, false).includes('-plain')).toBe(!!SIGN_FACES[face].family);
+    }
   });
 });

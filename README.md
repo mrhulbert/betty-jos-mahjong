@@ -4,6 +4,10 @@ A quiet, single-player Mahjong Solitaire game, made to honor Betty Jo. It runs i
 
 ![The board](docs/screenshots/desktop.png)
 
+Settings offers two tile sets, Traditional Chinese and American Road Signs. They can be changed in the middle of a game.
+
+![The same board with road signs](docs/screenshots/signs-desktop.png)
+
 ## Run it
 
 Use Node 22.12 or newer. It was built and tested with 22.24.0.
@@ -68,7 +72,8 @@ Open it once from the new icon while online, then try it offline. On iPhone the 
 | `src/engine` | Tiles, Turtle geometry, rules, seeded numbers and deals. No browser code. |
 | `src/game` | One attempt, the session and its clock, records, dates and wording |
 | `src/storage` | Save format, checks, migration, backups and IndexedDB |
-| `src/themes` | Artwork and names for the 42 faces |
+| `src/themes` | The tile sets: names and finished pictures for the 42 faces |
+| `art` | The drawings behind the tiles, and how they are carved and photographed. See [art/README.md](art/README.md). |
 | `src/ui` | React screens, board, sound and styles |
 | `scripts/offline-plugin.ts` | Writes the service worker and content policy at build time |
 

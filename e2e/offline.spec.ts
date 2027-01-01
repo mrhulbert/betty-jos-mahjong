@@ -8,7 +8,7 @@ import { dealDaily } from '../src/engine/deal';
 import { boardTiles, button, count, expect, open, openToday, playWitness, test } from './fixtures';
 
 const TYPES: Record<string, string> = {
-  '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png',
+  '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp',
   '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json',
 };
 
@@ -45,6 +45,14 @@ const close = (server: Server) =>
     server.closeAllConnections();
   });
 
+/** Every picture on the board arrives and can be drawn. */
+const picturesDrawn = (page: Page, set: string) =>
+  page.evaluate(async (set) => {
+    const wanted = [...new Set([...document.querySelectorAll('.tile[data-tile] image')].map((e) => e.getAttribute('href')!))];
+    await Promise.all(wanted.map((href) => Object.assign(new Image(), { src: href }).decode()));
+    return wanted.length > 30 && wanted.every((href) => href.includes(`/${set}-`));
+  }, set);
+
 async function offlineReady(page: Page) {
   await button(page, 'Settings').click();
   await expect(page.getByText('You can play without an internet connection.')).toBeVisible();
@@ -77,6 +85,12 @@ for (const [name, folder, base] of [['site root', 'dist', '/'], ['repository pat
       await button(later, "Play Today's Game").click();
       const expected = dealDaily('2027-01-11').board.map((tile, slot) => `${slot}:${tile}`).sort();
       expect(await boardTiles(later)).toEqual(expected);
+      expect(await picturesDrawn(later, 'chinese')).toBe(true);
+      // A set that has never been on screen was saved as well.
+      await button(later, 'Settings').click();
+      await later.getByLabel('American Road Signs').check();
+      await later.keyboard.press('Escape');
+      expect(await picturesDrawn(later, 'signs')).toBe(true);
     } finally {
       await site.clean();
     }

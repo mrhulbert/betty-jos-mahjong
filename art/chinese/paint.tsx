@@ -1,5 +1,3 @@
-import { Children, cloneElement, isValidElement, type FC, type ReactElement, type ReactNode } from 'react';
-
 /** Drawing tools shared by the painted faces. Everything is fixed geometry, so a face never changes between visits. */
 
 export type Point = readonly [x: number, y: number, width: number];
@@ -61,25 +59,5 @@ export function Glow({ id, list }: { id: string; list: readonly Stop[] }) {
   return <radialGradient id={id}>{stops(list)}</radialGradient>;
 }
 
-/** Soft color behind a scene. It is paint only, so nothing is carved for it. */
+/** Soft color behind a scene. It only tints the ivory, so nothing is carved for it. */
 export const WASH = 'wash';
-
-type Props = { children?: ReactNode; className?: string; fill?: string; stroke?: string; opacity?: number | string };
-
-/**
- * The same drawing in one flat color, for the carved edges around it.
- * Small drawing components here hold no state, so they can simply be called.
- */
-export function silhouette(node: ReactNode): ReactNode {
-  return Children.map(node, (child) => {
-    if (!isValidElement(child)) return null;
-    const element = child as ReactElement<Props>;
-    if (typeof element.type === 'function') return silhouette((element.type as FC<Props>)(element.props) as ReactNode);
-    const { fill, stroke, children, className } = element.props;
-    if (className === WASH) return null;
-    const flat: Props = { opacity: 1 };
-    if (fill && fill !== 'none') flat.fill = 'currentColor';
-    if (stroke && stroke !== 'none') flat.stroke = 'currentColor';
-    return cloneElement(element, flat, ...(children ? [silhouette(children)] : []));
-  });
-}

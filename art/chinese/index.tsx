@@ -1,11 +1,10 @@
-import { Children, isValidElement, type ReactNode } from 'react';
-import type { FaceId } from '../../engine/tiles';
-import type { FaceArt, Theme } from '../theme';
+import type { ReactNode } from 'react';
+import type { FaceId } from '../../src/engine/tiles';
+import type { FaceDrawing } from '../types';
 import { BIRD, BIRD_DEFS } from './bird';
 import { BOTANICAL_DEFS, botanicals, seasons } from './botanicals';
 import { GLYPHS, type Glyph } from './glyphs';
 import { BLUE, CANE, DEEP, GREEN, INK, INK_DEFS, RED, type Ink } from './ink';
-import { silhouette } from './paint';
 
 const NUMERALS = ['一', '二', '三', '四', '五', '六', '七', '八', '九'] as const;
 const RANKS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
@@ -108,19 +107,6 @@ function Stalk({ x, y, h, color, tilt = 0, w = 1.55 }: StalkProps) {
 const row = (y: number, h: number, ...stalks: [number, Ink][]) =>
   stalks.map(([x, color]) => <Stalk key={`${x} ${y}`} x={x} y={y} h={h} color={color} />);
 
-const outline = ({ x, y, h, tilt = 0, w = 1.55 }: StalkProps) => (
-  <path key={`${x} ${y}`} d={`${segment(h / 2)}M-3.6 -1.600h7.2v3.200h-7.2Z`} transform={`translate(${x} ${y}) rotate(${tilt}) scale(${w} 1)`} fill="currentColor" />
-);
-const mirrored = (props: StalkProps) => [outline(props), <g key="end">{outline({ ...props, tilt: (props.tilt ?? 0) + 180 })}</g>];
-/** The bare shapes of every stalk in a drawing. */
-function stalkOutlines(node: ReactNode): ReactNode {
-  return Children.toArray(node).flatMap((child, i): ReactNode[] => {
-    if (!isValidElement(child)) return [];
-    if (child.type === Stalk) return [<g key={i}>{mirrored(child.props as StalkProps)}</g>];
-    return [stalkOutlines((child.props as { children?: ReactNode }).children)];
-  });
-}
-
 const BAMBOO: Record<(typeof RANKS)[number], ReactNode> = {
   1: BIRD,
   2: [...row(26, 29, [30, GREEN]), ...row(58, 29, [30, BLUE])],
@@ -144,25 +130,19 @@ const BAMBOO: Record<(typeof RANKS)[number], ReactNode> = {
 
 // Putting the set together
 
-/** Carving follows the outline of a dot or stalk, not every line inside it. */
-const ring = (x: number, y: number, r: number) => <circle key={`${x} ${y}`} cx={x} cy={y} r={r} fill="currentColor" />;
-
-const faces = {} as Record<FaceId, FaceArt>;
+const faces = {} as Record<FaceId, FaceDrawing>;
 
 for (const n of RANKS) {
   faces[`dots-${n}`] = {
-    name: `${n} of Dots`,
     corner: String(n),
-    cornerColor: BLUE,
+    color: BLUE,
     fillsCorner: n === 3 || n >= 5,
-    relief: n === 1 ? ring(30, 42, 25) : DOTS[n].at.map(([x, y]) => ring(x, y, DOTS[n].r)),
     art: n === 1 ? ONE_DOT : DOTS[n].at.map(([x, y, color]) => <Dot key={`${x} ${y}`} x={x} y={y} r={DOTS[n].r} color={color} />),
   };
-  faces[`bamboo-${n}`] = { name: `${n} of Bamboo`, corner: String(n), cornerColor: GREEN, fillsCorner: n >= 4 && n !== 7, art: BAMBOO[n], relief: n === 1 ? silhouette(BIRD) : stalkOutlines(BAMBOO[n]) };
+  faces[`bamboo-${n}`] = { corner: String(n), color: GREEN, fillsCorner: n >= 4 && n !== 7, art: BAMBOO[n] };
   faces[`characters-${n}`] = {
-    name: `${n} of Characters`,
     corner: String(n),
-    cornerColor: RED,
+    color: RED,
     art: (
       <>
         <Char of={NUMERALS[n - 1]!} x={32} y={22.5} size={33} color={BLUE} weight={1} />
@@ -172,27 +152,26 @@ for (const n of RANKS) {
   };
 }
 
-const wind = (name: string, glyph: Glyph, corner: string): FaceArt => ({
-  name,
+const wind = (glyph: Glyph, corner: string): FaceDrawing => ({
   corner,
-  cornerColor: RED,
+  color: RED,
   art: <Char of={glyph} x={30} y={43} size={58} color={BLUE} weight={0.8} />,
 });
-faces['wind-east'] = wind('East Wind', '東', 'E');
-faces['wind-south'] = wind('South Wind', '南', 'S');
-faces['wind-west'] = wind('West Wind', '西', 'W');
-faces['wind-north'] = wind('North Wind', '北', 'N');
+faces['wind-east'] = wind('東', 'E');
+faces['wind-south'] = wind('南', 'S');
+faces['wind-west'] = wind('西', 'W');
+faces['wind-north'] = wind('北', 'N');
 
 faces['dragon-red'] = {
-  name: 'Red Dragon', corner: 'R', cornerColor: RED,
+  corner: 'R', color: RED,
   art: <Char of="中" x={30} y={44} size={62} color={RED} weight={1.2} />,
 };
 faces['dragon-green'] = {
-  name: 'Green Dragon', corner: 'G', cornerColor: GREEN,
+  corner: 'G', color: GREEN,
   art: <Char of="發" x={30} y={44} size={58} color={GREEN} weight={0.8} />,
 };
 faces['dragon-white'] = {
-  name: 'White Dragon', corner: 'Wh', cornerColor: BLUE,
+  corner: 'Wh', color: BLUE,
   art: (
     <g fill="none" stroke={BLUE} strokeLinejoin="round">
       <rect x="11" y="20" width="38" height="48" rx="2.5" strokeWidth="3.4" />
@@ -203,6 +182,4 @@ faces['dragon-white'] = {
 };
 
 Object.assign(faces, botanicals(Char), seasons(Char));
-for (const face of Object.values(faces)) face.relief ??= silhouette(face.art);
-
-export const CHINESE: Theme = { id: 'chinese', name: 'Traditional Chinese', defs: <>{INK_DEFS}{BIRD_DEFS}{BOTANICAL_DEFS}</>, faces };
+export const CHINESE = { defs: <>{INK_DEFS}{BIRD_DEFS}{BOTANICAL_DEFS}</>, faces };
