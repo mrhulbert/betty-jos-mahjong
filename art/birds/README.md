@@ -28,7 +28,7 @@ The birds are original. No photograph or print is in them. These were looked at 
 | Black-chinned and broad-tailed hummingbirds | Public domain and CC0 photographs in the Commons categories *Archilochus alexandri* and *Selasphorus platycercus* |
 | Barn owl, buff-bellied hummingbird | Drawn from written field marks, including the USGS Patuxent bird identification pages |
 | American goldfinch | *American Goldfinch-27527* (public domain photograph) |
-| Belted kingfisher, blue jay, cedar waxwing | Audubon, plates 77, 102 and 43 (the waxwing from his painting) |
+| Belted kingfisher, blue jay, cedar waxwing | Audubon, plates 77 and 102, and his painting *Bombycilla cedrorum* |
 
 The other new birds were first modeled from general knowledge, then checked against written field marks, mostly the USGS Patuxent bird identification pages. Birds of the World settled the green jay, whose eye is brown in Texas. Nine birds were corrected that way. Wikimedia Commons limited how many photographs could be opened, so most of these have not been held up against a photograph.
 
