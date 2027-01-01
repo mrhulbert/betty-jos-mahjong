@@ -127,10 +127,24 @@ test('an update waits for the player and keeps the game', async ({ page }) => {
     const highest = await page.locator('.tile').evaluateAll((all) => Math.min(...all.map((t) => t.getBoundingClientRect().top)));
     expect(notice.y + notice.height).toBeLessThanOrEqual(highest);
     await expect(page.locator('html')).not.toHaveAttribute('data-version', 'two');
+    // If moves cannot be stored, updating would lose them, so it asks first.
+    await page.evaluate(() => {
+      const { put } = IDBObjectStore.prototype;
+      (window as unknown as { mend: () => void }).mend = () => (IDBObjectStore.prototype.put = put);
+      IDBObjectStore.prototype.put = () => { throw new DOMException('full', 'QuotaExceededError'); };
+    });
+    await button(page, 'Shuffle').click();
+    await expect(page.getByText('not being saved')).toBeVisible();
+    await button(page, 'Update Now').click();
+    await expect(page.getByRole('dialog')).toContainText('Update without saving?');
+    await button(page, 'Not Now').click();
+    await expect(page.locator('html')).not.toHaveAttribute('data-version', 'two');
+    await page.evaluate(() => (window as unknown as { mend: () => void }).mend());
+    const shuffled = await boardTiles(page);
     await button(page, 'Update Now').click();
     await expect(page.locator('html')).toHaveAttribute('data-version', 'two');
     await expect(count(page, 'Tiles')).toHaveText('138');
-    expect(await boardTiles(page)).toEqual(board);
+    expect(await boardTiles(page)).toEqual(shuffled);
     await expect.poll(() => page.evaluate(async () => (await caches.keys()).length)).toBe(1);
   } finally {
     await site.clean();

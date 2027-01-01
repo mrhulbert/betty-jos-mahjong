@@ -5,7 +5,7 @@ Run on January 1, 2027 on Ubuntu 24.04 with Node 22.24.0. Full output is in `doc
 | Check | Command | Result |
 |---|---|---|
 | Types | `npm run typecheck` | No errors |
-| Rules, deals, saves, records, themes | `npm test` | 156 of 156 passed |
+| Rules, deals, saves, records, themes | `npm test` | 164 of 164 passed |
 | Production builds in Chromium 153, at `/` and `/betty/` | `npm run test:e2e` | 31 of 31 passed (the other 9 entries only draw screenshots) |
 | Production build in Firefox 162 | `npm run test:engines -- firefox <geckodriver> <firefox>` | 14 of 14 passed |
 | Production build in WebKitGTK 2.52 | `npm run test:engines -- webkit <WebKitWebDriver>` | 14 of 14 passed |
@@ -20,10 +20,10 @@ Run on January 1, 2027 on Ubuntu 24.04 with Node 22.24.0. Full output is in `doc
 - **Play:** selecting, rapid taps during the fade, hints, highlight, unlimited undo through a shuffle and a reload, restart, both kinds of dead end, every confirmation and its cancel.
 - **Time and records:** every pause reason, sleep, reloads, streaks across leap day, new year and daylight saving, late finishes, practice rounds, ties, personal bests, message rotation.
 - **Tile sets:** all 42 faces named and pictured in all three sets, with and without corner labels, the two family labels, and a change of set mid-game that keeps the board, selection, count and undo history and survives a reload.
-- **Saves:** switching boards, backup to a fresh profile, 25 kinds of damaged backup, failed writes and recovery, a second window.
+- **Saves:** switching boards, backup to a fresh profile, 25 kinds of damaged backup, failed writes and recovery, an older save that still opens when its new copy cannot be stored, a second window. Hundreds of random actions with writes failing now and then always leave the stored save equal to the one being played.
 - **Access:** automated axe checks on the board and five dialogs, keyboard play, shortcuts, focus return, reduced motion, mute, and the tap, match, undo and shuffle sounds triggering.
 - **Fit:** the whole board and every control inside the window at eight sizes from 320 by 568 to 1920 by 1080, with targets of at least 44 pixels.
-- **Offline:** cold start with the server off at both addresses, the next day's board offline, and an update that waits and keeps the game. Every picture in all three sets loads with the server off.
+- **Offline:** cold start with the server off at both addresses, the next day's board offline, and an update that waits, asks first if moves are not saved, and keeps the game. Every picture in all three sets loads with the server off.
 - **Privacy:** every browser test fails on a console error or any request to another site. The one exception is the private scoreboard, tested with the production build answered as if at its published address: one visit, one start and nothing else is sent, a reload does not count twice, a device the owner marks counts as theirs from then on, and play goes on when the scoreboard is down. Reports to the real scoreboard are not part of these tests.
 
 ## Not tested

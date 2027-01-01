@@ -237,8 +237,16 @@ export function App({ session, onTakeOver }: { session: Session; onTakeOver: () 
   };
 
   const update = async () => {
-    await session.flush();
-    applyUpdate();
+    if (await session.flush()) return applyUpdate();
+    setConfirm({
+      title: 'Update without saving?',
+      body: 'Your latest progress is not saved on this device, so updating now would lose it. Save a backup first, and you can restore it in Settings afterward.',
+      cancel: 'Not Now',
+      choices: [
+        { label: 'Update Anyway', run: applyUpdate },
+        { label: 'Save a Backup', run: () => void saveBackup() },
+      ],
+    });
   };
 
   const toggleSound = () => session.updateSettings({ muted: !settings.muted });
@@ -365,7 +373,7 @@ export function App({ session, onTakeOver }: { session: Session; onTakeOver: () 
         )}
         {offlineState === 'update' && !updateLater && (
           <div className="notice" role="status">
-            <p>A newer version is ready. Your game will be right where you left it.</p>
+            <p>A newer version is ready.{!state.saveProblem && ' Your game will be right where you left it.'}</p>
             <button type="button" className="button" onClick={() => setUpdateLater(true)}>Later</button>
             <button type="button" className="button gold" onClick={update}>Update Now</button>
           </div>

@@ -1,27 +1,17 @@
-import { saveKeyOf, type Game } from '../game/game';
-import type { AttemptRecord } from '../game/records';
-import {
-  DEFAULT_META, InvalidSave, migrate, parseSaveData, SCHEMA_VERSION, type Meta, type SaveData, type Settings,
-} from './schema';
+/** One entry on the device. Areas and keys are part of the save format, so they never change. */
+export type Row = readonly [area: Area, key: string, value: unknown];
+export type Area = (typeof AREAS)[number];
+export type Entries = Record<Area, Record<string, unknown>>;
 
-/** The parts of a save that changed. Written together or not at all. */
-export interface SavePatch {
-  settings?: Settings;
-  meta?: Meta;
-  games?: readonly Game[];
-  records?: readonly AttemptRecord[];
-}
-
+/** Somewhere to keep rows. It knows nothing of what they mean. */
 export interface SaveStore {
-  /** null means nothing has ever been saved here. */
-  load(): Promise<SaveData | null>;
-  save(patch: SavePatch): Promise<void>;
-  /** Swaps in a whole save. If anything fails the old one stays. */
-  replaceAll(data: SaveData): Promise<void>;
+  read(): Promise<Entries>;
+  /** All of the rows or none, and in the order asked for. whole clears everything else in the same step. */
+  write(rows: readonly Row[], whole: boolean): Promise<void>;
 }
 
+const AREAS = ['meta', 'games', 'ledger'] as const;
 const DB_NAME = 'betty-jos-mahjong';
-const STORES = ['meta', 'games', 'ledger'] as const;
 
 const finished = (tx: IDBTransaction) =>
   new Promise<void>((resolve, reject) => {
@@ -45,7 +35,7 @@ export class BrowserSaveStore implements SaveStore {
     this.db ??= new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open(DB_NAME, 1);
       request.onupgradeneeded = () => {
-        for (const name of STORES) request.result.createObjectStore(name);
+        for (const name of AREAS) request.result.createObjectStore(name);
       };
       request.onsuccess = () => {
         const db = request.result;
@@ -69,11 +59,12 @@ export class BrowserSaveStore implements SaveStore {
   }
 
   /** Queues every request at once and commits, so closing the page cannot cut a save in half or drop it. */
-  private async write(fill: (tx: IDBTransaction) => void): Promise<void> {
-    const tx = (this.ready ?? (await this.open())).transaction(STORES, 'readwrite');
+  async write(rows: readonly Row[], whole: boolean): Promise<void> {
+    const tx = (this.ready ?? (await this.open())).transaction(AREAS, 'readwrite');
     const done = finished(tx);
     try {
-      fill(tx);
+      if (whole) for (const area of AREAS) tx.objectStore(area).clear();
+      for (const [area, key, value] of rows) tx.objectStore(area).put(value, key);
       tx.commit?.();
     } catch (error) {
       done.catch(() => {});
@@ -83,43 +74,14 @@ export class BrowserSaveStore implements SaveStore {
     await done;
   }
 
-  async load(): Promise<SaveData | null> {
-    const db = await this.open();
-    const tx = db.transaction(STORES, 'readonly');
-    const entries = async (name: (typeof STORES)[number]) => {
-      const store = tx.objectStore(name);
+  async read(): Promise<Entries> {
+    const tx = (await this.open()).transaction(AREAS, 'readonly');
+    const entries = async (area: Area) => {
+      const store = tx.objectStore(area);
       const [keys, values] = await Promise.all([result(store.getAllKeys()), result(store.getAll())]);
       return Object.fromEntries(keys.map((key, i) => [String(key), values[i] as unknown]));
     };
     const [meta, games, ledger] = await Promise.all([entries('meta'), entries('games'), entries('ledger')]);
-    if (meta.version === undefined) return null;
-    if (typeof meta.version !== 'number') throw new InvalidSave('The save on this device has no version number.');
-    const raw = { settings: meta.settings ?? {}, meta: meta.progress ?? DEFAULT_META, games, ledger };
-    const data = parseSaveData(migrate(raw, meta.version));
-    if (meta.version < SCHEMA_VERSION) await this.replaceAll(data);
-    return data;
-  }
-
-  save({ settings, meta, games = [], records = [] }: SavePatch): Promise<void> {
-    return this.write((tx) => {
-      const metaStore = tx.objectStore('meta');
-      metaStore.put(SCHEMA_VERSION, 'version');
-      if (settings) metaStore.put(settings, 'settings');
-      if (meta) metaStore.put(meta, 'progress');
-      for (const game of games) tx.objectStore('games').put(game, saveKeyOf(game));
-      for (const record of records) tx.objectStore('ledger').put(record, record.id);
-    });
-  }
-
-  replaceAll(data: SaveData): Promise<void> {
-    return this.write((tx) => {
-      for (const name of STORES) tx.objectStore(name).clear();
-      const metaStore = tx.objectStore('meta');
-      metaStore.put(SCHEMA_VERSION, 'version');
-      metaStore.put(data.settings, 'settings');
-      metaStore.put(data.meta, 'progress');
-      for (const [key, game] of Object.entries(data.games)) tx.objectStore('games').put(game, key);
-      for (const [id, record] of Object.entries(data.ledger)) tx.objectStore('ledger').put(record, id);
-    });
+    return { meta, games, ledger };
   }
 }
