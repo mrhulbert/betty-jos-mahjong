@@ -18,6 +18,10 @@ Relaxed, Classic and Challenging change how forgiving a regular deal is and noth
 
 Pyramid, Fortress and Butterfly join the Turtle for regular games, each with its own fallback paths, graded levels and statistics. The Daily Game stays on the Turtle so every date keeps its board. The larger 288-tile game comes later, with layouts of its own.
 
+## Third theme • Backyard birds (added in 1.5)
+
+34 single birds need an exact twin. The two families of four are hummingbirds (for flowers, marked HUMMER) and owls (for seasons, marked OWL). The birds are carved by code in `art/birds`.
+
 ## Later additions
 
 Add further layouts as independent geometry files with verified solution paths. Add further Chinese artwork, burgundy or navy felt, natural or dark wood, alternate sounds and new encouragement lines through separate catalogs. Keep existing daily dates reproducible and saved games readable. No powerups or reward systems.

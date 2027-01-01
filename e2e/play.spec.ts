@@ -309,6 +309,14 @@ test('changing the tile set mid-game changes only the pictures', async ({ page }
 
   await button(page, 'How to Play').click();
   await expect(page.getByText('Any two wildlife signs match')).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await button(page, 'Settings').click();
+  await page.getByLabel('Backyard Birds').check();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.tile[data-tile] image[href*="/birds-"]')).toHaveCount(144);
+  await button(page, 'How to Play').click();
+  await expect(page.getByText('Any two hummingbirds match')).toBeVisible();
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((v) => v.id)).toEqual([]);
 });

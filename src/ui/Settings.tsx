@@ -95,7 +95,7 @@ export function Settings({ values, offline, onChange, onVolumePreview, onExport,
       </fieldset>
       <fieldset>
         <legend>Board</legend>
-        {toggle('cornerLabels', 'Corner labels', 'Show numbers and letters on traditional tiles, and family names on road signs.')}
+        {toggle('cornerLabels', 'Corner labels', 'Show numbers and letters on traditional tiles, and family names on road signs and birds.')}
         {toggle('highlight', 'Highlight', 'Dim the tiles that are blocked.')}
         {toggle('showTimer', 'Show the clock', 'It keeps time for your records even when hidden.')}
       </fieldset>

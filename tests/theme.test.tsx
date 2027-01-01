@@ -18,7 +18,7 @@ const draw = (theme: Theme, labels = true) =>
     />,
   );
 
-const { chinese: CHINESE, signs: ROAD_SIGNS } = THEMES;
+const { chinese: CHINESE, signs: ROAD_SIGNS, birds: BIRDS } = THEMES;
 
 describe('themes', () => {
   it.each(Object.values(THEMES))('$name names and pictures all 42 faces differently', (theme) => {
@@ -33,6 +33,7 @@ describe('themes', () => {
   it.each([
     ['chinese', (face: (typeof FACES)[number]) => CHINESE_ART.faces[face].family],
     ['signs', (face: (typeof FACES)[number]) => SIGN_FACES[face].family],
+    ['birds', (face: (typeof FACES)[number]) => BIRDS.faces[face].match(/Hummingbird|Owl/)?.[0]],
   ] as const)('%s labels exactly the two families whose designs differ', (id, word) => {
     const inFamily = FACES.filter(word);
     expect(inFamily).toEqual(FACES.filter((face) => matchGroupOfFace(face) !== face));
@@ -44,12 +45,15 @@ describe('themes', () => {
 
   it('changes only pictures and words on the board', () => {
     const plain = (html: string) =>
-      html.replace(/aria-label="[^",]*,/g, 'aria-label="*,').replace(/pictures\/(chinese|signs)-/g, 'pictures/*-');
+      html.replace(/aria-label="[^",]*,/g, 'aria-label="*,').replace(/pictures\/(chinese|signs|birds)-/g, 'pictures/*-');
     const chinese = draw(CHINESE);
     const signs = draw(ROAD_SIGNS);
     expect(signs).toContain('Stop,');
     expect(signs).not.toBe(chinese);
     expect(plain(signs)).toBe(plain(chinese));
+    const birds = draw(BIRDS);
+    expect(birds).toContain('Northern Cardinal,');
+    expect(plain(birds)).toBe(plain(chinese));
     expect(signs.match(/aria-pressed="true"/g)).toHaveLength(1);
   });
 
@@ -58,6 +62,7 @@ describe('themes', () => {
     for (const face of FACES) {
       expect(tilePicture(CHINESE, face, false)).toContain(`${face}-plain`);
       expect(tilePicture(ROAD_SIGNS, face, false).includes('-plain')).toBe(!!SIGN_FACES[face].family);
+      expect(tilePicture(BIRDS, face, false).includes('-plain')).toBe(matchGroupOfFace(face) !== face);
     }
   });
 });
