@@ -10,6 +10,12 @@ Settings offers three tile sets, Traditional Chinese, American Road Signs and Ba
 
 ![The same board with backyard birds](docs/screenshots/birds-desktop.png)
 
+The tiles can be ivory, oak or walnut, and the table emerald, navy, burgundy or charcoal.
+
+| Walnut on navy | Oak on burgundy |
+|---|---|
+| ![Walnut tiles on navy felt](docs/screenshots/walnut-navy.png) | ![Oak tiles on burgundy felt](docs/screenshots/oak-burgundy.png) |
+
 Regular games come in three levels, Relaxed, Classic and Challenging, plus Random. The level changes how forgiving the deal is, and a board at any of the three can always be solved.
 
 Regular games have four layouts, the Turtle, Pyramid, Fortress and Butterfly. Each keeps its own statistics, and the Daily Game is always the Turtle.

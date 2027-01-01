@@ -11,9 +11,18 @@ export const BACKUP_KIND = 'betty-jos-mahjong-backup';
 export const TILE_SETS = ['chinese', 'signs', 'birds'] as const;
 export type TileSet = (typeof TILE_SETS)[number];
 
+export const MATERIALS = ['ivory', 'oak', 'walnut'] as const;
+export type Material = (typeof MATERIALS)[number];
+
+export const TABLES = ['emerald', 'navy', 'burgundy', 'charcoal'] as const;
+export type Table = (typeof TABLES)[number];
+
 export interface Settings {
   /** Only how the tiles look. Games and records never depend on it. */
   tileSet: TileSet;
+  /** What the tiles are cut from, and the color of the felt. Only looks, like the tile set. */
+  material: Material;
+  table: Table;
   futureDeals: RegularMode;
   futureLayout: RegularLayoutId;
   /** The Big Game's own choice of layout. */
@@ -29,6 +38,8 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   tileSet: 'chinese',
+  material: 'ivory',
+  table: 'emerald',
   futureDeals: 'solvable',
   futureLayout: 'turtle',
   futureLarge: 'great-turtle',
@@ -156,12 +167,16 @@ export function parseRecord(raw: unknown): AttemptRecord {
 export function parseSettings(raw: unknown): Settings {
   need(isObject(raw), 'The saved settings are damaged.');
   const merged = { ...DEFAULT_SETTINGS, ...raw } as Raw;
-  const { tileSet, futureDeals, futureLayout, futureLarge, highlight, cornerLabels, showTimer, muted, volume, landscapeTipDismissed } = merged;
+  const { tileSet, material, table, futureDeals, futureLayout, futureLarge, highlight, cornerLabels, showTimer, muted, volume, landscapeTipDismissed } = merged;
   need(TILE_SETS.includes(tileSet as TileSet), 'The saved settings are damaged.');
+  need(MATERIALS.includes(material as Material) && TABLES.includes(table as Table), 'The saved settings are damaged.');
   need(isRegularMode(futureDeals) && isLayout(futureLayout) && !isLarge(futureLayout) && isLayout(futureLarge) && isLarge(futureLarge), 'The saved settings are damaged.');
   need(isBool(highlight) && isBool(cornerLabels) && isBool(showTimer) && isBool(muted) && isBool(landscapeTipDismissed), 'The saved settings are damaged.');
   need(isTime(volume) && volume <= 1, 'The saved settings are damaged.');
-  return { tileSet: tileSet as TileSet, futureDeals, futureLayout, futureLarge, highlight, cornerLabels, showTimer, muted, volume, landscapeTipDismissed };
+  return {
+    tileSet: tileSet as TileSet, material: material as Material, table: table as Table,
+    futureDeals, futureLayout, futureLarge, highlight, cornerLabels, showTimer, muted, volume, landscapeTipDismissed,
+  };
 }
 
 function isSaveKey(value: unknown): value is SaveKey {

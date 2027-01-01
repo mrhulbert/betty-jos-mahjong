@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { LAYOUTS } from '../engine/layouts';
 import { tilesLeft } from '../engine/rules';
 import { formatDate, formatDuration, localDate, longDate, type DateKey } from '../game/dates';
@@ -60,6 +60,12 @@ export function App({ session, onTakeOver }: { session: Session; onTakeOver: () 
     boardWasAway.current = false;
     if (document.activeElement === document.body) board.current?.focus();
   }, [ready, boardShown]);
+
+  useLayoutEffect(() => {
+    document.documentElement.dataset.table = settings.table;
+    const edge = getComputedStyle(document.documentElement).getPropertyValue('--felt-edge').trim();
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', edge);
+  }, [settings.table]);
 
   // Time
 
@@ -407,6 +413,7 @@ export function App({ session, onTakeOver }: { session: Session; onTakeOver: () 
             layout={layout}
             view={view}
             theme={theme}
+            material={settings.material}
             labels={settings.cornerLabels}
             tiles={game.current}
             selected={state.selected}
@@ -450,7 +457,7 @@ export function App({ session, onTakeOver }: { session: Session; onTakeOver: () 
       )}
       {panel === 'calendar' && <Calendar save={save} today={today} initial={game.date ?? today} onPlay={openDaily} onClose={closePanel} />}
       {panel === 'statistics' && <Statistics ledger={save.ledger} initial={game.layout} today={today} onClose={closePanel} />}
-      {panel === 'help' && <Help theme={theme} labels={settings.cornerLabels} onClose={closePanel} />}
+      {panel === 'help' && <Help theme={theme} material={settings.material} labels={settings.cornerLabels} onClose={closePanel} />}
       {panel === 'about' && <About onClose={closePanel} />}
       {panel === 'settings' && (
         <Settings

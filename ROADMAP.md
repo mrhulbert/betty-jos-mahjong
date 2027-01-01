@@ -26,6 +26,10 @@ Pyramid, Fortress and Butterfly join the Turtle for regular games, each with its
 
 Two full sets, 288 tiles, on the Great Turtle and the Great Pyramid, with its own saved place, graded levels and statistics. Its layouts stay within the Turtle's width and height, so the tiles are as readable on a phone.
 
+## Table colors and wood tiles (added in 1.7)
+
+Navy, burgundy and charcoal felt join emerald, and oak and walnut join ivory. Like tile sets, they change only the looks. A new tile set needs its pictures in every material.
+
 ## Later additions
 
-Add further layouts as independent geometry files with verified solution paths. Add further Chinese artwork, burgundy or navy felt, natural or dark wood, alternate sounds and new encouragement lines through separate catalogs. Keep existing daily dates reproducible and saved games readable. No powerups or reward systems.
+Add further layouts as independent geometry files with verified solution paths. Add further Chinese artwork, alternate sounds and new encouragement lines through separate catalogs. Keep existing daily dates reproducible and saved games readable. No powerups or reward systems.

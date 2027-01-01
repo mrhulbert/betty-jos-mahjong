@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import type { FaceId } from '../engine/tiles';
+import type { Material } from '../storage/schema';
 import { tilePicture, type Theme } from '../themes/theme';
 
 /**
@@ -19,10 +20,13 @@ const SHADE = [0.1, 0.065, 0.035, 0.01, 0];
 /** The same range, spread over seven layers. */
 const TALL_SHADE = [0.15, 0.115, 0.08, 0.05, 0.025, 0.01, 0];
 
+const BLANK: Record<Material, string> = { ivory: '#d9c39b', oak: '#b9793a', walnut: '#5e341b' };
+
 export type TileMark = 'selected' | 'hinted' | null;
 
 interface TileArtProps {
   theme: Theme;
+  material: Material;
   face: FaceId;
   /** Show corner marks and family names. */
   labels: boolean;
@@ -37,15 +41,15 @@ const faceBox = { x: 0.5 - DEPTH, y: 0.5 - DEPTH, width: CELL_W - 3, height: CEL
 /** The tile's outline: its face, its base, and the sides between them. */
 const SOLID = 'M-2 -9H42Q49 -9 49 -2L59 8V72Q59 79 52 79H8L-9 62V-2Q-9 -9 -2 -9Z';
 
-export const TileArt = memo(function TileArt({ theme, face, labels, mark = null, layer = SHADE.length - 1, tall = false }: TileArtProps) {
+export const TileArt = memo(function TileArt({ theme, material, face, labels, mark = null, layer = SHADE.length - 1, tall = false }: TileArtProps) {
   const { x, y, w, h } = TILE_BOX;
   const shades = tall ? TALL_SHADE : SHADE;
   const shade = shades[Math.min(layer, shades.length - 1)];
   return (
     <svg className="tile-art" viewBox={`${x} ${y} ${w} ${h}`} aria-hidden="true" focusable="false">
-      {/* Plain ivory holds the place until the picture arrives. */}
-      <path d={SOLID} fill="#d9c39b" />
-      <image href={tilePicture(theme, face, labels)} x={x} y={y} width={w} height={h} />
+      {/* A plain tile holds the place until the picture arrives. */}
+      <path d={SOLID} fill={BLANK[material]} />
+      <image href={tilePicture(theme, material, face, labels)} x={x} y={y} width={w} height={h} />
       {!!shade && <path d={SOLID} fill="#1f1502" opacity={shade} />}
       <rect className="tile-face" {...faceBox} />
       {mark && (

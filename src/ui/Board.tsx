@@ -6,6 +6,7 @@ import type { Layout, Slot, SlotId } from '../engine/layout';
 import { freeSlots, type Board as Tiles, type Pair } from '../engine/rules';
 import { faceOf, type TileId } from '../engine/tiles';
 import type { Departure } from '../game/session';
+import type { Material } from '../storage/schema';
 import { tileName, type Theme } from '../themes/theme';
 import { layersOf, spot, type BoardView, type Direction } from './boardView';
 import { CELL_H, CELL_W, DEPTH, TILE_BOX, TileArt, type TileMark } from './Tile';
@@ -28,6 +29,7 @@ interface BoardProps {
   /** Made for the same layout. */
   view: BoardView;
   theme: Theme;
+  material: Material;
   labels: boolean;
   tiles: Tiles;
   selected: SlotId | null;
@@ -37,7 +39,7 @@ interface BoardProps {
   onSelect: (slot: SlotId) => void;
 }
 
-export function Board({ ref, layout, view, theme, labels, tiles, selected, hint, departure, highlight, onSelect }: BoardProps) {
+export function Board({ ref, layout, view, theme, material, labels, tiles, selected, hint, departure, highlight, onSelect }: BoardProps) {
   const viewport = useRef<HTMLDivElement>(null);
   const surface = useRef<HTMLDivElement>(null);
   const handlers = useBoardView(view, viewport, surface);
@@ -115,7 +117,7 @@ export function Board({ ref, layout, view, theme, labels, tiles, selected, hint,
             if (tile == null) {
               const leaving = departure?.slots.indexOf(slot.id) ?? -1;
               if (!departure || leaving < 0) return null;
-              return <LeavingTile key={`gone-${departure.id}-${slot.id}`} slot={slot} theme={theme} labels={labels} tall={tall} tile={departure.tiles[leaving]!} />;
+              return <LeavingTile key={`gone-${departure.id}-${slot.id}`} slot={slot} theme={theme} material={material} labels={labels} tall={tall} tile={departure.tiles[leaving]!} />;
             }
             const mark: TileMark = selected === slot.id ? 'selected' : hint?.includes(slot.id) ? 'hinted' : null;
             return (
@@ -123,6 +125,7 @@ export function Board({ ref, layout, view, theme, labels, tiles, selected, hint,
                 key={slot.id}
                 slot={slot}
                 theme={theme}
+                material={material}
                 labels={labels}
                 tall={tall}
                 tile={tile}
@@ -165,6 +168,7 @@ function shadowPlace(slot: Slot) {
 interface BoardTileProps {
   slot: Slot;
   theme: Theme;
+  material: Material;
   labels: boolean;
   tall: boolean;
   tile: TileId;
@@ -174,7 +178,7 @@ interface BoardTileProps {
   onChoose: (slot: SlotId) => void;
 }
 
-const BoardTile = memo(function BoardTile({ slot, theme, labels, tall, tile, free, mark, tabStop, onChoose }: BoardTileProps) {
+const BoardTile = memo(function BoardTile({ slot, theme, material, labels, tall, tile, free, mark, tabStop, onChoose }: BoardTileProps) {
   const where = `row ${slot.y2 / 2 + 1}, column ${slot.x2 / 2 + 1}, layer ${slot.z + 1}`;
   const state = free ? 'free' : 'blocked';
   return (
@@ -190,15 +194,15 @@ const BoardTile = memo(function BoardTile({ slot, theme, labels, tall, tile, fre
       aria-disabled={!free}
       onClick={() => onChoose(slot.id)}
     >
-      <TileArt theme={theme} face={faceOf(tile)} labels={labels} mark={mark} layer={slot.z} tall={tall} />
+      <TileArt theme={theme} material={material} face={faceOf(tile)} labels={labels} mark={mark} layer={slot.z} tall={tall} />
     </button>
   );
 });
 
-const LeavingTile = memo(function LeavingTile({ slot, theme, labels, tall, tile }: { slot: Slot; theme: Theme; labels: boolean; tall: boolean; tile: TileId }) {
+const LeavingTile = memo(function LeavingTile({ slot, theme, material, labels, tall, tile }: { slot: Slot; theme: Theme; material: Material; labels: boolean; tall: boolean; tile: TileId }) {
   return (
     <div className="tile leaving" style={place(slot)} aria-hidden="true">
-      <TileArt theme={theme} face={faceOf(tile)} labels={labels} mark="selected" layer={slot.z} tall={tall} />
+      <TileArt theme={theme} material={material} face={faceOf(tile)} labels={labels} mark="selected" layer={slot.z} tall={tall} />
     </div>
   );
 });

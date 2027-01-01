@@ -1,5 +1,5 @@
 import { faceOf, type FaceId, type TileId } from '../engine/tiles';
-import type { TileSet } from '../storage/schema';
+import type { Material, TileSet } from '../storage/schema';
 
 /**
  * A theme only changes how the 42 faces look and read. Matching, positions,
@@ -26,10 +26,12 @@ export interface FamilyLesson {
   show: readonly FaceId[];
 }
 
-const PICTURES = import.meta.glob<string>('./pictures/*.webp', { eager: true, query: '?url', import: 'default' });
+const PICTURES = import.meta.glob<string>('./pictures/**/*.webp', { eager: true, query: '?url', import: 'default' });
 
-/** A photograph of the whole tile, ivory and all. Some faces look the same with corner labels or without. */
-export const tilePicture = (theme: Theme, face: FaceId, labels: boolean): string =>
-  (!labels && PICTURES[`./pictures/${theme.id}-${face}-plain.webp`]) || PICTURES[`./pictures/${theme.id}-${face}.webp`]!;
+/** A photograph of the whole tile, ivory or wood and all. Some faces look the same with corner labels or without. */
+export const tilePicture = (theme: Theme, material: Material, face: FaceId, labels: boolean): string => {
+  const picture = `./pictures/${material === 'ivory' ? '' : `${material}/`}${theme.id}-${face}`;
+  return (!labels && PICTURES[`${picture}-plain.webp`]) || PICTURES[`${picture}.webp`]!;
+};
 
 export const tileName = (theme: Theme, tile: TileId) => theme.faces[faceOf(tile)];

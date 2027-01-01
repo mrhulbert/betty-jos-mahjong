@@ -69,6 +69,8 @@ describe('backups', () => {
     ['a result under the wrong id', (b) => (b.data.ledger.nope = Object.values(b.data.ledger)[0])],
     ['lost statistics', (b) => (b.data.ledger = {})],
     ['an unknown tile set', (b) => (b.data.settings.tileSet = 'dominoes')],
+    ['an unknown tile material', (b) => (b.data.settings.material = 'marble')],
+    ['an unknown table color', (b) => (b.data.settings.table = 'plaid')],
     ['an unknown level', (b) => (b.data.settings.futureDeals = 'impossible')],
     ['a game of an unknown level', (b) => (b.data.games.regular.mode = 'impossible')],
     ['an unknown layout', (b) => (b.data.settings.futureLayout = 'dragon')],
@@ -117,6 +119,8 @@ describe('migration', () => {
     const data = JSON.parse(text).data;
     delete data.settings.showTimer;
     delete data.settings.tileSet;
-    expect(parseSaveData(data).settings).toMatchObject({ showTimer: true, tileSet: 'chinese' });
+    delete data.settings.material;
+    delete data.settings.table;
+    expect(parseSaveData(data).settings).toMatchObject({ showTimer: true, tileSet: 'chinese', material: 'ivory', table: 'emerald' });
   });
 });

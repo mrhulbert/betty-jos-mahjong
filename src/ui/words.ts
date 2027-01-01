@@ -1,5 +1,6 @@
 import type { LayoutId } from '../engine/layouts';
 import type { Assistance, Mode, Size } from '../game/game';
+import type { Material, Table } from '../storage/schema';
 
 /** What players call each kind of game. */
 export const MODE_NAMES: Readonly<Record<Mode, string>> = {
@@ -11,6 +12,12 @@ export const LAYOUT_NAMES: Readonly<Record<LayoutId, string>> = {
 };
 
 export const SIZE_NAMES: Readonly<Record<Size, string>> = { regular: 'Regular Game', large: 'Big Game' };
+
+export const MATERIAL_NAMES: Readonly<Record<Material, string>> = { ivory: 'Ivory', oak: 'Oak', walnut: 'Walnut' };
+
+export const TABLE_NAMES: Readonly<Record<Table, string>> = {
+  emerald: 'Emerald', navy: 'Navy', burgundy: 'Burgundy', charcoal: 'Charcoal',
+};
 
 const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 

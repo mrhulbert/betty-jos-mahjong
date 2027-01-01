@@ -1,5 +1,6 @@
 import { Fragment, type CSSProperties } from 'react';
 import type { FaceId } from '../engine/tiles';
+import type { Material } from '../storage/schema';
 import type { Theme } from '../themes/theme';
 import { Dialog } from './Dialog';
 import { Icon, type IconName } from './icons';
@@ -15,7 +16,7 @@ interface Piece {
 }
 
 /** A few real tiles, placed by hand. */
-function Example({ theme, labels, pieces, label }: { theme: Theme; labels: boolean; pieces: readonly Piece[]; label: string }) {
+function Example({ theme, material, labels, pieces, label }: { theme: Theme; material: Material; labels: boolean; pieces: readonly Piece[]; label: string }) {
   const unit = 0.95;
   const columns = Math.max(...pieces.map((p) => p.x)) + 1;
   const rows = Math.max(...pieces.map((p) => p.y)) + 1;
@@ -46,7 +47,7 @@ function Example({ theme, labels, pieces, label }: { theme: Theme; labels: boole
                 className={`tile${piece.dim ? ' dim' : ''}`}
                 style={{ ...spot(piece), width: TILE_BOX.w * unit, height: TILE_BOX.h * unit }}
               >
-                <TileArt theme={theme} face={piece.face} labels={labels} mark={piece.mark ?? null} layer={z + 2} />
+                <TileArt theme={theme} material={material} face={piece.face} labels={labels} mark={piece.mark ?? null} layer={z + 2} />
               </div>
             ))}
           </Fragment>
@@ -74,38 +75,38 @@ const HELPERS: [IconName, string, string][] = [
   ['highlight', 'Highlight', 'Dims the blocked tiles so the free ones stand out. It never counts as help.'],
 ];
 
-export function Help({ theme, labels, onClose }: { theme: Theme; labels: boolean; onClose: () => void }) {
+export function Help({ theme, material, labels, onClose }: { theme: Theme; material: Material; labels: boolean; onClose: () => void }) {
   return (
     <Dialog title="How to Play" onClose={onClose} className="wide" reading>
       <p className="lead">Match the tiles two at a time until the board is empty. Both tiles must be free.</p>
       <div className="lessons">
         <figure>
-          <Example theme={theme} labels={labels} label="Three tiles in a row. The tile on the left is outlined." pieces={[
+          <Example theme={theme} material={material} labels={labels} label="Three tiles in a row. The tile on the left is outlined." pieces={[
             { x: 0, y: 0, face: 'dots-5', mark: 'selected' }, { x: 1, y: 0, face: 'bamboo-3' }, { x: 2, y: 0, face: 'characters-7' },
           ]} />
           <figcaption><strong>Free: one side is open</strong>A tile is free when its left or right side is open and nothing sits on top of it.</figcaption>
         </figure>
         <figure>
-          <Example theme={theme} labels={labels} label="Three tiles in a row. The middle tile is dimmed." pieces={[
+          <Example theme={theme} material={material} labels={labels} label="Three tiles in a row. The middle tile is dimmed." pieces={[
             { x: 0, y: 0, face: 'dots-5' }, { x: 1, y: 0, face: 'bamboo-3', dim: true }, { x: 2, y: 0, face: 'characters-7' },
           ]} />
           <figcaption><strong>Blocked: both sides are closed</strong>The middle tile has to wait until a neighbor leaves.</figcaption>
         </figure>
         <figure>
-          <Example theme={theme} labels={labels} label="Two dimmed tiles with a third tile resting across both of them." pieces={[
+          <Example theme={theme} material={material} labels={labels} label="Two dimmed tiles with a third tile resting across both of them." pieces={[
             { x: 0, y: 0, face: 'wind-east', dim: true }, { x: 1, y: 0, face: 'dots-2', dim: true }, { x: 0.5, y: 0, z: 1, face: 'dragon-red' },
           ]} />
           <figcaption><strong>Blocked: covered from above</strong>Covering even part of a tile blocks it. Here, both lower tiles are waiting.</figcaption>
         </figure>
         <figure>
-          <Example theme={theme} labels={labels} label={`Two identical tiles, ${theme.faces['bamboo-8']}, both outlined.`} pieces={[
+          <Example theme={theme} material={material} labels={labels} label={`Two identical tiles, ${theme.faces['bamboo-8']}, both outlined.`} pieces={[
             { x: 0, y: 0, face: 'bamboo-8', mark: 'selected' }, { x: 1.3, y: 0, face: 'bamboo-8', mark: 'selected' },
           ]} />
           <figcaption><strong>A match: two of the same</strong>Most tiles match only an exact twin.</figcaption>
         </figure>
         {theme.families.map(({ title, text, label, show }) => (
           <figure key={title}>
-            <Example theme={theme} labels={labels} label={label} pieces={show.map((face, i) => ({
+            <Example theme={theme} material={material} labels={labels} label={label} pieces={show.map((face, i) => ({
               x: (i % 2) * 1.3, y: Math.floor(i / 2) * 1.12, face, mark: i === 0 || i === show.length - 1 ? 'selected' : null,
             }))} />
             <figcaption><strong>{title}</strong>{text}</figcaption>

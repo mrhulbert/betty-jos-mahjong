@@ -8,6 +8,14 @@ from scipy.ndimage import distance_transform_edt as edt, gaussian_filter as blur
 
 S, PAD = int(os.environ.get("MAP_DETAIL", 16)), 18  # pixels per tile unit, and how far the ivory wraps past the face
 W, H = (60 + 2 * PAD) * S, (80 + 2 * PAD) * S
+# What the tiles are cut from. Ivory is the game's first material. The rest are woods: pale to dark figure,
+# how strong the grain is, how far dark paint is lifted to stay clear of the wood, and the color of the fine
+# line left around a cut.
+MATERIAL = os.environ.get("MATERIAL", "ivory")
+WOODS = {
+    "oak": dict(tones=("#d9a566", "#bd8447", "#8a5526"), grain=1.0, lift=.0, rim="#6b3d18", pocket="#5a3212", words=None),
+    "walnut": dict(tones=("#9a6a44", "#70462a", "#472a15"), grain=1.0, lift=.21, rim="#e6c793", pocket="#d9b47c", words="#f3dfb4"),
+}
 ENAMEL = {"red": (169, 15, 22), "yellow": (226, 166, 0), "black": (12, 11, 10), "white": (243, 239, 228)}
 
 
@@ -17,6 +25,16 @@ def lin(c):
 
 def hexc(h):
     return lin(np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)]) / 255.)
+
+
+def lifted(c, by):
+    """Dark paint made lighter without changing its hue. Pale paint stays as it is."""
+    l = (c @ np.array([.21, .72, .07], np.float32))[..., None]
+    green = np.clip((c[..., 1:2] - np.maximum(c[..., :1], c[..., 2:])) / np.maximum(c[..., 1:2], 1e-3), 0, 1)
+    by = by * (1 + .7 * green)  # green sinks into brown wood soonest
+    want = by + l * (1 - by)
+    strong = c * np.minimum(want / np.maximum(l, 1e-3), 6)
+    return np.clip(strong + np.maximum(strong.max(-1, keepdims=True) - 1, 0) * .2, 0, 1).astype(np.float32)
 
 
 def sdf(m):
@@ -80,6 +98,17 @@ def build(job, work):
     color = mix(color, hexc("#8a5524"), crack * .5)
     h = .05 * noise(14, 18, 2) - .05 * crack + .006 * grain * strength
     rough = .25 + .05 * noise(6, 10, 3)
+    wood = WOODS.get(MATERIAL)
+    rim_color = hexc(wood["rim"] if wood else "#a97c42")
+    if wood:  # long figure that wanders around a slow wave, with short dark pores lying along it
+        light, mid, dark = (hexc(c) for c in wood["tones"])
+        figure = lines(5.5) * .5 + lines(2.0) * .34 + lines(.7) * .16
+        t = np.clip(.46 + .13 * noise(22, 60, 3) + .25 * wood["grain"] * figure + .05 * lines(.2), 0, 1)[..., None]
+        color = np.where(t < .5, light + (mid - light) * (t * 2), mid + (dark - mid) * (t * 2 - 1)).astype(np.float32)
+        pore = smooth(noise(.22, 5, 2), 1.15, 2.1) * smooth(figure, -.6, .8)
+        color = mix(color, dark * .55, pore * .55)
+        h = .05 * noise(14, 18, 2) - .035 * pore + .012 * figure
+        rough = .34 + .05 * noise(6, 10, 3) + .12 * pore
     metal, glaze = np.zeros((H, W), np.float32), np.zeros((H, W), np.float32)
     wob = noise(1.2, 1.2, 4)
 
@@ -87,6 +116,7 @@ def build(job, work):
         if os.path.exists(f"{base}.wash.png"):  # a stain in the ivory, never carved
             wash = load(f"{base}.wash.png")
             tint = lin(wash[..., :3])
+            if wood: tint = lifted(tint, wood["lift"])
             color = mix(color, color * .25 + tint * .75, blur(wash[..., 3], S * .4))
         art, ids = load(f"{base}.ink.png"), load(f"{base}.shape.png", Image.NEAREST)
         a = art[..., 3]
@@ -102,6 +132,10 @@ def build(job, work):
         solid = a > .9
         near = edt(~(inside & solid), return_distances=False, return_indices=True)
         painted = painted[near[0], near[1]]
+        if wood: painted = lifted(painted, wood["lift"])
+        if wood and wood["words"]:  # corner marks and family words are small, so they are cream whatever the picture
+            words = gid > len(kinds) - (str(job["ink"]).count("<text") if "<svg" in str(job["ink"]) else len(kinds))
+            painted = np.where(words[near[0], near[1]][..., None], hexc(wood["words"]), painted).astype(np.float32)
         # Every petal, feather and patch is its own soft pillow lying in the cut.
         patch = np.where(line, 0, gid)
         fill = edt(line | ~inside, return_distances=False, return_indices=True) if (inside & ~line).any() else None
@@ -123,7 +157,9 @@ def build(job, work):
         wall = smooth(d, -.28, .34)
         worn = smooth(noise(1.6, 2.4, 4), 1.5, 2.3) * smooth(-d, -1.0, -.1) * .5
         rim = np.exp(-((d + .02) / .16) ** 2)
-        bare = mix(color, hexc("#a97c42"), rim * .35)
+        if wood and wood["words"] and job.get("ridges"):  # those cream lines are inlaid, since this wood is too dark to stand in for them
+            color = mix(color, hexc(wood["words"]), blur(((a > .5) & ~inside).astype(np.float32), .05 * S))
+        bare = mix(color, rim_color, rim * (.6 if wood else .35))
         on = smooth(d, -.02, .10)
         h = h * (1 - wall) + wall * floor - .10 * smooth(d, -.9, -.1) * (1 - wall)
         color = mix(bare, mix(painted, bare, worn * .6), on)
@@ -198,7 +234,7 @@ def build(job, work):
         seat = smooth(d, -.75, -.12)
         h = h * (1 - seat) - seat * 1.45 - .22 * smooth(d, -2.2, -.7) * (1 - seat)
         h = h * (1 - on) + on * (tall - 1.45)
-        color = mix(mix(color, hexc("#6b4520"), smooth(d, -.62, -.05) * .75), cover, on)
+        color = mix(mix(color, hexc(wood["pocket"] if wood else "#6b4520"), smooth(d, -.62, -.05) * .75), cover, on)
         glaze = glaze * (1 - on) + on * shine * (1 - glint)
         metal = metal * (1 - on) + on * glint
         rough = rough * (1 - on) + on * (.34 - .08 * glint + .04 * noise(3, 3, 3))

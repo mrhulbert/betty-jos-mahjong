@@ -5,15 +5,16 @@ import { dealDaily } from '../src/engine/deal';
 import { FACES, matchGroupOfFace } from '../src/engine/tiles';
 import { CHINESE as CHINESE_ART } from '../art/chinese';
 import { SIGN_FACES } from '../art/signs';
+import { MATERIALS, type Material } from '../src/storage/schema';
 import { THEMES } from '../src/themes';
 import { tilePicture, type Theme } from '../src/themes/theme';
 import { Board } from '../src/ui/Board';
 import { BoardView } from '../src/ui/boardView';
 
-const draw = (theme: Theme, labels = true) =>
+const draw = (theme: Theme, labels = true, material: Material = 'ivory') =>
   renderToStaticMarkup(
     <Board layout={TURTLE} view={new BoardView(TURTLE)}
-      theme={theme} labels={labels} tiles={dealDaily('2027-01-01').board} selected={143} hint={null} departure={null} highlight
+      theme={theme} material={material} labels={labels} tiles={dealDaily('2027-01-01').board} selected={143} hint={null} departure={null} highlight
       onSelect={() => {}}
     />,
   );
@@ -24,9 +25,9 @@ describe('themes', () => {
   it.each(Object.values(THEMES))('$name names and pictures all 42 faces differently', (theme) => {
     expect(new Set(FACES.map((face) => theme.faces[face])).size).toBe(42);
     for (const labels of [true, false]) {
-      const pictures = FACES.map((face) => tilePicture(theme, face, labels));
+      const pictures = MATERIALS.flatMap((material) => FACES.map((face) => tilePicture(theme, material, face, labels)));
       expect(pictures.every(Boolean)).toBe(true);
-      expect(new Set(pictures).size).toBe(42);
+      expect(new Set(pictures).size).toBe(42 * MATERIALS.length);
     }
   });
 
@@ -59,10 +60,19 @@ describe('themes', () => {
 
   it('uses the pictures without corner labels when they are switched off', () => {
     expect(draw(CHINESE)).not.toContain('-plain');
-    for (const face of FACES) {
-      expect(tilePicture(CHINESE, face, false)).toContain(`${face}-plain`);
-      expect(tilePicture(ROAD_SIGNS, face, false).includes('-plain')).toBe(!!SIGN_FACES[face].family);
-      expect(tilePicture(BIRDS, face, false).includes('-plain')).toBe(matchGroupOfFace(face) !== face);
+    for (const material of MATERIALS) for (const face of FACES) {
+      expect(tilePicture(CHINESE, material, face, false)).toContain(`${face}-plain`);
+      expect(tilePicture(ROAD_SIGNS, material, face, false).includes('-plain')).toBe(!!SIGN_FACES[face].family);
+      expect(tilePicture(BIRDS, material, face, false).includes('-plain')).toBe(matchGroupOfFace(face) !== face);
+    }
+  });
+
+  it('changes only the pictures when the tiles are wood', () => {
+    const ivory = draw(CHINESE);
+    for (const [material, blank] of [['oak', '#b9793a'], ['walnut', '#5e341b']] as const) {
+      const wood = draw(CHINESE, true, material);
+      expect(wood).toContain(`pictures/${material}/chinese-`);
+      expect(wood.replaceAll(`pictures/${material}/`, 'pictures/').replaceAll(blank, '#d9c39b')).toBe(ivory);
     }
   });
 });
