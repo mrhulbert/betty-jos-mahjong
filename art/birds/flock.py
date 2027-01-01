@@ -207,8 +207,10 @@ def songbird(S, seed, look, scene=None):
     fl = toward(*[(*one(x, y), a + tilt) for x, y, a in ((18, 14, 30), (26, 19, 62), (14, 27, 95), (13, 36, 80), (17, 46, 55), (28, 52, 10), (40, 50, -12), (44, 43, 38), (34, 29, 48), (29, 25, 52), (24, 27, 75))])
     ax, ay = np.cos(rad(41 + tilt)), np.sin(rad(41 + tilt)); order = lambda x, y: x * ax + y * ay
     size = g("feathers", (4.3, 2.75)); c.plumage(wide(c, body, -.6), fl, lambda x, y: (size[0] * k, size[1] * k), order=order, lift=.38, vary=g("body_vary") and g("body_vary")(one))
-    wg = dict(quills="#333", coverts="#444", lesser="#555"); wg.update(g("wing", {}))
-    wa = folded_wing(c, one(*wg.pop("shoulder", (24, 32))), one(*wg.pop("tip", (48, 53.5))), wg.pop("width", 9) * k, **wg)
+    wa = None
+    if g("wing") is not False:  # False leaves it for `patch` to draw open
+        wg = dict(quills="#333", coverts="#444", lesser="#555"); wg.update(g("wing", {}))
+        wa = folded_wing(c, one(*wg.pop("shoulder", (24, 32))), one(*wg.pop("tip", (48, 53.5))), wg.pop("width", 9) * k, **wg)
     mantle = c.area(P([(22, 29), (29, 24), (36, 31), (34, 36), (27, 34.5), (22, 34)]))
     c.plumage(mantle, fl, lambda x, y: (4.3 * k, 2.9 * k), order=order, lift=.38, z=.75, **({"color": lambda x, y: rgb(look["mantle"])} if g("mantle") else {}), **g("mantle_look", {}))
     if g("patch"): g("patch")(c, wa, k)
@@ -296,7 +298,11 @@ def indigo_bunting(S=24):
         c.leaf(30, 71, rad(-25), 15, 5, "#478f38"); c.leaf(30, 72, rad(205), 15, 5, "#478f38", -.06)
         for i, a in enumerate((168, 150, 132, 112, 90, 68, 48, 30, 12)): c.leaf(30 + 5.4 * np.cos(rad(a)), 60 + 1.2 * np.sin(rad(a)), rad(a), 9.6, 3.4, ("#d45a9c", "#e477b2")[i % 2], 0, .5, light="#a83a78")
         c.piece([(23, 61), (25, 57.6), (30, 56.2), (35, 57.6), (37, 61), (30, 63)], 1.9, "#b0501c", 1., gloss=.3, mark=lambda X, Y, col: col * (1 + .5 * np.sin(X * 5 + Y * 5) * np.sin(X * 5 - Y * 5))[..., None])
-    return songbird(S, 36, dict(body="#1e50e0", k=.97, at=(30, 34), tilt=18, washes=[(BACK, "#1a48cc", 1.), (BELLY, "#2a6cf0", 1.5), (BREAST, "#2044d4", 1)], mantle="#1c54d4",
+    def song(c, H, one, k):
+        c.piece(H.at([(-.7, -.12), (-.98, -.06), (-1.1, .16), (-1.0, .36), (-.7, .4)]), .5, "#a83244", 1.2, gloss=.6)
+        c.piece(H.at([(-.66, .22), (-.92, .3), (-1.34, .48, 1), (-1.1, .62), (-.66, .58)]), 1.1, "#6b7680", 1.3)
+    bill = dict(points=[(-.68, -.34), (-.8, .02), (-1.08, -.02), (-1.5, -.16, 1), (-1.3, -.36), (-.98, -.46)])
+    return songbird(S, 36, dict(body="#1e50e0", k=.96, at=(31, 35.4), tilt=25, pitch=30, head_at=(19.6, 20.4), more=song, bill=bill, washes=[(BACK, "#1a48cc", 1.), (BELLY, "#2a6cf0", 1.5), (BREAST, "#2044d4", 1)], mantle="#1c54d4",
         wing=dict(quills=("#1c2036", "#262c48"), coverts=("#2048b4", "#1c3e9c"), lesser="#1e52d0", edge=("#3f78ea", .9), covert_edge=("#4d8af4", .7), lesser_edge=("#4d8af4", .5)),
         tail=dict(length=16, colors=("#1c2444", "#223060"), edge=("#3a72e4", .8)), feet=dict(at=((27.5, 57.2), (32.5, 57.4)), color="#2c2624"),
         face=["#3020c0", ([(-1.2, -.3), (-.75, -.4), (-.6, .2), (-1.1, .4)], "#14123c", .25)], bill_color="#7c8790", eye=1.3), coneflower)
@@ -337,11 +343,20 @@ def northern_mockingbird(S=24):
         for x, y, a in ((8, 63, 150), (14, 64, 110), (48, 62, -30), (53, 62, 20), (44, 66, 70)): c.leaf(x, y, rad(a), 7.5, 4, "#2f7a3a")
         twig(c, seed=13)
         for x, y in ((11, 68.6), (14.5, 69.4), (50, 67.6), (53, 66.4)): c.tube([(x, y), (x + .05, y)], [1.35, 1.35], "#d42a1c", .8, gloss=1)
-    white = lambda c, at, k: [c.feather(*at(.30 + .02 * i, .5 - .16 * i), np.arctan2(1, 1) * 0 + rad(36), 5 * k, 2.2 * k, "#fdfaf2", z=1., lift=.3) for i in range(5)]
-    return songbird(S, 39, dict(body="#dcd7cc", k=.99, at=(25.4, 38.4), tilt=-4, slim=.86, head=.92, washes=[(BACK, "#8e8a84", .9), (RUMP, "#8a8680", .9), (BREAST, "#e4dfd4", 1.3), (BELLY, "#f3eee2", 1.4)], mantle="#95918a",
-        wing=dict(quills=("#2f2c2a", "#3a3634"), coverts=("#57534f", "#4c4845"), lesser="#837f79", edge=("#8f8a82", .6), covert_edge=("#fbf8f0", 1.), lesser_edge=("#f4f0e6", .8)), patch=white,
-        tail=dict(length=23, angle=-34, width=3.6, colors=("#fbf8f0", "#24211f", "#2c2927", "#24211f", "#fbf8f0"), spread=13), feet=dict(at=((26, 60.3), (32, 60.5)), color="#3a3432", thick=.6),
-        face=["#9a968f", (THROAT, "#ece7dc", .4), ([(-1.1, -.1), (-.3, -.12), (.1, .05), (-.4, .12), (-1.1, .15)], "#4c4744", .18)], bill=straight(.66, .3, .12), bill_color="#1e1b1a", iris="#e0a020", pupil=.55, eye=1.25), yaupon)
+    flash = lambda t, r, col: np.where((t < .58)[..., None], rgb("#fdfaf2"), col)
+    def open_wing(c, x, y, first, last, size, flat):
+        """Raised to show the white patch. Runs from the leading feather to the one nearest the body."""
+        for i in range(10):
+            f = i / 9; a = first + (last - first) * f; c.feather(x + 2.2 * f, y + 2.6 * f, rad(a), (27 - 8.5 * f ** 1.3) * size, 4.3 * size, ("#2c2927", "#383431")[i % 2], flight=True, flat=flat + .05 * i, edge=("#9a948b", .6), pattern=flash if 1 < i else None)
+        for i in range(8):
+            f = i / 7; a = first + (last - first) * f; c.feather(x + 1.8 * f, y + 2.2 * f, rad(a), (12 - 3 * f) * size, 3.7 * size, ("#57534f", "#4c4845")[i % 2], lift=.4, flat=flat + .75, edge=("#fbf8f0", 1.))
+        for i in range(7):
+            f = i / 6; a = first + (last - first) * f; c.feather(x + 1.2 * f, y + 2 * f, rad(a), (6.8 - 1.4 * f) * size, 3.2 * size, ("#8f8a83", "#837f79")[i % 2], lift=.4, flat=flat + 1.15, edge=("#c9c3b8", .6))
+    def scene(c): yaupon(c); open_wing(c, 24, 36.6, -128, -78, .86, .5)
+    return songbird(S, 39, dict(body="#dcd7cc", k=.84, at=(26.5, 46.2), tilt=8, slim=.9, head=.98, flip=True, washes=[(BACK, "#8e8a84", .9), (RUMP, "#8a8680", .9), (BREAST, "#e4dfd4", 1.3), (BELLY, "#f3eee2", 1.4)], mantle="#95918a",
+        wing=False, patch=lambda c, at, k: open_wing(c, 29, 41.5, -74, 12, .95, 2.1),
+        tail=dict(length=22, angle=34, width=3.9, colors=("#fbf8f0", "#24211f", "#2c2927", "#24211f", "#fbf8f0"), spread=18), feet=dict(at=((25.5, 61.4), (31, 61.6)), color="#3a3432", thick=.6),
+        face=["#9a968f", (THROAT, "#ece7dc", .4), ([(-1.1, -.1), (-.3, -.12), (.1, .05), (-.4, .12), (-1.1, .15)], "#4c4744", .18)], bill=straight(.66, .3, .12), bill_color="#1e1b1a", iris="#e0a020", pupil=.55, eye=1.25), scene)
 
 
 def altamira_oriole(S=24):
