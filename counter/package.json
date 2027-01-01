@@ -1,0 +1,17 @@
+{
+  "name": "betty-jos-scoreboard",
+  "private": true,
+  "type": "module",
+  "description": "Counts visits, starts and wins for Betty Jo's Mahjong, and shows the totals on one private page.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "test": "node --test test/scoreboard.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261229.1",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

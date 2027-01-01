@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "betty-jos-scoreboard",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // No request logs, so no visitor's address is kept anywhere.
+  "observability": { "enabled": false },
+  // The only site whose games are counted.
+  "vars": { "GAME_ORIGIN": "https://mrhulbert.github.io" },
+  "durable_objects": { "bindings": [{ "name": "TOTALS", "class_name": "Totals" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Totals"] }],
+  "ratelimits": [
+    { "name": "COUNT_LIMIT", "namespace_id": "72144", "simple": { "limit": 60, "period": 60 } },
+    { "name": "SIGN_IN_LIMIT", "namespace_id": "72145", "simple": { "limit": 5, "period": 60 } }
+  ]
+}
