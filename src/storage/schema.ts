@@ -2,6 +2,7 @@ import { LAYOUT_IDS, tilesOn, type LayoutId } from '../engine/layouts';
 import type { Board } from '../engine/rules';
 import { isDateKey, type DateKey } from '../game/dates';
 import { historyIsConsistent, REGULAR_MODES, saveKeyOf, type Game, type HistoryEntry, type Mode, type RegularMode, type SaveKey } from '../game/game';
+import { LARGE_TRIAL } from '../trial';
 import type { AttemptRecord, Ledger } from '../game/records';
 
 /** Raise this, and add a step to MIGRATIONS, whenever a stored shape changes. */
@@ -28,7 +29,7 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   tileSet: 'chinese',
   futureDeals: 'solvable',
-  futureLayout: 'turtle',
+  futureLayout: LARGE_TRIAL ? 'great-turtle' : 'turtle',
   highlight: false,
   cornerLabels: true,
   showTimer: true,

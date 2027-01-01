@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { isCounted, isMine } from '../counting';
 import { LAYOUT_IDS, LAYOUTS } from '../engine/layouts';
-import { REGULAR_MODES, type RegularMode } from '../game/game';
+import { modeOn, REGULAR_MODES, type RegularMode } from '../game/game';
 import type { OfflineState } from '../pwa';
 import { TILE_SETS, type Settings as Values } from '../storage/schema';
 import { THEMES } from '../themes';
@@ -87,8 +87,8 @@ export function Settings({ values, offline, onChange, onVolumePreview, onExport,
         <legend>New regular games</legend>
         {REGULAR_MODES.map((value) => (
           <label key={value} className="choice">
-            <input type="radio" name="deals" value={value} checked={values.futureDeals === value} onChange={() => onChange({ futureDeals: value })} />
-            <span><strong>{MODE_NAMES[value]}</strong><small>{DEALS[value]}</small></span>
+            <input type="radio" name="deals" value={value} disabled={modeOn(values.futureLayout, value) !== value} checked={modeOn(values.futureLayout, values.futureDeals) === value} onChange={() => onChange({ futureDeals: value })} />
+            <span><strong>{MODE_NAMES[value]}</strong><small>{modeOn(values.futureLayout, value) === value ? DEALS[value] : `Not ready yet on the ${LAYOUT_NAMES[values.futureLayout]}.`}</small></span>
           </label>
         ))}
         <p className="note">This applies to your next game. The board you have open stays as it is.</p>

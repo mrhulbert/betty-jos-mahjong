@@ -19,7 +19,8 @@
     "icons": "node scripts/make-icons.mjs",
     "test:e2e:all": "playwright test",
     "screenshots": "SCREENSHOTS=1 playwright test --project=chromium screenshots",
-    "build:trial": "tsc --noEmit && vite build --mode trial"
+    "build:trial": "tsc --noEmit && vite build --mode trial",
+    "build:trial-288": "tsc --noEmit && vite build --mode trial-288"
   },
   "dependencies": {
     "react": "^19.3.1",

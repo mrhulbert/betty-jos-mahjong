@@ -3,7 +3,7 @@ import { dealSolvable, pathClears } from '../src/engine/deal';
 import { TURTLE } from '../src/engine/layout';
 import { LAYOUT_IDS, LAYOUTS, type LayoutId } from '../src/engine/layouts';
 import { LEVEL_PATTERNS } from '../src/engine/levelPatterns';
-import { dealLevel, dealPattern } from '../src/engine/levels';
+import { dealLevel, dealPattern, hasLevels } from '../src/engine/levels';
 import { below, seededRng } from '../src/engine/random';
 import { legalPairs, removePair, tilesLeft, type Board } from '../src/engine/rules';
 import { matchGroup } from '../src/engine/tiles';
@@ -23,7 +23,7 @@ function followsHints(id: LayoutId, deal: Board): boolean {
   }
 }
 
-describe.each(LAYOUT_IDS)('difficulty levels on the %s', (id) => {
+describe.each(LAYOUT_IDS.filter(hasLevels))('difficulty levels on the %s', (id) => {
   const layout = LAYOUTS[id];
   const LEVELS = ['relaxed', 'classic', 'challenging'] as const;
   const deals = (seed: string, count: number) => LEVELS.map((level) => {

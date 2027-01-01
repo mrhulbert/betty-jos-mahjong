@@ -1,3 +1,5 @@
+import { LARGE_TRIAL } from '../trial';
+
 /** One entry on the device. Areas and keys are part of the save format, so they never change. */
 export type Row = readonly [area: Area, key: string, value: unknown];
 export type Area = (typeof AREAS)[number];
@@ -11,7 +13,7 @@ export interface SaveStore {
 }
 
 const AREAS = ['meta', 'games', 'ledger'] as const;
-const DB_NAME = 'betty-jos-mahjong';
+const DB_NAME = LARGE_TRIAL ? 'betty-jos-mahjong-288-trial' : 'betty-jos-mahjong';
 
 const finished = (tx: IDBTransaction) =>
   new Promise<void>((resolve, reject) => {

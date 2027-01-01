@@ -1,4 +1,6 @@
-const LOCK = 'betty-jos-mahjong';
+import { LARGE_TRIAL } from './trial';
+
+const LOCK = LARGE_TRIAL ? 'betty-jos-mahjong-288-trial' : 'betty-jos-mahjong';
 
 /**
  * Lets one tab or window play at a time. Resolves false if another has the

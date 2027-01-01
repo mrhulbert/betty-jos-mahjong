@@ -6,12 +6,13 @@ import { buildLayout, TURTLE, type Layout, type Slot } from '../src/engine/layou
 import { below, seededRng, shuffled } from '../src/engine/random';
 import { freeSlots, isFree, isLegalPair, legalPairs, removePair, tilesLeft, type Board } from '../src/engine/rules';
 import { FACES, matchGroup, TILE_COUNT, TILE_FACES, tilesMatch } from '../src/engine/tiles';
-import { LAYOUT_IDS, LAYOUTS, type LayoutId } from '../src/engine/layouts';
+import { LAYOUT_IDS, LAYOUTS, tilesOn, type LayoutId } from '../src/engine/layouts';
 import { VERIFIED_PATHS } from '../src/engine/verifiedPaths';
 import { addDays } from '../src/game/dates';
 import dailyFixtures from './fixtures/daily.json';
 
 const FULL: Board = Array.from({ length: 144 }, (_, i) => i);
+const fullBoard = (id: LayoutId): Board => Array.from({ length: tilesOn(id) }, (_, i) => i);
 const at = (layout: Layout, x: number, y: number, z: number) => {
   const slot = layout.slots.find((s) => s.x2 === x * 2 && s.y2 === y * 2 && s.z === z);
   if (!slot) throw new Error(`no slot at ${x},${y},${z}`);
@@ -157,10 +158,35 @@ describe('the other layouts', () => {
       {
         "butterfly": 3978212337,
         "fortress": 820069245,
+        "great-turtle": 1144057383,
         "pyramid": 2969611331,
         "turtle": 765203107,
       }
     `);
+  });
+});
+
+describe('the Great Turtle', () => {
+  const layout = LAYOUTS['great-turtle'];
+  const all = fullBoard('great-turtle');
+  it('holds two full sets in the space of one Turtle', () => {
+    expect([0, 1, 2, 3, 4, 5, 6].map((z) => layout.slots.filter((s) => s.z === z).length)).toEqual([109, 72, 50, 32, 18, 6, 1]);
+    expect(layout).toMatchObject({ columns: TURTLE.columns, rows: TURTLE.rows });
+    expect(freeSlots(layout, all)).toHaveLength(48);
+    const meet = (a: Slot, b: Slot) => Math.abs(a.x2 - b.x2) < 2 && Math.abs(a.y2 - b.y2) < 2;
+    for (const slot of layout.slots) {
+      expect(layout.slots.some((s) => s.id !== slot.id && s.z === slot.z && meet(s, slot))).toBe(false);
+      const under = layout.slots.filter((s) => s.z === slot.z - 1);
+      const held = under.reduce((area, s) => area + Math.max(0, 2 - Math.abs(s.x2 - slot.x2)) * Math.max(0, 2 - Math.abs(s.y2 - slot.y2)), 0);
+      expect(slot.z === 0 || held === 4).toBe(true);
+    }
+  });
+  it('has eight of every ordinary tile, and eight in each family', () => {
+    for (const group of new Set(all.map((t) => matchGroup(t!)))) expect(all.filter((t) => matchGroup(t!) === group)).toHaveLength(8);
+    expect(tilesMatch(0, 144)).toBe(true);
+  });
+  it('deals chance boards from both sets', () => {
+    expect(sortedTiles(dealRandom(seededRng('two sets'), 288))).toEqual(all);
   });
 });
 
@@ -190,8 +216,8 @@ describe('random numbers', () => {
 
 describe('deals', () => {
   const expectSolved = (deal: ReturnType<typeof dealSolvable>, id: LayoutId = 'turtle') => {
-    expect(sortedTiles(deal.board)).toEqual([...FULL]);
-    expect(deal.witness).toHaveLength(72);
+    expect(sortedTiles(deal.board)).toEqual(fullBoard(id));
+    expect(deal.witness).toHaveLength(tilesOn(id) / 2);
     expect(pathClears(LAYOUTS[id], deal.board, deal.witness)).toBe(true);
   };
 
@@ -218,8 +244,8 @@ describe('deals', () => {
     expect(findRemovalPath(LAYOUTS[id], seededRng('x'), 10)).toBeNull();
     expect(VERIFIED_PATHS[id]).toHaveLength(4);
     for (const path of VERIFIED_PATHS[id]) {
-      expect(new Set(path.flat()).size).toBe(144);
-      expect(pathClears(LAYOUTS[id], layPairs(pairUp(seededRng('tiles')), path), path)).toBe(true);
+      expect(new Set(path.flat()).size).toBe(tilesOn(id));
+      expect(pathClears(LAYOUTS[id], layPairs(pairUp(seededRng('tiles'), tilesOn(id)), path), path)).toBe(true);
     }
     for (let i = 0; i < 40; i++) {
       const deal = dealSolvable(id, seededRng(`fallback-${i}`), 0);

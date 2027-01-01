@@ -26,6 +26,24 @@ describe('backups', () => {
     expect(fromBackup(text)).toEqual(JSON.parse(text).data);
   });
 
+  it('reads back a 288-tile game, and refuses one that is a set short', async () => {
+    const w = new World('two sets');
+    await w.open();
+    w.session.updateSettings({ futureLayout: 'great-turtle', futureDeals: 'relaxed' });
+    w.session.newRegular();
+    w.matchOne();
+    w.session.shuffle();
+    w.matchOne();
+    const backup = JSON.parse(await w.session.exportBackup());
+    const { regular } = backup.data.games;
+    expect(regular.original).toHaveLength(288);
+    // No graded patterns yet, so it is recorded as the Classic deal it really is.
+    expect(regular.mode).toBe('solvable');
+    expect(fromBackup(JSON.stringify(backup))).toEqual(backup.data);
+    regular.layout = 'turtle';
+    expect(() => fromBackup(JSON.stringify(backup))).toThrow(InvalidSave);
+  });
+
   it.each<[string, (b: any) => void]>([
     ['another kind of file', (b) => (b.kind = 'other')],
     ['a newer version', (b) => (b.version = 99)],
