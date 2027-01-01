@@ -6,7 +6,7 @@ Run on January 1, 2027 on Ubuntu 24.04 with Node 22.24.0. Full output is in `doc
 |---|---|---|
 | Types | `npm run typecheck` | No errors |
 | Rules, deals, saves, records, themes | `npm test` | 198 of 198 passed |
-| Production builds in Chromium 153, at `/` and `/betty/` | `npm run test:e2e` | 36 of 36 passed (the other 10 entries only draw screenshots) |
+| Production builds in Chromium 153, at `/` and `/betty/` | `npm run test:e2e` | 37 of 37 passed (the other 10 entries only draw screenshots) |
 | Production build in Firefox 162 | `npm run test:engines -- firefox <geckodriver> <firefox>` | 14 of 14 passed |
 | Production build in WebKitGTK 2.52 | `npm run test:engines -- webkit <WebKitWebDriver>` | 14 of 14 passed |
 | Known problems in packages | `npm audit` | None found |
@@ -26,8 +26,19 @@ Run on January 1, 2027 on Ubuntu 24.04 with Node 22.24.0. Full output is in `doc
 - **Saves:** switching boards, backup to a fresh profile, 28 kinds of damaged backup, backup failures shown inside Settings, failed writes and recovery, an older save that still opens when its new copy cannot be stored, a second window. Hundreds of random actions with writes failing now and then always leave the stored save equal to the one being played.
 - **Access:** automated axe checks on the board and five dialogs, keyboard play, shortcuts, focus return, reduced motion, mute, and the tap, match, undo and shuffle sounds triggering.
 - **Fit:** the whole board and every control inside the window at eight sizes from 320 by 568 to 1920 by 1080, with targets of at least 44 pixels.
-- **Offline:** cold start with the server off at both addresses, the next day's board offline, and an update that waits, asks first if moves are not saved, and keeps the game. Every picture in all three sets, and the birds in both woods, loads with the server off.
+- **Offline:** cold start with the server off at both addresses, the next day's board offline, and an update that waits, asks first if moves are not saved, and keeps the game. Every picture in all three sets, and the birds in both woods, loads with the server off. The board's pictures arrive before any offline saving starts. A visit cut short after the game and its starting tiles are saved still opens offline, and a later visit saves the rest. An update downloads no unchanged picture again and ends with every picture saved.
 - **Privacy:** every browser test fails on a console error or any request to another site. The one exception is the private scoreboard, tested with the production build answered as if at its published address: one visit, one start and nothing else is sent, a reload does not count twice, a device the owner marks counts as theirs from then on, and play goes on when the scoreboard is down. Reports to the real scoreboard are not part of these tests.
+
+## First visit
+
+Timed in Chromium as an iPhone 13 with a processor four times slower, over a connection held to the speed shown. The server was a local copy that sends files the way GitHub Pages does. One run each.
+
+| Connection | | Controls | Board drawn | Opens offline | All tile sets saved |
+|---|---|---|---|---|---|
+| 10 Mbps | 1.8.0 | 2 s | 2 s | 18 s | 18 s |
+| 10 Mbps | 1.8.1 | 2 s | 2 s | 4 s | 16 s |
+| 1.6 Mbps | 1.8.0 | 2 s | 6 s | 74 s | 74 s |
+| 1.6 Mbps | 1.8.1 | 2 s | 6 s | 13 s | Not timed |
 
 ## Not tested
 

@@ -1,5 +1,5 @@
 
-> betty-jos-mahjong@1.8.0 test
+> betty-jos-mahjong@1.8.1 test
 > vitest run
 
 
@@ -8,6 +8,6 @@
 
  Test Files  9 passed (9)
       Tests  198 passed (198)
-   Start at  19:01:33
-   Duration  75.31s (tests 93%, import 5%, transform 2%)
+   Start at  19:59:27
+   Duration  153.68s (tests 93%, import 6%, transform 1%)
 
