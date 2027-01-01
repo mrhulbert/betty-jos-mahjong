@@ -1,9 +1,17 @@
 
+> betty-jos-mahjong@1.4.0 test
+> vitest run
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "../counter/src/events" without a file extension (src/counting.ts:1:53). Add the file extension
+  - import "./game/dates" without a file extension (src/counting.ts:2:49). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
  RUN  v5.1.2 /home/user/betty-jos-mahjong
 
 
  Test Files  8 passed (8)
-      Tests  153 passed (153)
-   Start at  12:07:44
-   Duration  26.46s (tests 94%, import 5%, transform 1%)
+      Tests  154 passed (154)
+   Start at  12:57:49
+   Duration  29.86s (tests 93%, import 5%, transform 2%)
 

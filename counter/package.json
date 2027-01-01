@@ -5,7 +5,7 @@
   "description": "Counts visits, starts and wins for Betty Jo's Mahjong, and shows the totals on one private page.",
   "scripts": {
     "dev": "wrangler dev",
-    "test": "node --test test/scoreboard.test.mjs",
+    "test": "node --test",
     "typecheck": "tsc --noEmit",
     "deploy": "wrangler deploy"
   },

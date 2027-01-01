@@ -7,8 +7,8 @@
   "preview_urls": false,
   // No request logs, so no visitor's address is kept anywhere.
   "observability": { "enabled": false },
-  // The only site whose games are counted.
-  "vars": { "GAME_ORIGIN": "https://mrhulbert.github.io" },
+  // The game. Only pages on this site are counted.
+  "vars": { "GAME_URL": "https://mrhulbert.github.io/betty-jos-mahjong/" },
   "durable_objects": { "bindings": [{ "name": "TOTALS", "class_name": "Totals" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Totals"] }],
   "ratelimits": [

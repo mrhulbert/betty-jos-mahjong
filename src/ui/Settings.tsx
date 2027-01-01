@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { isCounted } from '../counting';
+import { isCounted, isMine } from '../counting';
 import { LAYOUT_IDS, LAYOUTS } from '../engine/layouts';
 import { REGULAR_MODES, type RegularMode } from '../game/game';
 import type { OfflineState } from '../pwa';
@@ -138,7 +138,8 @@ export function Settings({ values, offline, onChange, onVolumePreview, onExport,
       {isCounted() && (
         <fieldset>
           <legend>Privacy</legend>
-          <p>The maker of this game can see how often it is opened, how many games are started and won, and the fastest times. It never asks for or sends your name, and nothing it sends says who you are. Games you play offline are not counted.</p>
+          <p>The maker of this game can see how often it is opened, about how many people play, how many games are started and won, and the fastest times. It never asks for or sends your name, and nothing it sends says who you are. To count players, this browser remembers the day you last opened the game and sends only how many days ago that was. Games you play offline are not counted.</p>
+          {isMine() && <p><strong>This device is marked as yours.</strong> Its games count under You on your scoreboard.</p>}
         </fieldset>
       )}
     </Dialog>
