@@ -1,17 +1,26 @@
 import { useRef, useState } from 'react';
 import { isCounted } from '../counting';
+import { REGULAR_MODES, type RegularMode } from '../game/game';
 import type { OfflineState } from '../pwa';
 import { TILE_SETS, type Settings as Values } from '../storage/schema';
 import { THEMES } from '../themes';
 import { Dialog } from './Dialog';
 import { Icon } from './icons';
 import { TileArt } from './Tile';
+import { MODE_NAMES } from './words';
 
 const OFFLINE: Record<OfflineState, string> = {
   ready: 'Ready. You can play without an internet connection.',
   update: 'Ready. A newer version is waiting.',
   preparing: 'Getting ready. Stay online for a moment.',
   unsupported: 'Not available in this browser or at this address.',
+};
+
+const DEALS: Record<RegularMode, string> = {
+  relaxed: 'Plenty of matches to see, and it is hard to get stuck. Always solvable.',
+  solvable: 'Always solvable, though some choices can lead to a dead end.',
+  challenging: 'Fewer matches at a time, and the order you take them matters more. Always solvable.',
+  random: 'Dealt by pure chance. Some boards need a shuffle.',
 };
 
 interface SettingsProps {
@@ -59,10 +68,10 @@ export function Settings({ values, offline, onChange, onVolumePreview, onExport,
       </fieldset>
       <fieldset>
         <legend>New regular games</legend>
-        {([['solvable', 'Solvable', 'There is always at least one way to clear the board.'], ['random', 'Random', 'Dealt by pure chance. Some boards need a shuffle.']] as const).map(([value, label, hint]) => (
+        {REGULAR_MODES.map((value) => (
           <label key={value} className="choice">
             <input type="radio" name="deals" value={value} checked={values.futureDeals === value} onChange={() => onChange({ futureDeals: value })} />
-            <span><strong>{label}</strong><small>{hint}</small></span>
+            <span><strong>{MODE_NAMES[value]}</strong><small>{DEALS[value]}</small></span>
           </label>
         ))}
         <p className="note">This applies to your next game. The board you have open stays as it is.</p>

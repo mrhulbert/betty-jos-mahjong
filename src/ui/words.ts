@@ -1,4 +1,9 @@
-import type { Assistance } from '../game/game';
+import type { Assistance, Mode } from '../game/game';
+
+/** What players call each kind of game. */
+export const MODE_NAMES: Readonly<Record<Mode, string>> = {
+  relaxed: 'Relaxed', solvable: 'Classic', challenging: 'Challenging', random: 'Random', daily: 'Daily Game',
+};
 
 const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 

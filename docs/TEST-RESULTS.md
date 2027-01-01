@@ -5,8 +5,8 @@ Run on January 1, 2027 on Ubuntu 24.04 with Node 22.24.0. Full output is in `doc
 | Check | Command | Result |
 |---|---|---|
 | Types | `npm run typecheck` | No errors |
-| Rules, deals, saves, records, themes | `npm test` | 81 of 81 passed |
-| Production builds in Chromium 153, at `/` and `/betty/` | `npm run test:e2e` | 25 of 25 passed (the 7 skipped entries only draw screenshots) |
+| Rules, deals, saves, records, themes | `npm test` | 103 of 103 passed |
+| Production builds in Chromium 153, at `/` and `/betty/` | `npm run test:e2e` | 29 of 29 passed (the other 7 entries only draw screenshots) |
 | Production build in Firefox 162 | `npm run test:engines -- firefox <geckodriver> <firefox>` | 14 of 14 passed |
 | Production build in WebKitGTK 2.52 | `npm run test:engines -- webkit <WebKitWebDriver>` | 14 of 14 passed |
 | Known problems in packages | `npm audit` | None found |
@@ -15,10 +15,11 @@ Run on January 1, 2027 on Ubuntu 24.04 with Node 22.24.0. Full output is in `doc
 
 - **Rules:** tile inventory, every Turtle slot, 35 opening free tiles, all blocking cases, flower and season families, hint order.
 - **Deals:** 1,000 solvable seeds and all 366 dates of 2028 replayed to an empty board, the fallback paths, a stuck random deal, and six frozen dates. Firefox and WebKit dealt two of those dates, one a leap day, exactly as frozen.
+- **Levels:** all 1,000 patterns behind Relaxed and Challenging replayed to an empty board. In 60 fresh deals of each level, pretend players do worse from Relaxed to Classic to Challenging, and so does one who only follows hints. Each level is chosen in Settings, dealt next and counted on its own, and a save or backup from before levels opens with its Solvable games under Classic.
 - **Play:** selecting, rapid taps during the fade, hints, highlight, unlimited undo through a shuffle and a reload, restart, both kinds of dead end, every confirmation and its cancel.
 - **Time and records:** every pause reason, sleep, reloads, streaks across leap day, new year and daylight saving, late finishes, practice rounds, ties, personal bests, message rotation.
 - **Tile sets:** all 42 faces named and pictured in both sets, with and without corner labels, the two family labels, and a change of set mid-game that keeps the board, selection, count and undo history and survives a reload.
-- **Saves:** switching boards, backup to a fresh profile, 18 kinds of damaged backup, failed writes and recovery, a second window.
+- **Saves:** switching boards, backup to a fresh profile, 20 kinds of damaged backup, failed writes and recovery, a second window.
 - **Access:** automated axe checks on the board and five dialogs, keyboard play, shortcuts, focus return, reduced motion, mute and all four sounds triggering.
 - **Fit:** the whole board and every control inside the window at eight sizes from 320 by 568 to 1920 by 1080, with targets of at least 44 pixels.
 - **Offline:** cold start with the server off at both addresses, the next day's board offline, and an update that waits and keeps the game. Every picture in both sets loads with the server off.
@@ -27,7 +28,8 @@ Run on January 1, 2027 on Ubuntu 24.04 with Node 22.24.0. Full output is in `doc
 ## Not tested
 
 - **Real devices:** iPhone or iPad Safari, Mac Safari, Windows Edge. WebKitGTK shares Safari's engine but is not Safari.
-- **The carved tiles and road signs in Firefox and WebKit:** the 14-point runs above were made before both.
+- **Levels by feel:** the grading comes from pretend players. People have not yet compared the levels.
+- **The carved tiles, road signs and levels in Firefox and WebKit:** the 14-point runs above were made before them.
 - **Installing** the app on any device, and safe areas around a real notch.
 - **Screen readers:** names, states and announcements were checked in the page, but nobody has listened to them in VoiceOver or NVDA.
 - **Sound by ear:** tests confirm the sounds start. Nobody has judged how they sound.

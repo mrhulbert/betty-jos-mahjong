@@ -1,6 +1,8 @@
 import { formatDuration, type DateKey } from '../game/dates';
+import { REGULAR_MODES } from '../game/game';
 import { dailyStats, regularStats, type Ledger, type RegularStats } from '../game/records';
 import { Dialog } from './Dialog';
+import { MODE_NAMES } from './words';
 
 const time = (ms: number | null) => (ms === null ? '–' : formatDuration(ms));
 const ROWS: [string, (s: RegularStats) => string][] = [
@@ -17,19 +19,22 @@ const ROWS: [string, (s: RegularStats) => string][] = [
 ];
 
 export function Statistics({ ledger, today, onClose }: { ledger: Ledger; today: DateKey; onClose: () => void }) {
-  const solvable = regularStats(ledger, 'solvable');
-  const random = regularStats(ledger, 'random');
+  const regular = REGULAR_MODES.map((mode) => ({ mode, stats: regularStats(ledger, mode) }));
   const daily = dailyStats(ledger, today);
   return (
     <Dialog title="Statistics" onClose={onClose} reading>
-      <table className="stats">
+      {/* On phones each label gets its own line, so the roles are spelled out for browsers that drop them with the layout. */}
+      <table className="stats kinds" role="table">
         <caption>Regular games</caption>
-        <thead>
-          <tr><td /><th scope="col">Solvable</th><th scope="col">Random</th></tr>
+        <thead role="rowgroup">
+          <tr role="row"><td role="cell" />{regular.map(({ mode }) => <th key={mode} role="columnheader" scope="col">{MODE_NAMES[mode]}</th>)}</tr>
         </thead>
-        <tbody>
+        <tbody role="rowgroup">
           {ROWS.map(([label, read]) => (
-            <tr key={label}><th scope="row">{label}</th><td>{read(solvable)}</td><td>{read(random)}</td></tr>
+            <tr key={label} role="row">
+              <th role="rowheader" scope="row">{label}</th>
+              {regular.map(({ mode, stats }) => <td key={mode} role="cell">{read(stats)}</td>)}
+            </tr>
           ))}
         </tbody>
       </table>

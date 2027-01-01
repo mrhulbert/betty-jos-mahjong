@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { readEvent } from '../counter/src/events';
 import { report, type PlayEvent } from '../src/counting';
+import { REGULAR_MODES } from '../src/game/game';
 import { World } from './helpers';
 
 const BOARD = 'https://scoreboard.example';
@@ -34,6 +35,13 @@ it('reports each start and win once, in the form the scoreboard accepts', async 
   }
   expect(plays.slice(1)).toEqual([{ event: 'win', mode: 'daily', ms: 90_000, helped: true }]);
   for (const play of plays) expect(readEvent(JSON.stringify(play))).toEqual(play);
+});
+
+it('has every kind of game on the scoreboard', () => {
+  for (const mode of [...REGULAR_MODES, 'daily'] as const) {
+    const start: PlayEvent = { event: 'start', mode };
+    expect(readEvent(JSON.stringify(start))).toEqual(start);
+  }
 });
 
 it('sends only from the published game, only online, and survives a failure', async () => {

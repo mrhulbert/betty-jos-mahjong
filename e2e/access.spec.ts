@@ -29,7 +29,7 @@ test('the whole game works from the keyboard', async ({ page }) => {
   const focused = () => page.evaluate(() => Number(document.activeElement?.getAttribute('data-slot') ?? -1));
   expect(await focused()).toBeGreaterThanOrEqual(0);
 
-  // Arrows reach every free tile.
+  // Arrows travel the board. tests/boardView.test.ts proves they can reach every free tile.
   const reached = new Set([await focused()]);
   const queue = ['ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowDown'];
   for (let i = 0; i < 400 && reached.size < 35; i++) {
@@ -183,6 +183,49 @@ test('the whole board and every control fit at common sizes', async ({ page }) =
     });
     expect(found, name).toEqual({ outside: [], small: [], covered: [], scrolls: false });
   }
+});
+
+test('zoomed in, the keyboard, a hint and a pause all keep their place', async ({ page }) => {
+  await open(page);
+  const surface = page.locator('.board-surface');
+  const transform = () => surface.evaluate((e) => e.style.transform);
+  /** How much of the tile shows, from 0 to 1. */
+  const shown = (slot: number) =>
+    tile(page, slot).evaluate((element) => {
+      const t = element.getBoundingClientRect();
+      const v = element.closest('.board-viewport')!.getBoundingClientRect();
+      const w = Math.min(t.right, v.right) - Math.max(t.left, v.left);
+      const h = Math.min(t.bottom, v.bottom) - Math.max(t.top, v.top);
+      return Math.max(0, w) * Math.max(0, h) / (t.width * t.height);
+    });
+  const focused = () => page.evaluate(() => Number(document.activeElement?.getAttribute('data-slot') ?? -1));
+
+  for (let i = 0; i < 3; i++) await button(page, 'Zoom In').click();
+  await page.locator('.tools button').last().focus();
+  await page.keyboard.press('Tab');
+  expect(await shown(await focused())).toBeGreaterThan(0.99);
+  for (const key of ['ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowDown']) {
+    await page.keyboard.press(key);
+    expect(await shown(await focused())).toBeGreaterThan(0.99);
+  }
+
+  await page.keyboard.press('h');
+  const pair = await page.locator('.tile[aria-label*=hinted]').evaluateAll((all) => all.map((t) => Number(t.getAttribute('data-slot'))));
+  expect(pair).toHaveLength(2);
+  for (const slot of pair) expect(await shown(slot)).toBeGreaterThan(0.99);
+
+  await page.keyboard.press('Enter');
+  for (let i = 0; i < 6; i++) if (await button(page, 'Zoom In').getAttribute('aria-disabled') === 'false') await button(page, 'Zoom In').click();
+  await expect(button(page, 'Zoom In')).toHaveAttribute('aria-disabled', 'true');
+  await tile(page, pair[0]!).focus();
+  const before = await transform();
+  await page.keyboard.press('p');
+  await expect(button(page, 'Zoom In')).toHaveAttribute('aria-disabled', 'true');
+  await expect(button(page, 'Fit Board')).toHaveAttribute('aria-disabled', 'true');
+  await page.keyboard.press('Enter');
+  await expect(tile(page, pair[0]!)).toBeFocused();
+  expect(await transform()).toBe(before);
+  await expect(button(page, 'Fit Board')).toHaveAttribute('aria-disabled', 'false');
 });
 
 test.describe('touch', () => {
