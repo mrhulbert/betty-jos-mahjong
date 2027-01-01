@@ -1,13 +1,15 @@
 import { useRef, useState } from 'react';
 import { isCounted } from '../counting';
+import { LAYOUT_IDS, LAYOUTS } from '../engine/layouts';
 import { REGULAR_MODES, type RegularMode } from '../game/game';
 import type { OfflineState } from '../pwa';
 import { TILE_SETS, type Settings as Values } from '../storage/schema';
 import { THEMES } from '../themes';
 import { Dialog } from './Dialog';
 import { Icon } from './icons';
+import { LayoutSketch } from './LayoutSketch';
 import { TileArt } from './Tile';
-import { MODE_NAMES } from './words';
+import { LAYOUT_NAMES, MODE_NAMES } from './words';
 
 const OFFLINE: Record<OfflineState, string> = {
   ready: 'Ready. You can play without an internet connection.',
@@ -65,6 +67,21 @@ export function Settings({ values, offline, onChange, onVolumePreview, onExport,
           })}
         </div>
         <p className="note">Change it whenever you like. Your board, clock and records stay just as they are.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Board layout</legend>
+        <div className="tile-sets layouts">
+          {LAYOUT_IDS.map((id) => (
+            <label key={id} className="tile-set">
+              <LayoutSketch layout={LAYOUTS[id]} />
+              <span className="tile-set-name">
+                <input type="radio" name="layout" value={id} checked={id === values.futureLayout} onChange={() => onChange({ futureLayout: id })} />
+                <strong>{LAYOUT_NAMES[id]}</strong>
+              </span>
+            </label>
+          ))}
+        </div>
+        <p className="note">This applies to your next regular game. The Daily Game is always the Turtle.</p>
       </fieldset>
       <fieldset>
         <legend>New regular games</legend>

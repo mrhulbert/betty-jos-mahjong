@@ -8,7 +8,8 @@ Automate engine and state tests. Run browser flows against production builds. Re
 - [ ] Exercise partial cover, corner-only contact, one open side, both blocked, half-row extensions and cap removal. Reject self-matches and a pair where removing one would free the other.
 - [ ] Accept two distinct flowers or seasons within family. Reject cross-family and similar unmatched suits. Four free identical tiles yield six matches.
 - [ ] Replay 72 legal removals to empty for each of at least 1,000 solvable seeds and a leap year's daily dates. Include deterministic fallback coverage. Verify random mode accepts a stuck fixture.
-- [ ] Check that Relaxed, Classic and Challenging deals are always solvable and stay clearly apart when graded by fresh pretend games and by a player who only follows hints.
+- [ ] Check every layout for 144 supported, non-overlapping, symmetrical slots in frozen order, with its own fallback paths and 1,000 solved seeds.
+- [ ] On every layout, check that Relaxed, Classic and Challenging deals are always solvable and stay clearly apart when graded by fresh pretend games and by a player who only follows hints.
 - [ ] Compare full daily face arrays across browser engines for the same local date, including leap day. Test midnight, DST, timezone differences and offline date changes.
 
 ## Play and saves
@@ -16,7 +17,7 @@ Automate engine and state tests. Run browser flows against production builds. Re
 - [ ] Select, deselect, transfer and ignore blocked taps. Verify hint cycling, count changes, optional highlighting and rapid double input during fade.
 - [ ] Shuffle preserves holes and inventory and offers a move if possible. Test impossible shuffle and all four dead-end choices. Undo through a shuffle after reload. Restart the original deal. Cancel destructive actions.
 - [ ] Check first-selection timing, hidden timer, overlapping pause reasons, closed browser and restored clock. Verify a final pair records exactly one win across reloads.
-- [ ] Test starts, win percentages, means, totals, streaks, best times, assisted flags and first/tied records separately by mode and level. Open a save made before levels and find its Solvable records under Classic. Verify rotating messages and exact About copy.
+- [ ] Test starts, win percentages, means, totals, streaks, best times, assisted flags and first/tied records separately by mode, level and layout. Open a save made before levels and find its Solvable records under Classic on the Turtle. Verify rotating messages and exact About copy.
 - [ ] Switch regular → daily → prior date → regular. Restore each independently after reload. Finish yesterday late without repairing a streak. Replay without duplicating records. Check calendar, gold check and disabled future dates.
 - [ ] Export and import in a fresh profile. Compare settings, records and undo history. Reject malformed or incompatible files without data loss. Simulate storage failure.
 

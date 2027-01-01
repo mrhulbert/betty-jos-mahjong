@@ -1,4 +1,5 @@
 import { dayNumber, type DateKey } from './dates';
+import type { LayoutId } from '../engine/layouts';
 import { isAssisted, type Assistance, type Game, type Mode, type RegularMode } from './game';
 
 /**
@@ -12,6 +13,7 @@ export interface AttemptRecord extends Assistance {
   seq: number;
   mode: Mode;
   date: DateKey | null;
+  layout: LayoutId;
   status: 'active' | 'won' | 'abandoned';
   elapsedMs: number;
   pairsMatched: number;
@@ -27,6 +29,7 @@ export function recordFor(game: Game, seq: number, today: DateKey, previous?: At
     seq,
     mode: game.mode,
     date: game.date,
+    layout: game.layout,
     status: game.won ? 'won' : 'active',
     elapsedMs: game.elapsedMs,
     pairsMatched: game.pairsMatched,
@@ -53,8 +56,9 @@ export interface RegularStats {
   pairsMatched: number;
 }
 
-export function regularStats(ledger: Ledger, mode: RegularMode): RegularStats {
-  const attempts = inOrder(ledger).filter((r) => r.mode === mode);
+/** Each layout keeps its own records, because one can be quicker to clear than another. */
+export function regularStats(ledger: Ledger, layout: LayoutId, mode: RegularMode): RegularStats {
+  const attempts = inOrder(ledger).filter((r) => r.mode === mode && r.layout === layout);
   const wins = attempts.filter((r) => r.status === 'won');
   let streak = 0;
   let longest = 0;
@@ -120,15 +124,15 @@ export function dailyStats(ledger: Ledger, today: DateKey): DailyStats {
 }
 
 /**
- * True when this win beats an earlier one in the same mode and the same
- * assistance category. A first finish, a tie or a daily replay never counts.
+ * True when this win beats an earlier one in the same mode, on the same
+ * layout and in the same assistance category. A first finish, a tie or a daily replay never counts.
  */
 export function isPersonalBest(ledger: Ledger, win: AttemptRecord): boolean {
   const field = win.mode === 'daily' ? [...dailyResults(ledger).values()] : Object.values(ledger);
   if (win.mode === 'daily' && !field.some((r) => r.id === win.id)) return false;
   const previous = best(
     field.filter(
-      (r) => r.id !== win.id && r.status === 'won' && r.mode === win.mode && isAssisted(r) === isAssisted(win),
+      (r) => r.id !== win.id && r.status === 'won' && r.mode === win.mode && r.layout === win.layout && isAssisted(r) === isAssisted(win),
     ),
   );
   return previous !== null && win.elapsedMs < previous;

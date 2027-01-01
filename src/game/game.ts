@@ -1,5 +1,6 @@
-import { canShuffle, dealDaily, dealRandom, dealSolvable, GENERATOR, shuffleBoard } from '../engine/deal';
-import { TURTLE, type SlotId } from '../engine/layout';
+import { canShuffle, dealDaily, dealRandom, dealSolvable, generatorFor, shuffleBoard } from '../engine/deal';
+import type { SlotId } from '../engine/layout';
+import { LAYOUTS, type LayoutId } from '../engine/layouts';
 import { dealLevel } from '../engine/levels';
 import type { Rng } from '../engine/random';
 import { isLegalPair, legalPairs, removePair, tilesLeft, type Board, type Pair } from '../engine/rules';
@@ -35,6 +36,8 @@ export interface Game extends Assistance {
   id: string;
   mode: Mode;
   date: DateKey | null;
+  /** The shape of the board. Daily boards are always the Turtle. */
+  layout: LayoutId;
   generator: string;
   original: Board;
   current: Board;
@@ -49,12 +52,13 @@ export interface Game extends Assistance {
   pairsMatched: number;
 }
 
-function newAttempt(id: string, mode: Mode, date: DateKey | null, original: Board): Game {
+function newAttempt(id: string, mode: Mode, date: DateKey | null, layout: LayoutId, original: Board): Game {
   return {
     id,
     mode,
     date,
-    generator: GENERATOR,
+    layout,
+    generator: generatorFor(layout),
     original,
     current: original,
     history: [],
@@ -69,28 +73,28 @@ function newAttempt(id: string, mode: Mode, date: DateKey | null, original: Boar
   };
 }
 
-function dealRegular(mode: RegularMode, rng: Rng): Board {
+function dealRegular(mode: RegularMode, layout: LayoutId, rng: Rng): Board {
   if (mode === 'random') return dealRandom(rng);
-  return (mode === 'solvable' ? dealSolvable(rng) : dealLevel(mode, rng)).board;
+  return (mode === 'solvable' ? dealSolvable(layout, rng) : dealLevel(layout, mode, rng)).board;
 }
 
-export function newRegularGame(id: string, mode: RegularMode, rng: Rng): Game {
-  return newAttempt(id, mode, null, dealRegular(mode, rng));
+export function newRegularGame(id: string, mode: RegularMode, layout: LayoutId, rng: Rng): Game {
+  return newAttempt(id, mode, null, layout, dealRegular(mode, layout, rng));
 }
 
 export function newDailyGame(id: string, date: DateKey): Game {
-  return newAttempt(id, 'daily', date, dealDaily(date).board);
+  return newAttempt(id, 'daily', date, 'turtle', dealDaily(date).board);
 }
 
 export const saveKeyOf = (game: Game): SaveKey => (game.date === null ? 'regular' : dailyKey(game.date));
 export const isAssisted = (a: Assistance) => a.hints + a.undos + a.shuffles > 0;
 /** Something the player would lose by leaving this deal. */
 export const hasProgress = (game: Game) => !game.won && (game.started || game.history.length > 0);
-export const availablePairs = (game: Game): Pair[] => legalPairs(TURTLE, game.current);
-export const shuffleCanHelp = (game: Game) => canShuffle(TURTLE, game.current);
+export const availablePairs = (game: Game): Pair[] => legalPairs(LAYOUTS[game.layout], game.current);
+export const shuffleCanHelp = (game: Game) => canShuffle(LAYOUTS[game.layout], game.current);
 
 export function matchPair(game: Game, a: SlotId, b: SlotId): Game | null {
-  if (game.won || !isLegalPair(TURTLE, game.current, a, b)) return null;
+  if (game.won || !isLegalPair(LAYOUTS[game.layout], game.current, a, b)) return null;
   const current = removePair(game.current, a, b);
   return {
     ...game,
@@ -123,7 +127,7 @@ export function undo(game: Game): Game | null {
 
 export function shuffleTiles(game: Game, rng: Rng): Game | null {
   if (game.won) return null;
-  const current = shuffleBoard(TURTLE, game.current, rng);
+  const current = shuffleBoard(LAYOUTS[game.layout], game.current, rng);
   if (!current) return null;
   return {
     ...game,
@@ -135,7 +139,7 @@ export function shuffleTiles(game: Game, rng: Rng): Game | null {
 
 /** A new attempt at the same deal, with a fresh clock, history and counters. */
 export function restart(game: Game, id: string): Game {
-  return { ...newAttempt(id, game.mode, game.date, game.original), generator: game.generator };
+  return { ...newAttempt(id, game.mode, game.date, game.layout, game.original), generator: game.generator };
 }
 
 /**
@@ -150,7 +154,7 @@ export function historyIsConsistent(game: Game): boolean {
       const [a, b] = entry.slots;
       if (board[a] !== null || board[b] !== null) return false;
       const before = stepBack(board, entry);
-      if (!isLegalPair(TURTLE, before, a, b)) return false;
+      if (!isLegalPair(LAYOUTS[game.layout], before, a, b)) return false;
       board = before;
     } else {
       const sorted = (b: Board) => b.filter((t): t is TileId => t !== null).sort((x, y) => x - y).join();

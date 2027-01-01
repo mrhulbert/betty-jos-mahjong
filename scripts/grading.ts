@@ -1,4 +1,5 @@
-import { TURTLE, type Layout, type SlotId } from '../src/engine/layout';
+import type { Layout, SlotId } from '../src/engine/layout';
+import { LAYOUTS, type LayoutId } from '../src/engine/layouts';
 import { dealPattern, type Level } from '../src/engine/levels';
 import { below, seededRng, type Rng } from '../src/engine/random';
 import type { Board } from '../src/engine/rules';
@@ -100,10 +101,16 @@ export function makeTable(layout: Layout) {
   };
 }
 
-const play = makeTable(TURTLE);
+const tables = new Map<Layout, ReturnType<typeof makeTable>>();
+function tableFor(layout: Layout) {
+  const table = tables.get(layout) ?? makeTable(layout);
+  tables.set(layout, table);
+  return table;
+}
 
 /** The share of pretend games that clear this board, from 0 to 1. Half are hasty and half careful. */
-export function forgiveness(board: Board, rng: Rng, games: number): number {
+export function forgiveness(layout: Layout, board: Board, rng: Rng, games: number): number {
+  const play = tableFor(layout);
   let cleared = 0;
   for (let i = 0; i < games; i++) if (play(board, i % 2 ? 'careful' : 'hasty', rng)) cleared++;
   return cleared / games;
@@ -117,12 +124,13 @@ export const BANDS: Readonly<Record<Level, readonly [least: number, most: number
 };
 
 /** Judges a pattern, giving up early on one that is nowhere near. */
-export function belongs(level: Level, pattern: number): boolean {
-  const rng = seededRng(`grade|${level}|${pattern}`);
-  const { board } = dealPattern(level, pattern, rng);
+export function belongs(id: LayoutId, level: Level, pattern: number): boolean {
+  const layout = LAYOUTS[id];
+  const rng = seededRng(`grade|${id === 'turtle' ? '' : `${id}|`}${level}|${pattern}`);
+  const { board } = dealPattern(id, level, pattern, rng);
   const [least, most] = BANDS[level];
   const look = (games: number, slack: number) => {
-    const share = forgiveness(board, rng, games);
+    const share = forgiveness(layout, board, rng, games);
     return share >= least - slack && share <= most + slack;
   };
   return look(20, 0.1) && look(300, 0);

@@ -14,6 +14,10 @@ Change themes in place. Render the current face ID using the new asset and acces
 
 Relaxed, Classic and Challenging change how forgiving a regular deal is and nothing else. Random and the Daily Game are as they were. A new layout needs its own solution paths and its own check that the three levels stay apart.
 
+## Layouts (added in 1.4)
+
+Pyramid, Fortress and Butterfly join the Turtle for regular games, each with its own fallback paths, graded levels and statistics. The Daily Game stays on the Turtle so every date keeps its board. The larger 288-tile game comes later, with layouts of its own.
+
 ## Later additions
 
-Add traditional layouts as independent geometry files with verified solution paths. Add further Chinese artwork, burgundy or navy felt, natural or dark wood, alternate sounds and new encouragement lines through separate catalogs. Keep existing daily dates reproducible and saved games readable. No powerups or reward systems.
+Add further layouts as independent geometry files with verified solution paths. Add further Chinese artwork, burgundy or navy felt, natural or dark wood, alternate sounds and new encouragement lines through separate catalogs. Keep existing daily dates reproducible and saved games readable. No powerups or reward systems.

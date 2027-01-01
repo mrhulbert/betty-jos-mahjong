@@ -2,18 +2,13 @@ import {
   Fragment, memo, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useSyncExternalStore,
   type FocusEvent, type KeyboardEvent, type MouseEvent, type PointerEvent, type Ref, type RefObject,
 } from 'react';
-import { TURTLE, type Slot, type SlotId } from '../engine/layout';
+import type { Layout, Slot, SlotId } from '../engine/layout';
 import { freeSlots, type Board as Tiles, type Pair } from '../engine/rules';
 import { faceOf, type TileId } from '../engine/tiles';
 import type { Departure } from '../game/session';
 import { tileName, type Theme } from '../themes/theme';
-import { spot, type BoardView, type Direction } from './boardView';
+import { layersOf, spot, type BoardView, type Direction } from './boardView';
 import { CELL_H, CELL_W, DEPTH, TILE_BOX, TileArt, type TileMark } from './Tile';
-
-/** Low to high, and within a layer from the upper left, so nearer edges cover farther ones. */
-const DRAW_ORDER = [...TURTLE.slots].sort((a, b) => a.z - b.z || a.x2 + a.y2 - (b.x2 + b.y2) || a.x2 - b.x2);
-
-const LAYERS = [...new Set(DRAW_ORDER.map((slot) => slot.z))].map((z) => DRAW_ORDER.filter((slot) => slot.z === z));
 
 const ARROWS: Record<string, Direction> = {
   ArrowLeft: [-1, 0],
@@ -29,6 +24,8 @@ export interface BoardHandle {
 
 interface BoardProps {
   ref?: Ref<BoardHandle>;
+  layout: Layout;
+  /** Made for the same layout. */
   view: BoardView;
   theme: Theme;
   labels: boolean;
@@ -40,12 +37,13 @@ interface BoardProps {
   onSelect: (slot: SlotId) => void;
 }
 
-export function Board({ ref, view, theme, labels, tiles, selected, hint, departure, highlight, onSelect }: BoardProps) {
+export function Board({ ref, layout, view, theme, labels, tiles, selected, hint, departure, highlight, onSelect }: BoardProps) {
   const viewport = useRef<HTMLDivElement>(null);
   const surface = useRef<HTMLDivElement>(null);
   const handlers = useBoardView(view, viewport, surface);
 
-  const free = useMemo(() => freeSlots(TURTLE, tiles), [tiles]);
+  const layers = useMemo(() => layersOf(layout), [layout]);
+  const free = useMemo(() => freeSlots(layout, tiles), [layout, tiles]);
   const freeSet = useMemo(() => new Set(free), [free]);
 
   // One tab stop for the whole board; arrows move it among free tiles.
@@ -106,7 +104,7 @@ export function Board({ ref, view, theme, labels, tiles, selected, hint, departu
         }}
       >
         {/* A whole layer's shadows go down before its tiles, so they fall only on what is beneath. */}
-        {LAYERS.map((layer, z) => (
+        {layers.map((layer, z) => (
           <Fragment key={z}>
             <div className={`shadows shadows-${z}`} aria-hidden="true">
               {layer.map((slot) => tiles[slot.id] != null && <div key={slot.id} className="tile-shadow" style={shadowPlace(slot)} />)}

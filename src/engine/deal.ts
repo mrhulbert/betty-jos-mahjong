@@ -1,11 +1,12 @@
-import { TURTLE, type Layout, type SlotId } from './layout';
+import type { Layout, SlotId } from './layout';
+import { LAYOUTS, type LayoutId } from './layouts';
 import { below, seededRng, shuffled, type Rng } from './random';
 import { freeSlots, isLegalPair, removePair, tilesLeft, type Board, type Pair } from './rules';
 import { matchGroup, TILE_COUNT, tilesMatch, type TileId } from './tiles';
-import { VERIFIED_TURTLE_PATHS } from './verifiedPaths';
+import { VERIFIED_PATHS } from './verifiedPaths';
 
-/** Names the exact algorithm below. Never edit it in place: add turtle-v2 beside it. */
-export const GENERATOR = 'turtle-v1';
+/** Names the exact algorithm below, for one layout. Never edit it in place: add turtle-v2 beside turtle-v1. */
+export const generatorFor = (layout: LayoutId) => `${layout}-v1`;
 
 /** Search steps allowed before falling back to a verified path. Counted, never timed. */
 export const SEARCH_BUDGET = 4000;
@@ -99,21 +100,24 @@ export interface SolvableDeal {
   usedFallback: boolean;
 }
 
-export function dealSolvable(rng: Rng, budget: number = SEARCH_BUDGET): SolvableDeal {
-  const found = findRemovalPath(TURTLE, rng, budget);
-  const witness = found ?? VERIFIED_TURTLE_PATHS[below(rng, VERIFIED_TURTLE_PATHS.length)]!;
+export function dealSolvable(id: LayoutId, rng: Rng, budget: number = SEARCH_BUDGET): SolvableDeal {
+  const layout = LAYOUTS[id];
+  const fallbacks = VERIFIED_PATHS[id];
+  const found = findRemovalPath(layout, rng, budget);
+  const witness = found ?? fallbacks[below(rng, fallbacks.length)]!;
   const board = layPairs(shuffled(rng, pairUp(rng)), witness);
-  if (!pathClears(TURTLE, board, witness)) throw new Error('The dealt board failed its own solution.');
+  if (!pathClears(layout, board, witness)) throw new Error('The dealt board failed its own solution.');
   return { board, witness, usedFallback: !found };
 }
 
 /** date is a local calendar date, YYYY-MM-DD. */
 export function dailySeed(date: string): string {
-  return `${GENERATOR}|${date}`;
+  return `${generatorFor('turtle')}|${date}`;
 }
 
+/** Every day is a Turtle, so that a date always means the same board. */
 export function dealDaily(date: string): SolvableDeal {
-  return dealSolvable(seededRng(dailySeed(date)));
+  return dealSolvable('turtle', seededRng(dailySeed(date)));
 }
 
 /** A shuffle can only help while two tiles are free to become a pair. */

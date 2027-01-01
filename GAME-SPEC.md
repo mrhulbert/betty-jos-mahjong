@@ -2,7 +2,7 @@
 
 ## Regular play
 
-Open directly on the last active unfinished game or a fresh solvable Turtle. Offer Relaxed, Classic (default), Challenging and Random in Settings for future regular deals. The levels change only how forgiving the deal is. They never add timers, limits or penalties, and every level can always be solved. Classic is the original Solvable deal under a new name. A setting change leaves the current board intact. Show mode, elapsed time, tiles left and available pairs. Recompute after every board change.
+Open directly on the last active unfinished game or a fresh solvable board. Offer Turtle (default), Pyramid, Fortress and Butterfly layouts in Settings for future regular deals, drawn as small plans. Offer Relaxed, Classic (default), Challenging and Random in Settings for future regular deals. The levels change only how forgiving the deal is. They never add timers, limits or penalties, and every level can always be solved. Classic is the original Solvable deal under a new name. A setting change leaves the current board intact. Show mode, layout, elapsed time, tiles left and available pairs. Recompute after every board change.
 
 Select a free tile to outline it in gold. Select it again to clear. A different free nonmatch takes selection silently. Ignore blocked taps. Remove a legal pair exactly once. Hint outlines a pair until selection, cycling distinct legal pairs on repeat. Never play a move automatically. Highlight optionally dims blocked tiles, off initially.
 
@@ -12,17 +12,17 @@ Start timing on first successful tile selection. Pause manually, while hidden, c
 
 ## Daily Game
 
-Use a calendar button with today's gold completion check. Give today a dated solvable Turtle regardless of regular mode. Allow switching among regular, today and any earlier date without losing any board. Keep one regular save and independent dated saves. Allow finishing yesterday after midnight. Refresh today at local midnight and on focus without replacing the open board. Never offer future dates.
+Use a calendar button with today's gold completion check. Give today a dated solvable Turtle regardless of regular mode or layout. Allow switching among regular, today and any earlier date without losing any board. Keep one regular save and independent dated saves. Allow finishing yesterday after midnight. Refresh today at local midnight and on focus without replacing the open board. Never offer future dates.
 
 Show a monthly calendar with distinct accessible states for completed, in progress, available and future dates. Track unique daily completions, current and longest streak, best daily time and assistance per result. Allow unlimited hints, undo, shuffle and restart. Late completions fill the calendar but cannot repair streaks. No countdowns, rewards, notifications or pressure.
 
 ## Records and implementation defaults
 
-Keep Relaxed, Classic, Challenging, Random and Daily separate. Records made as Solvable belong to Classic. For each regular mode show starts, wins, win percentage, best time, best unassisted time, mean winning time, total active play time, current and longest winning streak and total pairs matched. Show a dash for unavailable records.
+Keep Relaxed, Classic, Challenging, Random and Daily separate. Records made as Solvable belong to Classic. Keep each layout's regular records separate too, since one can be quicker to clear than another. Records from before layouts belong to the Turtle. For each layout and regular mode show starts, wins, win percentage, best time, best unassisted time, mean winning time, total active play time, current and longest winning streak and total pairs matched. Show a dash for unavailable records.
 
 Use these proposed conventions for edge cases:
 
-- First selection starts an attempt. Replacing or restarting a started unfinished regular attempt breaks its mode's streak. Resume and switching modes preserve it. Restart resets clock, history and attempt counters. Wins divided by starts includes active attempts. Count successful removals as activity even if undone.
+- First selection starts an attempt. Replacing or restarting a started unfinished regular attempt breaks the streak for its mode and layout. Resume and switching modes preserve it. Restart resets clock, history and attempt counters. Wins divided by starts includes active attempts. Count successful removals as activity even if undone.
 - Successful hints, undos and shuffles mark an attempt assisted permanently. Highlight and corner labels are accessibility preferences. Undo never rewinds time or usage counts.
 - First win per daily date sets that date's record. Replays are practice. Only a win on the puzzle's own local date qualifies for streaks. Count consecutive qualifying dates through today, or yesterday while today remains open. Use calendar arithmetic across daylight saving changes.
 - Persist completed results idempotently with unique attempt IDs. A reload cannot duplicate a win.

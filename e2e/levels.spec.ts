@@ -3,7 +3,7 @@ import { boardTiles, button, count, expect, findPair, open, restore, tap, test }
 
 test('each level is chosen in Settings, dealt next, and counted on its own', async ({ page }) => {
   await open(page);
-  const mode = page.locator('.mode');
+  const mode = page.locator('.mode span').first();
   await expect(mode).toHaveText('Classic');
   for (const level of ['Relaxed', 'Challenging']) {
     await button(page, 'Settings').click();
@@ -47,7 +47,7 @@ test('a save from before levels opens as Classic with its board and records', as
   const backup = await world.session.exportBackup();
   await open(page);
   await button(page, 'Settings').click();
-  await restore(page, backup.replace('"version":2', '"version":1'));
+  await restore(page, backup.replace('"version":3', '"version":1').replaceAll('"layout":"turtle",', ''));
   await button(page, 'Replace').click();
   await expect(count(page, 'Tiles')).toHaveText('142');
   const board = await boardTiles(page);
@@ -70,10 +70,10 @@ test('a save from before levels opens as Classic with its board and records', as
   await page.goto('icon.svg');
   expect(await version(1)).toBe(1);
   await open(page);
-  await expect(page.locator('.mode')).toHaveText('Classic');
+  await expect(page.locator('.mode')).toHaveText('ClassicTurtle');
   expect(await boardTiles(page)).toEqual(board);
   await expect(page.getByRole('alert')).toHaveCount(0);
-  expect(await version()).toBe(2);
+  expect(await version()).toBe(3);
   await button(page, 'Statistics').click();
   await expect(page.getByRole('row', { name: /^Games started/ })).toHaveText('Games started0200');
   await expect(page.getByRole('row', { name: /^Games won/ })).toHaveText('Games won0100');

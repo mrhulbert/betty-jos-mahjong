@@ -1,8 +1,6 @@
-import { TURTLE, type Slot, type SlotId } from '../engine/layout';
+import type { Layout, Slot, SlotId } from '../engine/layout';
 import { CELL_H, CELL_W, DEPTH, SHADOW, TILE_BOX } from './Tile';
 
-const BOARD_W = TURTLE.columns * CELL_W + DEPTH + SHADOW;
-const BOARD_H = TURTLE.rows * CELL_H + DEPTH + SHADOW;
 const LARGEST_UNIT = 1.7;
 const MAX_ZOOM = 4;
 /** Any closer to 1 than this counts as the whole board. */
@@ -21,6 +19,26 @@ export const spot = (slot: Slot) => ({
   y: (slot.y2 / 2) * CELL_H - slot.z * DEPTH,
 });
 
+/** The box that holds every tile and its shadow, in tile units. A tall stack near the edge leans out past zero. */
+export function extent(layout: Layout) {
+  const spots = layout.slots.map(spot);
+  const x = Math.min(...spots.map((s) => s.x));
+  const y = Math.min(...spots.map((s) => s.y));
+  return {
+    x,
+    y,
+    w: Math.max(...spots.map((s) => s.x)) - x + CELL_W + DEPTH + SHADOW,
+    h: Math.max(...spots.map((s) => s.y)) - y + CELL_H + DEPTH + SHADOW,
+  };
+}
+
+/** Low to high, and within a layer from the upper left, so nearer edges cover farther ones. */
+export function layersOf(layout: Layout): Slot[][] {
+  const order = [...layout.slots].sort((a, b) => a.x2 + a.y2 - (b.x2 + b.y2) || a.x2 - b.x2);
+  const heights = [...new Set(layout.slots.map((slot) => slot.z))].sort((a, b) => a - b);
+  return heights.map((z) => order.filter((slot) => slot.z === z));
+}
+
 /** What the buttons and the tab stop need. A new object only when one of these changes, never for each step of a pan. */
 export interface BoardViewState {
   cursor: SlotId;
@@ -33,10 +51,11 @@ export interface BoardViewState {
  * Where the player is looking: the zoom, the position, and the cursor the
  * keyboard moves among free tiles. It knows nothing of the page or the rules.
  * Points and sizes are pixels from the upper left of the space the board fills.
- * It outlives the drawn board, so a pause comes back to the same place.
+ * It outlives the drawn board, so a pause comes back to the same place. Each layout has a view of its own.
  */
 export class BoardView {
-  private state: BoardViewState = { cursor: TURTLE.slots.length - 1, canZoomIn: true, zoomed: false };
+  private state: BoardViewState;
+  private readonly box: ReturnType<typeof extent>;
   private listeners = new Set<() => void>();
   private w = 0;
   private h = 0;
@@ -47,6 +66,11 @@ export class BoardView {
   private travelled = 0;
   private panned = false;
 
+  constructor(private readonly layout: Layout) {
+    this.state = { cursor: layout.slots.length - 1, canZoomIn: true, zoomed: false };
+    this.box = extent(layout);
+  }
+
   readonly getState = () => this.state;
   /** Hears every movement, including each step of a pan. */
   readonly subscribe = (listener: () => void) => {
@@ -56,11 +80,12 @@ export class BoardView {
 
   /** How to draw the board: the size of a tile unit, the board's corner before zooming, then the zoom itself. */
   get frame() {
-    const unit = Math.min(this.w / BOARD_W, this.h / BOARD_H, LARGEST_UNIT);
+    const { box } = this;
+    const unit = Math.min(this.w / box.w, this.h / box.h, LARGEST_UNIT);
     return {
       unit,
-      left: (this.w - BOARD_W * unit) / 2,
-      top: (this.h - BOARD_H * unit) / 2,
+      left: (this.w - box.w * unit) / 2 - box.x * unit,
+      top: (this.h - box.h * unit) / 2 - box.y * unit,
       scale: this.scale,
       x: this.x,
       y: this.y,
@@ -93,7 +118,7 @@ export class BoardView {
   show(slots: readonly SlotId[]) {
     if (!this.w || !slots.length || this.scale <= WHOLE) return;
     const { unit, left, top } = this.frame;
-    const spots = slots.map((id) => spot(TURTLE.slots[id]!));
+    const spots = slots.map((id) => spot(this.layout.slots[id]!));
     const x0 = left + unit * Math.min(...spots.map((s) => s.x));
     const y0 = top + unit * Math.min(...spots.map((s) => s.y));
     const x1 = left + unit * (Math.max(...spots.map((s) => s.x)) + TILE_BOX.w);
@@ -110,7 +135,7 @@ export class BoardView {
   /** The one tile that Tab reaches: the cursor, or the nearest free tile once the cursor's has gone. */
   tabStop(free: readonly SlotId[]): SlotId | null {
     const { cursor } = this.state;
-    return free.includes(cursor) ? cursor : nearest(cursor, free);
+    return free.includes(cursor) ? cursor : nearest(this.layout, cursor, free);
   }
 
   moveTo(slot: SlotId) {
@@ -120,7 +145,7 @@ export class BoardView {
   /** Moves the cursor one tile over and into sight. null if there is nothing that way. */
   step(direction: Direction, free: readonly SlotId[]): SlotId | null {
     const from = this.tabStop(free);
-    const next = from === null ? null : stepsAmong(free).get(from)![directionIndex(direction)]!;
+    const next = from === null ? null : stepsAmong(this.layout, free).get(from)![directionIndex(direction)]!;
     if (next === null) return null;
     this.moveTo(next);
     this.show([next]);
@@ -212,9 +237,9 @@ function slide(at: number, start: number, end: number, space: number) {
 const directionIndex = ([dx, dy]: Direction) => DIRECTIONS.findIndex(([x, y]) => x === dx && y === dy);
 
 /** How far a tile is in a direction, with a heavy price for straying sideways. null if it is not that way at all. */
-function cost(from: SlotId, to: SlotId, [dx, dy]: Direction): number | null {
-  const a = spot(TURTLE.slots[from]!);
-  const b = spot(TURTLE.slots[to]!);
+function cost(layout: Layout, from: SlotId, to: SlotId, [dx, dy]: Direction): number | null {
+  const a = spot(layout.slots[from]!);
+  const b = spot(layout.slots[to]!);
   const ahead = (b.x - a.x) * dx + (b.y - a.y) * dy;
   return ahead <= 1 ? null : ahead + 2.2 * Math.abs((b.x - a.x) * dy + (b.y - a.y) * dx);
 }
@@ -232,29 +257,29 @@ function lowest(from: SlotId, candidates: readonly SlotId[], price: (to: SlotId)
   return winner;
 }
 
-const nearest = (from: SlotId, candidates: readonly SlotId[]) =>
+const nearest = (layout: Layout, from: SlotId, candidates: readonly SlotId[]) =>
   lowest(from, candidates, (to) => {
-    const a = spot(TURTLE.slots[from]!);
-    const b = spot(TURTLE.slots[to]!);
+    const a = spot(layout.slots[from]!);
+    const b = spot(layout.slots[to]!);
     return Math.hypot(b.x - a.x, b.y - a.y);
   });
 
 /** For each free tile, where each of DIRECTIONS leads. */
 type Steps = Map<SlotId, (SlotId | null)[]>;
 
-let latest: { free: readonly SlotId[]; steps: Steps } | null = null;
+let latest: { layout: Layout; free: readonly SlotId[]; steps: Steps } | null = null;
 
 /**
  * An arrow goes to the closest free tile that way. On about one board in forty that
  * leaves a tile no arrow leads to, so a few arrows are turned toward it instead.
  */
-function stepsAmong(free: readonly SlotId[]): Steps {
-  if (latest?.free === free) return latest.steps;
-  const steps: Steps = new Map(free.map((from) => [from, DIRECTIONS.map((way) => lowest(from, free, (to) => cost(from, to, way)))]));
+function stepsAmong(layout: Layout, free: readonly SlotId[]): Steps {
+  if (latest?.layout === layout && latest.free === free) return latest.steps;
+  const steps: Steps = new Map(free.map((from) => [from, DIRECTIONS.map((way) => lowest(from, free, (to) => cost(layout, from, to, way)))]));
   for (let missed = firstMissed(steps); missed !== null; missed = firstMissed(steps)) {
-    if (!turnToward(steps, missed)) break;
+    if (!turnToward(layout, steps, missed)) break;
   }
-  latest = { free, steps };
+  latest = { layout, free, steps };
   return steps;
 }
 
@@ -273,12 +298,12 @@ function firstMissed(steps: Steps): SlotId | null {
 }
 
 /** Turns the arrow that strays least, without cutting off any tile that could be reached before. */
-function turnToward(steps: Steps, target: SlotId): boolean {
+function turnToward(layout: Layout, steps: Steps, target: SlotId): boolean {
   const before = reach(steps);
   const total = before.reduce((sum, seen) => sum + seen.size, 0);
   const turns = [...steps.keys()]
     .filter((from) => from !== target)
-    .flatMap((from) => DIRECTIONS.map((way, arrow) => ({ from, arrow, price: cost(from, target, way) })))
+    .flatMap((from) => DIRECTIONS.map((way, arrow) => ({ from, arrow, price: cost(layout, from, target, way) })))
     // An arrow that leads the wrong way is the last resort, and only where it led nowhere.
     .filter(({ from, arrow, price }) => price !== null || steps.get(from)![arrow] === null)
     .sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity) || 0);

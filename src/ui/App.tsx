@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { LAYOUTS } from '../engine/layouts';
 import { tilesLeft } from '../engine/rules';
 import { formatDate, formatDuration, localDate, longDate, type DateKey } from '../game/dates';
 import { hasProgress } from '../game/game';
@@ -20,7 +21,7 @@ import { StuckDialog, WinDialog } from './Outcomes';
 import { Settings } from './Settings';
 import { Sound } from './sound';
 import { Statistics } from './Statistics';
-import { matchCount, MODE_NAMES, tileCount } from './words';
+import { LAYOUT_NAMES, matchCount, MODE_NAMES, tileCount } from './words';
 
 type Panel = 'calendar' | 'statistics' | 'settings' | 'help' | 'about' | 'menu';
 
@@ -36,7 +37,8 @@ export function App({ session, onTakeOver }: { session: Session; onTakeOver: () 
   const [panel, setPanel] = useState<Panel | null>(null);
   const [confirm, setConfirm] = useState<ConfirmRequest | null>(null);
   const [updateLater, setUpdateLater] = useState(false);
-  const view = useMemo(() => new BoardView(), []);
+  const layout = LAYOUTS[game.layout];
+  const view = useMemo(() => new BoardView(layout), [layout]);
   const { zoomed, canZoomIn } = useSyncExternalStore(view.subscribe, view.getState);
   const board = useRef<BoardHandle>(null);
   const sound = useMemo(() => new Sound(), []);
@@ -134,7 +136,7 @@ export function App({ session, onTakeOver }: { session: Session; onTakeOver: () 
           return announce('Resumed.');
         case 'deal':
           view.fit();
-          return announce(`${now.game.date ? `Daily Game for ${longDate(now.game.date)}` : `${MODE_NAMES[now.game.mode]} game`}. ${count()}`);
+          return announce(`${now.game.date ? `Daily Game for ${longDate(now.game.date)}` : `${MODE_NAMES[now.game.mode]} game, ${LAYOUT_NAMES[now.game.layout]} layout`}. ${count()}`);
       }
     };
     return () => {
@@ -309,7 +311,10 @@ export function App({ session, onTakeOver }: { session: Session; onTakeOver: () 
       <section className="status" aria-label="Game status">
         <div className="mode">
           {game.date === null ? (
-            <span>{MODE_NAMES[game.mode]}</span>
+            <>
+              <span>{MODE_NAMES[game.mode]}</span>
+              <span className="layout-name">{LAYOUT_NAMES[game.layout]}</span>
+            </>
           ) : (
             <>
               <span>Daily, {formatDate(game.date, { month: 'short', day: 'numeric', ...(game.date.slice(0, 4) !== today.slice(0, 4) && { year: 'numeric' }) })}</span>
@@ -385,6 +390,7 @@ export function App({ session, onTakeOver }: { session: Session; onTakeOver: () 
         ) : (
           <Board
             ref={board}
+            layout={layout}
             view={view}
             theme={theme}
             labels={settings.cornerLabels}
@@ -429,7 +435,7 @@ export function App({ session, onTakeOver }: { session: Session; onTakeOver: () 
         </Dialog>
       )}
       {panel === 'calendar' && <Calendar save={save} today={today} initial={game.date ?? today} onPlay={openDaily} onClose={closePanel} />}
-      {panel === 'statistics' && <Statistics ledger={save.ledger} today={today} onClose={closePanel} />}
+      {panel === 'statistics' && <Statistics ledger={save.ledger} initial={game.layout} today={today} onClose={closePanel} />}
       {panel === 'help' && <Help theme={theme} labels={settings.cornerLabels} onClose={closePanel} />}
       {panel === 'about' && <About onClose={closePanel} />}
       {panel === 'settings' && (
