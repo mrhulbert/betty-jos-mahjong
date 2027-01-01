@@ -199,7 +199,7 @@ legend { float: left; font: 400 20px/1.35 var(--serif); padding: 0; margin-botto
 .sketch-1 { fill: #d6c59a; }
 .sketch-2 { fill: #e6d9b6; }
 .sketch-3 { fill: #f4ebd2; }
-.sketch-4 { fill: #fffdf6; }
+.sketch-4, .sketch-5, .sketch-6 { fill: #fffdf6; }
 .layout-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .layout-tabs .button { padding: 0 8px; }
 .dialog .layout-tabs .button[aria-pressed='true'] { background: var(--jade); border-color: var(--jade); color: #fff; }

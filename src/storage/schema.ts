@@ -1,5 +1,4 @@
-import { LAYOUT_IDS, type LayoutId } from '../engine/layouts';
-import { TILE_COUNT } from '../engine/tiles';
+import { LAYOUT_IDS, tilesOn, type LayoutId } from '../engine/layouts';
 import type { Board } from '../engine/rules';
 import { isDateKey, type DateKey } from '../game/dates';
 import { historyIsConsistent, REGULAR_MODES, saveKeyOf, type Game, type HistoryEntry, type Mode, type RegularMode, type SaveKey } from '../game/game';
@@ -70,25 +69,25 @@ const isId = (value: unknown): value is string => typeof value === 'string' && /
 const isBool = (value: unknown): value is boolean => typeof value === 'boolean';
 const isRegularMode = (value: unknown): value is RegularMode => REGULAR_MODES.includes(value as RegularMode);
 const isLayout = (value: unknown): value is LayoutId => LAYOUT_IDS.includes(value as LayoutId);
-const isSlot = (value: unknown): value is number => isCount(value) && value < TILE_COUNT;
+const isSlot = (size: number) => (value: unknown): value is number => isCount(value) && value < size;
 
-function parseBoard(value: unknown, full: boolean): Board {
-  need(Array.isArray(value) && value.length === TILE_COUNT, 'A saved board has the wrong number of spaces.');
+function parseBoard(value: unknown, full: boolean, size: number): Board {
+  need(Array.isArray(value) && value.length === size, 'A saved board has the wrong number of spaces.');
   const tiles = value.filter((tile) => tile !== null);
-  need(tiles.every(isSlot) && new Set(tiles).size === tiles.length, 'A saved board has missing or repeated tiles.');
-  need(!full || tiles.length === TILE_COUNT, 'A saved board has missing tiles.');
+  need(tiles.every(isSlot(size)) && new Set(tiles).size === tiles.length, 'A saved board has missing or repeated tiles.');
+  need(!full || tiles.length === size, 'A saved board has missing tiles.');
   return value as Board;
 }
 
-function parseHistory(value: unknown): HistoryEntry[] {
+function parseHistory(value: unknown, size: number): HistoryEntry[] {
   need(Array.isArray(value), 'A saved game has no move history.');
   return value.map((entry): HistoryEntry => {
     need(isObject(entry), 'A saved move is damaged.');
-    if (entry.type === 'shuffle') return { type: 'shuffle', before: parseBoard(entry.before, false) };
+    if (entry.type === 'shuffle') return { type: 'shuffle', before: parseBoard(entry.before, false, size) };
     const { slots, tiles } = entry;
     need(
       entry.type === 'match' &&
-        [slots, tiles].every((pair) => Array.isArray(pair) && pair.length === 2 && pair.every(isSlot) && pair[0] !== pair[1]),
+        [slots, tiles].every((pair) => Array.isArray(pair) && pair.length === 2 && pair.every(isSlot(size)) && pair[0] !== pair[1]),
       'A saved move is damaged.',
     );
     return { type: 'match', slots: slots as [number, number], tiles: tiles as [number, number] };
@@ -109,9 +108,9 @@ export function parseGame(raw: unknown): Game {
     date: date as DateKey | null,
     layout,
     generator,
-    original: parseBoard(raw.original, true),
-    current: parseBoard(raw.current, false),
-    history: parseHistory(raw.history),
+    original: parseBoard(raw.original, true, tilesOn(layout)),
+    current: parseBoard(raw.current, false, tilesOn(layout)),
+    history: parseHistory(raw.history, tilesOn(layout)),
     started,
     paused,
     won,

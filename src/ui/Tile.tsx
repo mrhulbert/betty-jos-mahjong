@@ -16,6 +16,8 @@ export const TILE_BOX = { x: -DEPTH, y: -DEPTH, w: CELL_W + DEPTH, h: CELL_H + D
 
 /** Lower layers sit a little deeper in the shade. */
 const SHADE = [0.1, 0.065, 0.035, 0.01, 0];
+/** The same range, spread over seven layers. */
+const TALL_SHADE = [0.15, 0.115, 0.08, 0.05, 0.025, 0.01, 0];
 
 export type TileMark = 'selected' | 'hinted' | null;
 
@@ -27,15 +29,18 @@ interface TileArtProps {
   mark?: TileMark;
   /** Height in the stack, from 0. */
   layer?: number;
+  /** On a board taller than five layers. */
+  tall?: boolean;
 }
 
 const faceBox = { x: 0.5 - DEPTH, y: 0.5 - DEPTH, width: CELL_W - 3, height: CELL_H - 3, rx: 8 };
 /** The tile's outline: its face, its base, and the sides between them. */
 const SOLID = 'M-2 -9H42Q49 -9 49 -2L59 8V72Q59 79 52 79H8L-9 62V-2Q-9 -9 -2 -9Z';
 
-export const TileArt = memo(function TileArt({ theme, face, labels, mark = null, layer = SHADE.length - 1 }: TileArtProps) {
+export const TileArt = memo(function TileArt({ theme, face, labels, mark = null, layer = SHADE.length - 1, tall = false }: TileArtProps) {
   const { x, y, w, h } = TILE_BOX;
-  const shade = SHADE[Math.min(layer, SHADE.length - 1)];
+  const shades = tall ? TALL_SHADE : SHADE;
+  const shade = shades[Math.min(layer, shades.length - 1)];
   return (
     <svg className="tile-art" viewBox={`${x} ${y} ${w} ${h}`} aria-hidden="true" focusable="false">
       {/* Plain ivory holds the place until the picture arrives. */}

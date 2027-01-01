@@ -44,7 +44,11 @@ export function dealPattern(id: LayoutId, level: Level, pattern: number, rng: Rn
   return { board, witness, usedFallback: false };
 }
 
-export function dealLevel(id: LayoutId, level: Level, rng: Rng): SolvableDeal {
+/** Layouts with graded patterns. The large one has none yet, so it deals only Classic and Random. */
+export type LevelledLayoutId = Exclude<LayoutId, 'great-turtle'>;
+export const hasLevels = (id: LayoutId): id is LevelledLayoutId => id in LEVEL_PATTERNS;
+
+export function dealLevel(id: LevelledLayoutId, level: Level, rng: Rng): SolvableDeal {
   const patterns = LEVEL_PATTERNS[id][level];
   return dealPattern(id, level, patterns[below(rng, patterns.length)]!, rng);
 }

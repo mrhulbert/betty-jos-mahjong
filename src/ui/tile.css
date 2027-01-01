@@ -16,6 +16,7 @@
 .shadows-2 { --cast: 13px; --soft: 14px; --dark: 0.6; }
 .shadows-3 { --cast: 14px; --soft: 15px; --dark: 0.6; }
 .shadows-4 { --cast: 15px; --soft: 16px; --dark: 0.6; }
+.shadows-5, .shadows-6 { --cast: 16px; --soft: 17px; --dark: 0.6; }
 
 /* Selected: solid gold with a dark edge. Hinted: broken blue. Shape differs as well as colour. */
 .tile-mark rect { fill: none; }

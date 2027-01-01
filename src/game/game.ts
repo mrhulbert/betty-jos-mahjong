@@ -1,7 +1,7 @@
 import { canShuffle, dealDaily, dealRandom, dealSolvable, generatorFor, shuffleBoard } from '../engine/deal';
 import type { SlotId } from '../engine/layout';
-import { LAYOUTS, type LayoutId } from '../engine/layouts';
-import { dealLevel } from '../engine/levels';
+import { LAYOUTS, tilesOn, type LayoutId } from '../engine/layouts';
+import { dealLevel, hasLevels } from '../engine/levels';
 import type { Rng } from '../engine/random';
 import { isLegalPair, legalPairs, removePair, tilesLeft, type Board, type Pair } from '../engine/rules';
 import type { TileId } from '../engine/tiles';
@@ -73,13 +73,17 @@ function newAttempt(id: string, mode: Mode, date: DateKey | null, layout: Layout
   };
 }
 
+/** What a layout can really deal. Without graded patterns, the levels on either side of Classic become Classic. */
+export const modeOn = (layout: LayoutId, mode: RegularMode): RegularMode => (hasLevels(layout) || mode === 'random' ? mode : 'solvable');
+
 function dealRegular(mode: RegularMode, layout: LayoutId, rng: Rng): Board {
-  if (mode === 'random') return dealRandom(rng);
-  return (mode === 'solvable' ? dealSolvable(layout, rng) : dealLevel(layout, mode, rng)).board;
+  if (mode === 'random') return dealRandom(rng, tilesOn(layout));
+  return (mode === 'solvable' || !hasLevels(layout) ? dealSolvable(layout, rng) : dealLevel(layout, mode, rng)).board;
 }
 
 export function newRegularGame(id: string, mode: RegularMode, layout: LayoutId, rng: Rng): Game {
-  return newAttempt(id, mode, null, layout, dealRegular(mode, layout, rng));
+  const dealt = modeOn(layout, mode);
+  return newAttempt(id, dealt, null, layout, dealRegular(dealt, layout, rng));
 }
 
 export function newDailyGame(id: string, date: DateKey): Game {

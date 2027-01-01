@@ -1,10 +1,9 @@
-import type { LayoutId } from './layouts';
-import type { Level } from './levels';
+import type { Level, LevelledLayoutId } from './levels';
 
 const read = (list: string) => list.trim().split(/\s+/).map(Number);
 
 /** Graded board patterns for each layout and level. Written by scripts/grade-levels.mjs, not by hand. */
-export const LEVEL_PATTERNS: Readonly<Record<LayoutId, Readonly<Record<Level, readonly number[]>>>> = {
+export const LEVEL_PATTERNS: Readonly<Record<LevelledLayoutId, Readonly<Record<Level, readonly number[]>>>> = {
   turtle: {
     relaxed: read(`
       28 29 37 45 49 52 65 68 83 87 88 89 100 101 109 113 117 125 132 146 149 150 166 169 170 179 189 196 206 226

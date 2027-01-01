@@ -38,7 +38,7 @@ export function makeTable(layout: Layout) {
   return function play(board: Board, player: Player, rng: Rng): boolean {
     const count = closed.slice();
     const isOpen = (slot: SlotId) => count[slot * 3 + COVER] === 0 && (count[slot * 3 + LEFT] === 0 || count[slot * 3 + RIGHT] === 0);
-    const groupOf = board.map((tile) => GROUP_OF[tile!]!);
+    const groupOf = board.map((tile) => GROUP_OF[tile! % TILE_COUNT]!);
     const free: SlotId[][] = Array.from({ length: GROUPS.length }, () => []);
     const remaining: number[] = Array.from({ length: GROUPS.length }, () => 0);
     groupOf.forEach((group, slot) => {
