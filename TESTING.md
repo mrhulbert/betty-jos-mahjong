@@ -9,6 +9,7 @@ Automate engine and state tests. Run browser flows against production builds. Re
 - [ ] Accept two distinct flowers or seasons within family. Reject cross-family and similar unmatched suits. Four free identical tiles yield six matches.
 - [ ] Replay 72 legal removals to empty for each of at least 1,000 solvable seeds and a leap year's daily dates. Include deterministic fallback coverage. Verify random mode accepts a stuck fixture.
 - [ ] Check every layout for 144 supported, non-overlapping, symmetrical slots in frozen order, with its own fallback paths and 1,000 solved seeds.
+- [ ] Check both 288-tile layouts for two full sets, support and no overlap within the Turtle's width and height. Keep a Big Game and a regular game side by side through reloads and backups.
 - [ ] On every layout, check that Relaxed, Classic and Challenging deals are always solvable and stay clearly apart when graded by fresh pretend games and by a player who only follows hints.
 - [ ] Compare full daily face arrays across browser engines for the same local date, including leap day. Test midnight, DST, timezone differences and offline date changes.
 

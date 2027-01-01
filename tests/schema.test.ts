@@ -26,6 +26,32 @@ describe('backups', () => {
     expect(fromBackup(text)).toEqual(JSON.parse(text).data);
   });
 
+  it('keeps a Big Game beside the regular one, and refuses one in the wrong place', async () => {
+    const w = new World('two sets');
+    await w.open();
+    w.matchOne();
+    w.session.updateSettings({ futureLarge: 'great-pyramid', futureDeals: 'relaxed' });
+    w.session.openGame('large');
+    w.matchOne();
+    w.session.shuffle();
+    w.matchOne();
+    const backup = JSON.parse(await w.session.exportBackup());
+    expect(backup.data.games.large).toMatchObject({ layout: 'great-pyramid', mode: 'relaxed' });
+    expect(backup.data.games.large.original).toHaveLength(288);
+    expect(backup.data.meta.activeKey).toBe('large');
+    expect(fromBackup(JSON.stringify(backup))).toEqual(backup.data);
+    for (const change of [
+      (b: any) => (b.data.games.large.layout = 'turtle'),
+      (b: any) => (b.data.games = { regular: b.data.games.large }),
+      (b: any) => (b.data.settings.futureLayout = 'great-turtle'),
+      (b: any) => (b.data.settings.futureLarge = 'turtle'),
+    ]) {
+      const bad = structuredClone(backup);
+      change(bad);
+      expect(() => fromBackup(JSON.stringify(bad))).toThrow(InvalidSave);
+    }
+  });
+
   it.each<[string, (b: any) => void]>([
     ['another kind of file', (b) => (b.kind = 'other')],
     ['a newer version', (b) => (b.version = 99)],
@@ -71,7 +97,7 @@ describe('migration', () => {
   });
   it.each([1, 2])('reads a version %i backup as Turtle games, with Solvable carrying on as Classic', (version) => {
     const now = JSON.parse(text);
-    expect(now.version).toBe(3);
+    expect(now.version).toBe(4);
     const old = structuredClone(now);
     for (const entry of [...Object.values<any>(old.data.games), ...Object.values<any>(old.data.ledger)]) delete entry.layout;
     delete old.data.settings.futureLayout;

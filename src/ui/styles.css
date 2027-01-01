@@ -199,8 +199,8 @@ legend { float: left; font: 400 20px/1.35 var(--serif); padding: 0; margin-botto
 .sketch-1 { fill: #d6c59a; }
 .sketch-2 { fill: #e6d9b6; }
 .sketch-3 { fill: #f4ebd2; }
-.sketch-4 { fill: #fffdf6; }
-.layout-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.sketch-4, .sketch-5, .sketch-6 { fill: #fffdf6; }
+.layout-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .layout-tabs .button { padding: 0 8px; }
 .dialog .layout-tabs .button[aria-pressed='true'] { background: var(--jade); border-color: var(--jade); color: #fff; }
 input[type='radio'] { width: 24px; height: 24px; margin: 0; flex: none; accent-color: var(--jade); }
@@ -242,6 +242,14 @@ kbd { font: 700 15px var(--sans); padding: 3px 9px; border: 1px solid #a9976c; b
   .tools span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 
+/* Tablets */
+@media (max-width: 900px) {
+  .mode:has(.kind) { flex-direction: column; align-items: flex-start; }
+  .mode:has(.kind) .text-button { padding: 0; min-width: 0; }
+  .kind { display: flex; flex-direction: column; line-height: 1.25; }
+  .mode .layout-name::before { content: none; }
+}
+
 /* Upright phones */
 
 @media (max-width: 620px) {
@@ -252,7 +260,8 @@ kbd { font: 700 15px var(--sans); padding: 3px 9px; border: 1px solid #a9976c; b
   .status { grid-template: 'mode tools' auto 'counts counts' auto / 1fr auto; padding: 0 10px 8px; }
   .mode { padding-left: 4px; }
   .mode .text-button { padding: 0 8px; }
-  .tools { grid-area: tools; }
+  .mode:has(.kind) { font-size: 15px; }
+  .tools { grid-area: tools; align-self: start; }
   .counts { grid-area: counts; justify-content: center; gap: 26px; }
   .table { padding: 0 6px; align-content: stretch; }
   .controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 8px 12px 12px; }
@@ -274,8 +283,6 @@ kbd { font: 700 15px var(--sans); padding: 3px 9px; border: 1px solid #a9976c; b
   .tip { display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 15px; color: #dfe5d2; }
 }
 @media (max-width: 400px) {
-  .mode:has(.layout-name) { flex-direction: column; align-items: flex-start; gap: 0; font-size: 15px; line-height: 1.25; }
-  .mode .layout-name::before { content: none; }
   .top h1 { font-size: 17.5px; white-space: normal; }
   .top .lotus { display: none; }
 }
@@ -303,6 +310,7 @@ kbd { font: 700 15px var(--sans); padding: 3px 9px; border: 1px solid #a9976c; b
   .tools .zoom { display: none; }
   .table { padding: 2px 112px 6px; }
   .mode { grid-area: table; z-index: 1; align-self: end; justify-self: start; flex-direction: column; align-items: flex-start; padding: 0 0 8px 12px; font-size: 15px; }
+  .kind { display: flex; flex-direction: column; }
   .mode .text-button { padding: 0; min-width: 0; }
   .mode .layout-name::before { content: none; }
   .controls {

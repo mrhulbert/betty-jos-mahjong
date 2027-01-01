@@ -38,7 +38,7 @@ export function makeTable(layout: Layout) {
   return function play(board: Board, player: Player, rng: Rng): boolean {
     const count = closed.slice();
     const isOpen = (slot: SlotId) => count[slot * 3 + COVER] === 0 && (count[slot * 3 + LEFT] === 0 || count[slot * 3 + RIGHT] === 0);
-    const groupOf = board.map((tile) => GROUP_OF[tile!]!);
+    const groupOf = board.map((tile) => GROUP_OF[tile! % TILE_COUNT]!);
     const free: SlotId[][] = Array.from({ length: GROUPS.length }, () => []);
     const remaining: number[] = Array.from({ length: GROUPS.length }, () => 0);
     groupOf.forEach((group, slot) => {
@@ -122,13 +122,15 @@ export const BANDS: Readonly<Record<Level, readonly [least: number, most: number
   // Never so hard that only the one solution will do.
   challenging: [0.03, 0.15],
 };
+/** A Classic Great Pyramid is as hard as Challenging elsewhere, so its own Challenging goes further. */
+export const bandFor = (id: LayoutId, level: Level) => (id === 'great-pyramid' && level === 'challenging' ? ([0.01, 0.06] as const) : BANDS[level]);
 
 /** Judges a pattern, giving up early on one that is nowhere near. */
 export function belongs(id: LayoutId, level: Level, pattern: number): boolean {
   const layout = LAYOUTS[id];
   const rng = seededRng(`grade|${id === 'turtle' ? '' : `${id}|`}${level}|${pattern}`);
   const { board } = dealPattern(id, level, pattern, rng);
-  const [least, most] = BANDS[level];
+  const [least, most] = bandFor(id, level);
   const look = (games: number, slack: number) => {
     const share = forgiveness(layout, board, rng, games);
     return share >= least - slack && share <= most + slack;

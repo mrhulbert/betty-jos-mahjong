@@ -1,12 +1,11 @@
-import { LAYOUT_IDS, type LayoutId } from '../engine/layouts';
-import { TILE_COUNT } from '../engine/tiles';
+import { isLarge, LAYOUT_IDS, tilesOn, type LargeLayoutId, type LayoutId, type RegularLayoutId } from '../engine/layouts';
 import type { Board } from '../engine/rules';
 import { isDateKey, type DateKey } from '../game/dates';
 import { historyIsConsistent, REGULAR_MODES, saveKeyOf, type Game, type HistoryEntry, type Mode, type RegularMode, type SaveKey } from '../game/game';
 import type { AttemptRecord, Ledger } from '../game/records';
 
 /** Raise this, and add a step to MIGRATIONS, whenever a stored shape changes. */
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 export const BACKUP_KIND = 'betty-jos-mahjong-backup';
 
 export const TILE_SETS = ['chinese', 'signs', 'birds'] as const;
@@ -16,7 +15,9 @@ export interface Settings {
   /** Only how the tiles look. Games and records never depend on it. */
   tileSet: TileSet;
   futureDeals: RegularMode;
-  futureLayout: LayoutId;
+  futureLayout: RegularLayoutId;
+  /** The Big Game's own choice of layout. */
+  futureLarge: LargeLayoutId;
   highlight: boolean;
   cornerLabels: boolean;
   showTimer: boolean;
@@ -30,6 +31,7 @@ export const DEFAULT_SETTINGS: Settings = {
   tileSet: 'chinese',
   futureDeals: 'solvable',
   futureLayout: 'turtle',
+  futureLarge: 'great-turtle',
   highlight: false,
   cornerLabels: true,
   showTimer: true,
@@ -70,25 +72,25 @@ const isId = (value: unknown): value is string => typeof value === 'string' && /
 const isBool = (value: unknown): value is boolean => typeof value === 'boolean';
 const isRegularMode = (value: unknown): value is RegularMode => REGULAR_MODES.includes(value as RegularMode);
 const isLayout = (value: unknown): value is LayoutId => LAYOUT_IDS.includes(value as LayoutId);
-const isSlot = (value: unknown): value is number => isCount(value) && value < TILE_COUNT;
+const isSlot = (size: number) => (value: unknown): value is number => isCount(value) && value < size;
 
-function parseBoard(value: unknown, full: boolean): Board {
-  need(Array.isArray(value) && value.length === TILE_COUNT, 'A saved board has the wrong number of spaces.');
+function parseBoard(value: unknown, full: boolean, size: number): Board {
+  need(Array.isArray(value) && value.length === size, 'A saved board has the wrong number of spaces.');
   const tiles = value.filter((tile) => tile !== null);
-  need(tiles.every(isSlot) && new Set(tiles).size === tiles.length, 'A saved board has missing or repeated tiles.');
-  need(!full || tiles.length === TILE_COUNT, 'A saved board has missing tiles.');
+  need(tiles.every(isSlot(size)) && new Set(tiles).size === tiles.length, 'A saved board has missing or repeated tiles.');
+  need(!full || tiles.length === size, 'A saved board has missing tiles.');
   return value as Board;
 }
 
-function parseHistory(value: unknown): HistoryEntry[] {
+function parseHistory(value: unknown, size: number): HistoryEntry[] {
   need(Array.isArray(value), 'A saved game has no move history.');
   return value.map((entry): HistoryEntry => {
     need(isObject(entry), 'A saved move is damaged.');
-    if (entry.type === 'shuffle') return { type: 'shuffle', before: parseBoard(entry.before, false) };
+    if (entry.type === 'shuffle') return { type: 'shuffle', before: parseBoard(entry.before, false, size) };
     const { slots, tiles } = entry;
     need(
       entry.type === 'match' &&
-        [slots, tiles].every((pair) => Array.isArray(pair) && pair.length === 2 && pair.every(isSlot) && pair[0] !== pair[1]),
+        [slots, tiles].every((pair) => Array.isArray(pair) && pair.length === 2 && pair.every(isSlot(size)) && pair[0] !== pair[1]),
       'A saved move is damaged.',
     );
     return { type: 'match', slots: slots as [number, number], tiles: tiles as [number, number] };
@@ -109,9 +111,9 @@ export function parseGame(raw: unknown): Game {
     date: date as DateKey | null,
     layout,
     generator,
-    original: parseBoard(raw.original, true),
-    current: parseBoard(raw.current, false),
-    history: parseHistory(raw.history),
+    original: parseBoard(raw.original, true, tilesOn(layout)),
+    current: parseBoard(raw.current, false, tilesOn(layout)),
+    history: parseHistory(raw.history, tilesOn(layout)),
     started,
     paused,
     won,
@@ -154,16 +156,16 @@ export function parseRecord(raw: unknown): AttemptRecord {
 export function parseSettings(raw: unknown): Settings {
   need(isObject(raw), 'The saved settings are damaged.');
   const merged = { ...DEFAULT_SETTINGS, ...raw } as Raw;
-  const { tileSet, futureDeals, futureLayout, highlight, cornerLabels, showTimer, muted, volume, landscapeTipDismissed } = merged;
+  const { tileSet, futureDeals, futureLayout, futureLarge, highlight, cornerLabels, showTimer, muted, volume, landscapeTipDismissed } = merged;
   need(TILE_SETS.includes(tileSet as TileSet), 'The saved settings are damaged.');
-  need(isRegularMode(futureDeals) && isLayout(futureLayout), 'The saved settings are damaged.');
+  need(isRegularMode(futureDeals) && isLayout(futureLayout) && !isLarge(futureLayout) && isLayout(futureLarge) && isLarge(futureLarge), 'The saved settings are damaged.');
   need(isBool(highlight) && isBool(cornerLabels) && isBool(showTimer) && isBool(muted) && isBool(landscapeTipDismissed), 'The saved settings are damaged.');
   need(isTime(volume) && volume <= 1, 'The saved settings are damaged.');
-  return { tileSet: tileSet as TileSet, futureDeals, futureLayout, highlight, cornerLabels, showTimer, muted, volume, landscapeTipDismissed };
+  return { tileSet: tileSet as TileSet, futureDeals, futureLayout, futureLarge, highlight, cornerLabels, showTimer, muted, volume, landscapeTipDismissed };
 }
 
 function isSaveKey(value: unknown): value is SaveKey {
-  return value === 'regular' || (typeof value === 'string' && value.startsWith('daily:') && isDateKey(value.slice(6)));
+  return value === 'regular' || value === 'large' || (typeof value === 'string' && value.startsWith('daily:') && isDateKey(value.slice(6)));
 }
 
 export function parseMeta(raw: unknown): Meta {
@@ -211,6 +213,8 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
   1: (data) => data,
   // Version 3 added layouts. Every board before then was a Turtle.
   2: (data) => ({ ...data, games: onTurtle(data.games), ledger: onTurtle(data.ledger) }),
+  // Version 4 added the Big Game. An older copy of the game could not read one, so it must not try.
+  3: (data) => data,
 };
 
 export function migrate(data: Raw, from: number, to: number = SCHEMA_VERSION, steps = MIGRATIONS): Raw {

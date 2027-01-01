@@ -1,4 +1,4 @@
-import { TILE_FACES, type FaceId, type TileId } from '../engine/tiles';
+import { faceOf, type FaceId, type TileId } from '../engine/tiles';
 import type { TileSet } from '../storage/schema';
 
 /**
@@ -32,4 +32,4 @@ const PICTURES = import.meta.glob<string>('./pictures/*.webp', { eager: true, qu
 export const tilePicture = (theme: Theme, face: FaceId, labels: boolean): string =>
   (!labels && PICTURES[`./pictures/${theme.id}-${face}-plain.webp`]) || PICTURES[`./pictures/${theme.id}-${face}.webp`]!;
 
-export const tileName = (theme: Theme, tile: TileId) => theme.faces[TILE_FACES[tile]!];
+export const tileName = (theme: Theme, tile: TileId) => theme.faces[faceOf(tile)];

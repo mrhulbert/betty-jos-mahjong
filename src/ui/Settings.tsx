@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { isCounted, isMine } from '../counting';
-import { LAYOUT_IDS, LAYOUTS } from '../engine/layouts';
+import { LARGE_LAYOUT_IDS, LAYOUTS, REGULAR_LAYOUT_IDS, type LayoutId } from '../engine/layouts';
 import { REGULAR_MODES, type RegularMode } from '../game/game';
 import type { OfflineState } from '../pwa';
 import { TILE_SETS, type Settings as Values } from '../storage/schema';
@@ -71,27 +71,30 @@ export function Settings({ values, offline, onChange, onVolumePreview, onExport,
       <fieldset>
         <legend>Board layout</legend>
         <div className="tile-sets layouts">
-          {LAYOUT_IDS.map((id) => (
-            <label key={id} className="tile-set">
-              <LayoutSketch layout={LAYOUTS[id]} />
-              <span className="tile-set-name">
-                <input type="radio" name="layout" value={id} checked={id === values.futureLayout} onChange={() => onChange({ futureLayout: id })} />
-                <strong>{LAYOUT_NAMES[id]}</strong>
-              </span>
-            </label>
+          {REGULAR_LAYOUT_IDS.map((id) => (
+            <LayoutChoice key={id} id={id} group="layout" checked={id === values.futureLayout} onChoose={() => onChange({ futureLayout: id })} />
           ))}
         </div>
         <p className="note">This applies to your next regular game. The Daily Game is always the Turtle.</p>
       </fieldset>
       <fieldset>
-        <legend>New regular games</legend>
+        <legend>Big Game layout</legend>
+        <div className="tile-sets layouts">
+          {LARGE_LAYOUT_IDS.map((id) => (
+            <LayoutChoice key={id} id={id} group="large-layout" checked={id === values.futureLarge} onChoose={() => onChange({ futureLarge: id })} />
+          ))}
+        </div>
+        <p className="note">The Big Game has 288 tiles, two full sets, and its own saved place. The Great Turtle is the gentler board and the Great Pyramid the harder one. This applies to your next Big Game.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Kind of game</legend>
         {REGULAR_MODES.map((value) => (
           <label key={value} className="choice">
             <input type="radio" name="deals" value={value} checked={values.futureDeals === value} onChange={() => onChange({ futureDeals: value })} />
             <span><strong>{MODE_NAMES[value]}</strong><small>{DEALS[value]}</small></span>
           </label>
         ))}
-        <p className="note">This applies to your next game. The board you have open stays as it is.</p>
+        <p className="note">This applies to your next regular game or Big Game. The board you have open stays as it is.</p>
       </fieldset>
       <fieldset>
         <legend>Board</legend>
@@ -143,5 +146,17 @@ export function Settings({ values, offline, onChange, onVolumePreview, onExport,
         </fieldset>
       )}
     </Dialog>
+  );
+}
+
+function LayoutChoice({ id, group, checked, onChoose }: { id: LayoutId; group: string; checked: boolean; onChoose: () => void }) {
+  return (
+    <label className="tile-set">
+      <LayoutSketch layout={LAYOUTS[id]} />
+      <span className="tile-set-name">
+        <input type="radio" name={group} value={id} checked={checked} onChange={onChoose} />
+        <strong>{LAYOUT_NAMES[id]}</strong>
+      </span>
+    </label>
   );
 }

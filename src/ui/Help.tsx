@@ -131,7 +131,8 @@ export function Help({ theme, labels, onClose }: { theme: Theme; labels: boolean
         <li><strong>Challenging</strong> shows fewer matches, and the order you take them matters more.</li>
         <li><strong>Random</strong> is dealt by pure chance, so some boards cannot be cleared without a shuffle.</li>
       </ul>
-      <p>Settings also offers four layouts, the Turtle, Pyramid, Fortress and Butterfly. Each one keeps its own statistics.</p>
+      <p>For regular games, Settings also offers four layouts, the Turtle, Pyramid, Fortress and Butterfly. Each one keeps its own statistics.</p>
+      <p><strong>Big Game</strong>, at the top of the board, has two full sets, 288 tiles, so there are eight of every tile. Settings offers two boards for it, the gentler Great Turtle and the harder Great Pyramid. It has its own saved place, so you can go back and forth between it and your regular game.</p>
       <p><strong>Daily Game</strong> gives each date its own solvable Turtle board. You can play any earlier day too. Your first win on a date is its record, and later wins are practice. Finishing a board on its own day adds to your streak.</p>
       <p>The clock starts with your first tile and stops whenever you pause, open a window or leave the game. Starting over or choosing New Game before you finish ends your winning streak for that kind of game and layout.</p>
 

@@ -157,8 +157,9 @@ const SIZES = [
   ['phone upright', 390, 844], ['small phone upright', 320, 568], ['phone sideways', 844, 390], ['small phone sideways', 667, 375],
 ] as const;
 
-test('the whole board and every control fit at common sizes', async ({ page }) => {
+for (const size of ['regular board', 'Big Game']) test(`the whole ${size} and every control fit at common sizes`, async ({ page }) => {
   await open(page);
+  if (size === 'Big Game') await button(page, 'Big Game').click();
   for (const [name, width, height] of SIZES) {
     await page.setViewportSize({ width, height });
     await page.waitForTimeout(120);
@@ -215,16 +216,19 @@ test('zoomed in, the keyboard, a hint and a pause all keep their place', async (
   expect(pair).toHaveLength(2);
   for (const slot of pair) expect(await shown(slot)).toBeGreaterThan(0.99);
 
+  // The hint puts the keyboard on one of its two tiles, and not always the one drawn first.
+  const hinted = await focused();
+  expect(pair).toContain(hinted);
   await page.keyboard.press('Enter');
   for (let i = 0; i < 6; i++) if (await button(page, 'Zoom In').getAttribute('aria-disabled') === 'false') await button(page, 'Zoom In').click();
   await expect(button(page, 'Zoom In')).toHaveAttribute('aria-disabled', 'true');
-  await tile(page, pair[0]!).focus();
+  await tile(page, hinted).focus();
   const before = await transform();
   await page.keyboard.press('p');
   await expect(button(page, 'Zoom In')).toHaveAttribute('aria-disabled', 'true');
   await expect(button(page, 'Fit Board')).toHaveAttribute('aria-disabled', 'true');
   await page.keyboard.press('Enter');
-  await expect(tile(page, pair[0]!)).toBeFocused();
+  await expect(tile(page, hinted)).toBeFocused();
   expect(await transform()).toBe(before);
   await expect(button(page, 'Fit Board')).toHaveAttribute('aria-disabled', 'false');
 });

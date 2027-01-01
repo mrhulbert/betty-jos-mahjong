@@ -125,7 +125,7 @@ describe('undo, shuffle and restart', () => {
     for (const mode of ['relaxed', 'challenging'] as const) {
       w.session.updateSettings({ futureDeals: mode });
       expect(w.game.mode).not.toBe(mode);
-      w.session.newRegular();
+      w.session.newGame('regular');
       expect(w.game.mode).toBe(mode);
       w.matchOne();
       w.session.restart();
@@ -140,7 +140,7 @@ describe('undo, shuffle and restart', () => {
   it('accepts a random deal with no opening move', async () => {
     w.session.updateSettings({ futureDeals: 'random' });
     expect(w.game.mode).toBe('solvable');
-    w.session.newRegular();
+    w.session.newGame('regular');
     expect(w.game.mode).toBe('random');
   });
 });
@@ -213,7 +213,7 @@ describe('winning', () => {
       const line = state().win!.line;
       expect(line).not.toBe(last);
       last = line;
-      w.session.newRegular();
+      w.session.newGame('regular');
       await w.session.flush();
       if (i % 3 === 0) await w.open();
     }
@@ -222,10 +222,10 @@ describe('winning', () => {
   it('announces a best only against an earlier, slower, comparable win', () => {
     w.finish(50);
     expect(state().win!.personalBest).toBe(false);
-    w.session.newRegular();
+    w.session.newGame('regular');
     w.finish(50);
     expect(state().win!.personalBest).toBe(false);
-    w.session.newRegular();
+    w.session.newGame('regular');
     w.finish(20);
     expect(state().win!.personalBest).toBe(true);
   });
@@ -254,7 +254,7 @@ describe('switching boards', () => {
     await w.open();
     expect(w.game.date).toBe('2027-01-03');
     expect(w.game.current).toEqual(prior);
-    w.session.openRegular();
+    w.session.openGame('regular');
     expect(w.game.current).toEqual(regular);
     w.session.openDaily('2027-01-10');
     expect(w.game.current).toEqual(today);
@@ -300,7 +300,7 @@ describe('backups and failures', () => {
     w.session.shuffle();
     w.session.openDaily('2027-01-10');
     w.finish();
-    w.session.openRegular();
+    w.session.openGame('regular');
     const text = await w.session.exportBackup();
     const before = state().save;
     const other = new World('other');
@@ -365,7 +365,7 @@ describe('layouts', () => {
       const before = w.game;
       w.session.updateSettings({ futureLayout: layout });
       expect(w.game).toBe(before);
-      w.session.newRegular();
+      w.session.newGame('regular');
       const { original } = w.game;
       expect(w.game.layout).toBe(layout);
       w.matchOne();
@@ -393,9 +393,55 @@ describe('layouts', () => {
     w.session.updateSettings({ futureLayout: 'butterfly' });
     w.session.openDaily('2027-01-10');
     expect(w.game.layout).toBe('turtle');
-    w.session.openRegular();
+    w.session.openGame('regular');
     expect(w.game.layout).toBe('turtle');
-    w.session.newRegular();
+    w.session.newGame('regular');
     expect(w.game.layout).toBe('butterfly');
+  });
+});
+
+describe('the Big Game', () => {
+  it('has its own place, and leaves the regular game and its streak alone', async () => {
+    const w = new World('big');
+    await w.open();
+    w.matchOne();
+    const regular = w.game;
+    w.session.openGame('large');
+    expect(w.game).toMatchObject({ layout: 'great-turtle', mode: 'solvable' });
+    expect(w.game.current).toHaveLength(288);
+    w.matchOne();
+    const large = w.game;
+    w.session.openGame('regular');
+    expect(w.game.current).toEqual(regular.current);
+    await w.session.flush();
+    await w.open();
+    expect(w.game.id).toBe(regular.id);
+    w.session.openGame('large');
+    expect(w.game.current).toEqual(large.current);
+    await w.session.flush();
+    await w.open();
+    expect(w.game.id).toBe(large.id);
+
+    w.session.updateSettings({ futureLarge: 'great-pyramid' });
+    w.session.newGame('large');
+    expect(w.game.layout).toBe('great-pyramid');
+    const { games, ledger } = w.session.getState().save;
+    expect(ledger[large.id]!.status).toBe('abandoned');
+    expect(ledger[regular.id]!.status).toBe('active');
+    expect(games.regular!.id).toBe(regular.id);
+  });
+
+  it('can be won, counted under its own layout and dealt again', async () => {
+    const w = new World('big win');
+    await w.open();
+    w.session.updateSettings({ futureDeals: 'relaxed' });
+    w.session.openGame('large');
+    const { id } = w.game;
+    w.finish();
+    expect(w.session.getState().win).toMatchObject({ layout: 'great-turtle', mode: 'relaxed' });
+    expect(w.session.getState().save.ledger[id]!.pairsMatched).toBeGreaterThanOrEqual(144);
+    w.session.openGame('large');
+    expect(w.game.id).not.toBe(id);
+    expect(w.game.won).toBe(false);
   });
 });
