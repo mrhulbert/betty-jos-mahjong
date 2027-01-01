@@ -1,5 +1,5 @@
 import { findRemovalPath, layPairs, pairUp, pathClears, SEARCH_BUDGET, type SolvableDeal } from './deal';
-import { TURTLE } from './layout';
+import { LAYOUTS, type LayoutId } from './layouts';
 import { LEVEL_PATTERNS } from './levelPatterns';
 import { below, seededRng, shuffled, type Rng } from './random';
 
@@ -32,18 +32,19 @@ function spacedGroups(level: Level, rng: Rng): number[] {
  * forgiving the board is. rng decides which tiles those are, so no two look alike.
  * Frozen, because the patterns in levelPatterns.ts were graded with this exact code.
  */
-export function dealPattern(level: Level, pattern: number, rng: Rng): SolvableDeal {
-  const fixed = seededRng(`turtle-${level}-v1|${pattern}`);
-  const witness = findRemovalPath(TURTLE, fixed, SEARCH_BUDGET);
+export function dealPattern(id: LayoutId, level: Level, pattern: number, rng: Rng): SolvableDeal {
+  const layout = LAYOUTS[id];
+  const fixed = seededRng(`${id}-${level}-v1|${pattern}`);
+  const witness = findRemovalPath(layout, fixed, SEARCH_BUDGET);
   if (!witness) throw new Error(`Pattern ${pattern} has no solution.`);
   const pairs = pairUp(rng);
   const groups = shuffled(rng, Array.from({ length: GROUPS }, (_, i) => [pairs[i * 2]!, pairs[i * 2 + 1]!]));
   const board = layPairs(spacedGroups(level, fixed).map((group) => groups[group]!.pop()!), witness);
-  if (!pathClears(TURTLE, board, witness)) throw new Error('The dealt board failed its own solution.');
+  if (!pathClears(layout, board, witness)) throw new Error('The dealt board failed its own solution.');
   return { board, witness, usedFallback: false };
 }
 
-export function dealLevel(level: Level, rng: Rng): SolvableDeal {
-  const patterns = LEVEL_PATTERNS[level];
-  return dealPattern(level, patterns[below(rng, patterns.length)]!, rng);
+export function dealLevel(id: LayoutId, level: Level, rng: Rng): SolvableDeal {
+  const patterns = LEVEL_PATTERNS[id][level];
+  return dealPattern(id, level, patterns[below(rng, patterns.length)]!, rng);
 }

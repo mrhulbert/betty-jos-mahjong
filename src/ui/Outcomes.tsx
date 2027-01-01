@@ -3,7 +3,7 @@ import { STUCK, STUCK_WITH_OPTIONS } from '../game/messages';
 import type { WinSummary } from '../game/session';
 import { Dialog } from './Dialog';
 import { Icon, Lotus } from './icons';
-import { MODE_NAMES } from './words';
+import { LAYOUT_NAMES, MODE_NAMES } from './words';
 
 export function WinDialog({ win, onPlayAgain, onStatistics, onClose }: {
   win: WinSummary; onPlayAgain: () => void; onStatistics: () => void; onClose: () => void;
@@ -24,7 +24,7 @@ export function WinDialog({ win, onPlayAgain, onStatistics, onClose }: {
       <Lotus />
       <p className="win-line">{win.line}</p>
       {win.personalBest && (
-        <p className="best">Best {MODE_NAMES[win.mode]} time {unassisted ? 'without assistance' : 'with assistance'}</p>
+        <p className="best">Best {MODE_NAMES[win.mode]}{win.date === null && ` ${LAYOUT_NAMES[win.layout]}`} time {unassisted ? 'without assistance' : 'with assistance'}</p>
       )}
       <dl className="figures">
         <div><dt>Time</dt><dd>{formatDuration(win.elapsedMs)}</dd></div>

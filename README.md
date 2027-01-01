@@ -10,6 +10,12 @@ Settings offers two tile sets, Traditional Chinese and American Road Signs. They
 
 Regular games come in three levels, Relaxed, Classic and Challenging, plus Random. The level changes how forgiving the deal is, and a board at any of the three can always be solved.
 
+There are four layouts, the Turtle, Pyramid, Fortress and Butterfly. Each keeps its own statistics, and the Daily Game is always the Turtle.
+
+| Pyramid | Fortress | Butterfly |
+|---|---|---|
+| ![Pyramid](docs/screenshots/pyramid.png) | ![Fortress](docs/screenshots/fortress.png) | ![Butterfly](docs/screenshots/butterfly.png) |
+
 ## Run it
 
 Use Node 22.12 or newer. It was built and tested with 22.24.0.
@@ -34,7 +40,7 @@ Open the address that `preview` prints. Opening `index.html` straight from disk 
 | `npm run preview` | Serves `dist` |
 | `npm run build:trial` | A copy in `dist-trial` for a claude.ai preview page, without offline play |
 | `npm run screenshots` | Redraws `docs/screenshots` |
-| `npm run levels` | Grades board patterns for Relaxed and Challenging again, in about half a minute |
+| `npm run levels` | Grades board patterns for Relaxed and Challenging again, in two to three minutes. Add a layout's name to grade only that one |
 | `npm run icons` | Redraws the PNG icons from `icon.svg` |
 
 Before the browser tests, run `npx playwright install` once.
@@ -72,7 +78,7 @@ Open it once from the new icon while online, then try it offline. On iPhone the 
 
 | Folder | Contents |
 |---|---|
-| `src/engine` | Tiles, Turtle geometry, rules, seeded numbers and deals. No browser code. |
+| `src/engine` | Tiles, the four layouts, rules, seeded numbers and deals. No browser code. |
 | `src/game` | One attempt, the session and its clock, records, dates and wording |
 | `src/storage` | Save format, checks, migration, backups and IndexedDB |
 | `src/themes` | The tile sets: names and finished pictures for the 42 faces |
@@ -83,9 +89,10 @@ Open it once from the new icon while online, then try it offline. On iPhone the 
 | `counter` | The [private scoreboard](counter/README.md), a separate Cloudflare Worker |
 | `scripts/offline-plugin.ts` | Writes the service worker and content policy at build time |
 
-Two things to leave alone:
+Four things to leave alone:
 
 - **Daily deals are frozen.** `random.ts`, the `turtle-v1` path in `deal.ts`, the tile order and the slot order decide every date's board. The graded patterns for Relaxed and Challenging depend on them too. To change dealing, add a new version beside the old one. Tests compare known dates.
+- **Layouts are frozen once released.** Saved games refer to tiles' places by number, so moving one would spoil them.
 - **Classic is stored as `solvable`.** That was its name before there were levels. Saves, backups and the scoreboard all rely on it.
 - **Saves are versioned.** When a stored shape changes, raise `SCHEMA_VERSION` and add a step to `MIGRATIONS` in `src/storage/schema.ts`.
 

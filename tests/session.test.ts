@@ -95,7 +95,7 @@ describe('undo, shuffle and restart', () => {
     w.session.restart();
     expect(w.game).toMatchObject({ original, current: original, history: [], elapsedMs: 0, shuffles: 0, started: false });
     expect(w.game.id).not.toBe(id);
-    expect(regularStats(state().save.ledger, 'solvable')).toMatchObject({ starts: 1, wins: 0, pairsMatched: 1, totalMs: 4000 });
+    expect(regularStats(state().save.ledger, 'turtle', 'solvable')).toMatchObject({ starts: 1, wins: 0, pairsMatched: 1, totalMs: 4000 });
   });
 
   it('flags a dead end and explains an impossible shuffle', async () => {
@@ -132,9 +132,9 @@ describe('undo, shuffle and restart', () => {
       expect(w.game.mode).toBe(mode);
     }
     for (const mode of ['relaxed', 'solvable', 'challenging'] as const) {
-      expect(regularStats(state().save.ledger, mode)).toMatchObject({ starts: 1, wins: 0, pairsMatched: 1 });
+      expect(regularStats(state().save.ledger, 'turtle', mode)).toMatchObject({ starts: 1, wins: 0, pairsMatched: 1 });
     }
-    expect(regularStats(state().save.ledger, 'random').starts).toBe(0);
+    expect(regularStats(state().save.ledger, 'turtle', 'random').starts).toBe(0);
   });
 
   it('accepts a random deal with no opening move', async () => {
@@ -201,7 +201,7 @@ describe('winning', () => {
       await w.open();
       expect(state().win).toBeNull();
       expect(w.game.won).toBe(false);
-      expect(regularStats(state().save.ledger, 'solvable')).toMatchObject({ starts: 1, wins: 1, winRate: 1 });
+      expect(regularStats(state().save.ledger, 'turtle', 'solvable')).toMatchObject({ starts: 1, wins: 1, winRate: 1 });
     }
     expect(state().save.ledger[wonId]!.status).toBe('won');
   });
@@ -258,7 +258,7 @@ describe('switching boards', () => {
     expect(w.game.current).toEqual(regular);
     w.session.openDaily('2027-01-10');
     expect(w.game.current).toEqual(today);
-    expect(regularStats(state().save.ledger, 'solvable')).toMatchObject({ starts: 1, pairsMatched: 1, currentStreak: 0 });
+    expect(regularStats(state().save.ledger, 'turtle', 'solvable')).toMatchObject({ starts: 1, pairsMatched: 1, currentStreak: 0 });
   });
 
   it('never opens a future date', () => {
@@ -354,5 +354,48 @@ describe('backups and failures', () => {
     await w.session.eraseUnreadable();
     expect(state().saveProblem).toBeNull();
     expect(w.store.data!.ledger).toEqual({});
+  });
+});
+
+describe('layouts', () => {
+  it('deal the chosen layout next, and come back to it after a reload, an undo and a restart', async () => {
+    for (const layout of ['pyramid', 'fortress', 'butterfly'] as const) {
+      const w = new World(layout);
+      await w.open();
+      const before = w.game;
+      w.session.updateSettings({ futureLayout: layout });
+      expect(w.game).toBe(before);
+      w.session.newRegular();
+      const { original } = w.game;
+      expect(w.game.layout).toBe(layout);
+      w.matchOne();
+      w.session.shuffle();
+      w.matchOne();
+      await w.session.flush();
+      await w.open();
+      expect(w.game).toMatchObject({ layout, original });
+      for (let i = 0; i < 3; i++) w.session.undo();
+      expect(w.game.current).toEqual(original);
+      w.matchOne();
+      w.session.restart();
+      expect(w.game).toMatchObject({ layout, current: original });
+      w.finish();
+      expect(w.session.getState().win).toMatchObject({ layout, mode: 'solvable' });
+      const { ledger } = w.session.getState().save;
+      expect(regularStats(ledger, layout, 'solvable')).toMatchObject({ starts: 2, wins: 1 });
+      expect(regularStats(ledger, 'turtle', 'solvable').starts).toBe(0);
+    }
+  });
+
+  it('leave the Daily Game a Turtle', async () => {
+    const w = new World('daily-layout');
+    await w.open();
+    w.session.updateSettings({ futureLayout: 'butterfly' });
+    w.session.openDaily('2027-01-10');
+    expect(w.game.layout).toBe('turtle');
+    w.session.openRegular();
+    expect(w.game.layout).toBe('turtle');
+    w.session.newRegular();
+    expect(w.game.layout).toBe('butterfly');
   });
 });

@@ -1,8 +1,10 @@
+import { useState } from 'react';
+import { LAYOUT_IDS, type LayoutId } from '../engine/layouts';
 import { formatDuration, type DateKey } from '../game/dates';
 import { REGULAR_MODES } from '../game/game';
 import { dailyStats, regularStats, type Ledger, type RegularStats } from '../game/records';
 import { Dialog } from './Dialog';
-import { MODE_NAMES } from './words';
+import { LAYOUT_NAMES, MODE_NAMES } from './words';
 
 const time = (ms: number | null) => (ms === null ? '–' : formatDuration(ms));
 const ROWS: [string, (s: RegularStats) => string][] = [
@@ -18,14 +20,20 @@ const ROWS: [string, (s: RegularStats) => string][] = [
   ['Pairs matched', (s) => s.pairsMatched.toLocaleString('en-US')],
 ];
 
-export function Statistics({ ledger, today, onClose }: { ledger: Ledger; today: DateKey; onClose: () => void }) {
-  const regular = REGULAR_MODES.map((mode) => ({ mode, stats: regularStats(ledger, mode) }));
+export function Statistics({ ledger, initial, today, onClose }: { ledger: Ledger; initial: LayoutId; today: DateKey; onClose: () => void }) {
+  const [layout, setLayout] = useState(initial);
+  const regular = REGULAR_MODES.map((mode) => ({ mode, stats: regularStats(ledger, layout, mode) }));
   const daily = dailyStats(ledger, today);
   return (
     <Dialog title="Statistics" onClose={onClose} reading>
+      <div className="layout-tabs" role="group" aria-label="Layout">
+        {LAYOUT_IDS.map((id) => (
+          <button key={id} type="button" className="button" aria-pressed={id === layout} onClick={() => setLayout(id)}>{LAYOUT_NAMES[id]}</button>
+        ))}
+      </div>
       {/* On phones each label gets its own line, so the roles are spelled out for browsers that drop them with the layout. */}
       <table className="stats kinds" role="table">
-        <caption>Regular games</caption>
+        <caption>Regular games, {LAYOUT_NAMES[layout]}</caption>
         <thead role="rowgroup">
           <tr role="row"><td role="cell" />{regular.map(({ mode }) => <th key={mode} role="columnheader" scope="col">{MODE_NAMES[mode]}</th>)}</tr>
         </thead>

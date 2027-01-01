@@ -131,8 +131,9 @@ export function Help({ theme, labels, onClose }: { theme: Theme; labels: boolean
         <li><strong>Challenging</strong> shows fewer matches, and the order you take them matters more.</li>
         <li><strong>Random</strong> is dealt by pure chance, so some boards cannot be cleared without a shuffle.</li>
       </ul>
-      <p><strong>Daily Game</strong> gives each date its own solvable board. You can play any earlier day too. Your first win on a date is its record, and later wins are practice. Finishing a board on its own day adds to your streak.</p>
-      <p>The clock starts with your first tile and stops whenever you pause, open a window or leave the game. Starting over or choosing New Game before you finish ends your winning streak for that kind of game.</p>
+      <p>Settings also offers four layouts, the Turtle, Pyramid, Fortress and Butterfly. Each one keeps its own statistics.</p>
+      <p><strong>Daily Game</strong> gives each date its own solvable Turtle board. You can play any earlier day too. Your first win on a date is its record, and later wins are practice. Finishing a board on its own day adds to your streak.</p>
+      <p>The clock starts with your first tile and stops whenever you pause, open a window or leave the game. Starting over or choosing New Game before you finish ends your winning streak for that kind of game and layout.</p>
 
       <h3>Keyboard</h3>
       <dl className="keys">

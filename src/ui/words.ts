@@ -1,8 +1,13 @@
+import type { LayoutId } from '../engine/layouts';
 import type { Assistance, Mode } from '../game/game';
 
 /** What players call each kind of game. */
 export const MODE_NAMES: Readonly<Record<Mode, string>> = {
   relaxed: 'Relaxed', solvable: 'Classic', challenging: 'Challenging', random: 'Random', daily: 'Daily Game',
+};
+
+export const LAYOUT_NAMES: Readonly<Record<LayoutId, string>> = {
+  turtle: 'Turtle', pyramid: 'Pyramid', fortress: 'Fortress', butterfly: 'Butterfly',
 };
 
 const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;

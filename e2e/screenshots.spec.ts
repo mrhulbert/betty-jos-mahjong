@@ -19,6 +19,23 @@ for (const [name, width, height] of [['desktop', 1440, 900], ['narrow-laptop', 1
   });
 }
 
+test('layouts', async ({ page }) => {
+  await open(page);
+  for (const layout of ['Pyramid', 'Fortress', 'Butterfly']) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.locator('nav').getByRole('button', { name: 'Settings' }).click();
+    await page.getByRole('radio', { name: layout }).check();
+    await page.keyboard.press('Escape');
+    await button(page, 'New Game').click();
+    await page.mouse.move(2, 2);
+    for (const [suffix, width, height] of [['', 1440, 900], ['-phone-upright', 390, 844], ['-phone-sideways', 844, 390]] as const) {
+      await page.setViewportSize({ width, height });
+      await page.waitForTimeout(300);
+      await shoot(page, `${layout.toLowerCase()}${suffix}`);
+    }
+  }
+});
+
 test('selection, hint and highlight', async ({ page }) => {
   await open(page);
   await openToday(page);
