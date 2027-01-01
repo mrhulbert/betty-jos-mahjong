@@ -1,33 +1,30 @@
 import { seededRng } from '../src/engine/random';
 import { Session, type SessionEvent } from '../src/game/session';
+import { readSave } from '../src/storage/saving';
 import type { SaveData } from '../src/storage/schema';
-import { emptySave } from '../src/storage/schema';
-import type { SavePatch, SaveStore } from '../src/storage/store';
-import { saveKeyOf } from '../src/game/game';
+import type { Entries, Row, SaveStore } from '../src/storage/store';
 
 /** Keeps a deep copy, as IndexedDB does, and can be told to fail. */
 export class MemoryStore implements SaveStore {
-  data: SaveData | null = null;
+  entries: Entries = { meta: {}, games: {}, ledger: {} };
   failing = false;
   loadError: Error | null = null;
+  /** How many rows each successful write held. */
+  sizes: number[] = [];
 
-  async load() {
+  async read() {
     if (this.loadError) throw this.loadError;
-    return structuredClone(this.data);
+    return structuredClone(this.entries);
   }
-  async save({ settings, meta, games = [], records = [] }: SavePatch) {
+  async write(rows: readonly Row[], whole: boolean) {
     if (this.failing) throw new Error('disk full');
-    const old = this.data ?? emptySave();
-    this.data = structuredClone({
-      settings: settings ?? old.settings,
-      meta: meta ?? old.meta,
-      games: { ...old.games, ...Object.fromEntries(games.map((g) => [saveKeyOf(g), g])) },
-      ledger: { ...old.ledger, ...Object.fromEntries(records.map((r) => [r.id, r])) },
-    });
+    if (whole) this.entries = { meta: {}, games: {}, ledger: {} };
+    for (const [area, key, value] of rows) this.entries[area][key] = structuredClone(value);
+    this.sizes.push(rows.length);
   }
-  async replaceAll(data: SaveData) {
-    if (this.failing) throw new Error('disk full');
-    this.data = structuredClone(data);
+  /** What the next page load would find, checked as it would be then. */
+  get data(): SaveData | null {
+    return readSave(structuredClone(this.entries))?.data ?? null;
   }
 }
 
