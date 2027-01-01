@@ -4,9 +4,10 @@ import { isFree, type Pair } from '../engine/rules';
 import { tilesMatch, type TileId } from '../engine/tiles';
 import type { SaveStore } from '../storage/store';
 import { emptySave, fromBackup, InvalidSave, toBackup, type Meta, type SaveData, type Settings } from '../storage/schema';
+import type { PlayEvent } from '../counting';
 import { localDate, type DateKey } from './dates';
 import {
-  availablePairs, dailyKey, hasProgress, matchPair, newDailyGame, newRegularGame, restart, saveKeyOf, shuffleCanHelp,
+  availablePairs, dailyKey, hasProgress, isAssisted, matchPair, newDailyGame, newRegularGame, restart, saveKeyOf, shuffleCanHelp,
   shuffleTiles, undo, type Assistance, type Game, type SaveKey,
 } from './game';
 import { BEST_LINES, CLEARED_LINES, nextLine } from './messages';
@@ -82,6 +83,8 @@ export class Session {
   private missedWrite = false;
   private stopped = false;
   onEvent: (event: SessionEvent) => void = () => {};
+  /** Called once for each game started and each game won. */
+  onPlay: (play: PlayEvent) => void = () => {};
 
   constructor(private readonly deps: SessionDeps) {
     const game = newRegularGame(deps.newId(), 'solvable', deps.rng);
@@ -316,6 +319,7 @@ export class Session {
     if (!game.started) {
       this.store({ ...game, started: true });
       this.tick();
+      this.onPlay({ event: 'start', mode: game.mode });
     }
     this.set({ selected: slot, hint: null });
     this.onEvent({ type: 'select', tile });
@@ -364,6 +368,7 @@ export class Session {
     });
     this.write({ meta });
     this.onEvent({ type: 'win' });
+    this.onPlay({ event: 'win', mode, ms: elapsedMs, helped: isAssisted(game) });
   }
 
   private checkStuck() {

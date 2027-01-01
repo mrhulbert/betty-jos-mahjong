@@ -31,6 +31,8 @@ Use these proposed conventions for edge cases:
 
 Use versioned local storage such as IndexedDB. Save after each action, periodically while timing and on visibility changes. Persist original and current deals, undo history, elapsed active time, assistance, settings, records, active slot and dated results. Avoid counting offline time. Warn if saving fails and offer export.
 
-Settings provides JSON export and import for all progress, preferences and statistics. Validate versions, shapes, tile counts and history before replacement. Confirm replacement, apply atomically and preserve old data on failure. Explain that clearing site data can erase saves. No third-party runtime requests, telemetry or sign-in.
+Settings provides JSON export and import for all progress, preferences and statistics. Validate versions, shapes, tile counts and history before replacement. Confirm replacement, apply atomically and preserve old data on failure. Explain that clearing site data can erase saves. No third-party runtime requests, telemetry or sign-in, except the private scoreboard.
+
+The published game reports each visit, start and win to the scoreboard in `counter`, with only the kind of game, winning time and whether help was used. Send no names, identifiers or anything linking one game to another. Play never waits for it, works the same without it, and shows players no counts. Settings says plainly what is counted. Games played offline or on any other address are not counted.
 
 Installable PWA with a custom Mahjong tile icon, 192 and 512 px icons, maskable variant and Apple touch icon. Precache the full local app including artwork, audio, help and fonts. Update without interrupting play or deleting saves. A new daily must work offline after initial caching.

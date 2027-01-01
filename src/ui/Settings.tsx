@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { isCounted } from '../counting';
 import type { OfflineState } from '../pwa';
 import { TILE_SETS, type Settings as Values } from '../storage/schema';
 import { THEMES } from '../themes';
@@ -108,6 +109,12 @@ export function Settings({ values, offline, onChange, onVolumePreview, onExport,
         <p>{OFFLINE[offline]}</p>
         {offline === 'update' && <button type="button" className="button" onClick={onUpdate}>Update Now</button>}
       </fieldset>
+      {isCounted() && (
+        <fieldset>
+          <legend>Privacy</legend>
+          <p>The maker of this game can see how often it is opened, how many games are started and won, and the fastest times. It never asks for or sends your name, and nothing it sends says who you are. Games you play offline are not counted.</p>
+        </fieldset>
+      )}
     </Dialog>
   );
 }

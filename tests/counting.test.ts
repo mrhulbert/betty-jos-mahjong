@@ -1,0 +1,54 @@
+import { afterEach, expect, it, vi } from 'vitest';
+import { readEvent } from '../counter/src/events';
+import { report, type PlayEvent } from '../src/counting';
+import { World } from './helpers';
+
+const BOARD = 'https://scoreboard.example';
+afterEach(() => vi.unstubAllGlobals());
+
+function page(origin: string, onLine = true) {
+  const fetch = vi.fn((_url: string, _init: RequestInit) => Promise.reject(new Error('down')));
+  vi.stubGlobal('location', { origin });
+  vi.stubGlobal('navigator', { onLine });
+  vi.stubGlobal('fetch', fetch);
+  return fetch;
+}
+
+it('reports each start and win once, in the form the scoreboard accepts', async () => {
+  const world = new World();
+  const session = await world.open();
+  const plays: PlayEvent[] = [];
+  session.onPlay = (play) => plays.push(play);
+  session.openDaily('2027-01-10');
+  expect(plays).toEqual([]);
+  const { dealDaily } = await import('../src/engine/deal');
+  const [first, ...rest] = dealDaily('2027-01-10').witness;
+  session.select(first![0]);
+  expect(plays).toEqual([{ event: 'start', mode: 'daily' }]);
+  session.select(first![1]);
+  session.hint();
+  world.pass(90);
+  for (const [a, b] of rest) {
+    session.select(a);
+    session.select(b);
+  }
+  expect(plays.slice(1)).toEqual([{ event: 'win', mode: 'daily', ms: 90_000, helped: true }]);
+  for (const play of plays) expect(readEvent(JSON.stringify(play))).toEqual(play);
+});
+
+it('sends only from the published game, only online, and survives a failure', async () => {
+  const sent = page('https://mrhulbert.github.io');
+  report({ event: 'visit' }, BOARD);
+  await Promise.resolve();
+  expect(sent).toHaveBeenCalledOnce();
+  expect(sent.mock.calls[0]![0]).toBe(`${BOARD}/count`);
+  expect(sent.mock.calls[0]![1]).toMatchObject({ body: '{"event":"visit"}', credentials: 'omit' });
+
+  for (const quiet of [page('http://localhost:4173'), page('https://mrhulbert.github.io', false)]) {
+    report({ event: 'visit' }, BOARD);
+    expect(quiet).not.toHaveBeenCalled();
+  }
+  const off = page('https://mrhulbert.github.io');
+  report({ event: 'visit' }, '');
+  expect(off).not.toHaveBeenCalled();
+});

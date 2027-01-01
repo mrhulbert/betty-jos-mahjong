@@ -23,5 +23,5 @@ Automate engine and state tests. Run browser flows against production builds. Re
 
 - [ ] Run Chromium, Firefox and WebKit flows. Inspect Mac Safari and Windows Edge when available. Capture desktop, narrow laptop and phone screenshots in both orientations. Check zoom, Fit Board, safe areas, fullscreen fallback and actual iPhone Safari where possible.
 - [ ] Test keyboard-only play, every shortcut, focus return, screen-reader labels, contrast, reduced motion, mute, volume and all four audio cues. Check help examples and alternate theme fixture.
-- [ ] Serve builds at / and a repository subpath. Check for missing assets, console errors and external requests. Verify icon, manifest, worker scope, offline cold launch, next daily offline and update with an unfinished game. Document installation checks on supported devices.
+- [ ] Serve builds at / and a repository subpath. Check for missing assets, console errors and external requests other than the private scoreboard's. Verify icon, manifest, worker scope, offline cold launch, next daily offline and update with an unfinished game. Document installation checks on supported devices.
 - [ ] Deliver reproducible commands, screenshots, test summary, known limitations and both hosting guides. Do not claim a live deployment without authorization and verification.

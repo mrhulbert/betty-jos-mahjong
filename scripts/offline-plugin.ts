@@ -2,15 +2,16 @@ import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 import type { Plugin } from 'vite';
+import { SCOREBOARD } from '../src/counting.ts';
 
-/** Nothing may load from, or send to, anywhere but this site. */
+/** Nothing may load from anywhere but this site. Only the private scoreboard may be sent to. */
 const POLICY = [
   "default-src 'none'",
   "script-src 'self'",
   "style-src 'self'",
   "img-src 'self' data:",
   "font-src 'self'",
-  "connect-src 'self'",
+  `connect-src 'self' ${SCOREBOARD}`.trim(),
   "manifest-src 'self'",
   "worker-src 'self'",
   "base-uri 'none'",

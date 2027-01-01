@@ -1,5 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { report, reportVisit } from './counting';
 import type { Rng } from './engine/random';
 import { Session } from './game/session';
 import { holdGame } from './oneWindow';
@@ -18,6 +19,7 @@ const session = new Session({
   now: () => performance.now(),
   date: () => new Date(),
 });
+session.onPlay = (play) => report(play);
 
 async function open(takeOver: boolean) {
   if (await holdGame(takeOver, () => session.stop())) await session.load();
@@ -32,6 +34,7 @@ createRoot(document.getElementById('root')!).render(
 );
 
 void startOffline();
+reportVisit();
 
 // An installed copy asks the browser not to clear its saves when space runs low.
 if (matchMedia('(display-mode: standalone)').matches) void navigator.storage?.persist?.().catch(() => {});
