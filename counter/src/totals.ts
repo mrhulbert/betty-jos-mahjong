@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
-import type { Mode, PlayEvent } from './events.ts';
+import type { BigMode, Mode, PlayEvent } from './events.ts';
 
 const HOUR = 3_600_000;
 const KEPT_TIMES = 10;
@@ -8,9 +8,11 @@ export const NEW = 99;
 
 /** Early means before the scoreboard could tell, so it may be anyone. */
 export type Who = 'me' | 'other' | 'early';
+/** A Big Game is stored as its own kind. Before that was sent, it counted as a regular game. */
+export type Kind = Mode | `big ${BigMode}`;
 /** One hour's count of one kind of event. Visits have an empty mode. */
-export type Count = { hour: number; event: 'visit' | 'start' | 'win'; mode: Mode | ''; who: Who; n: number; ms: number };
-export type BestTime = { mode: Mode; helped: number; who: Who; ms: number; hour: number };
+export type Count = { hour: number; event: 'visit' | 'start' | 'win'; mode: Kind | ''; who: Who; n: number; ms: number };
+export type BestTime = { mode: Kind; helped: number; who: Who; ms: number; hour: number };
 /** Browsers that opened the game in one hour, by how many days they had been away. */
 export type Arrival = { hour: number; away: number; who: Who; n: number };
 export interface Report {
@@ -58,7 +60,7 @@ export class Totals extends DurableObject {
     if (play.event === 'claim') return this.claim();
     const hour = Math.floor(Date.now() / HOUR);
     const who: Who = play.mine === undefined ? 'early' : play.mine ? 'me' : 'other';
-    const mode = play.event === 'visit' ? '' : play.mode;
+    const mode = play.event === 'visit' ? '' : play.big ? (`big ${play.mode}` as Kind) : play.mode;
     const ms = play.event === 'win' ? play.ms : 0;
     this.sql.exec(
       `INSERT INTO plays VALUES (?, ?, ?, ?, 1, ?)

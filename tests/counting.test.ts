@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { readEvent } from '../counter/src/events';
+import { BIG_MODES, readEvent } from '../counter/src/events';
 import { report, timeAway, type PlayEvent } from '../src/counting';
 import { REGULAR_MODES } from '../src/game/game';
 import { World } from './helpers';
@@ -37,11 +37,35 @@ it('reports each start and win once, in the form the scoreboard accepts', async 
   for (const play of plays) expect(readEvent(JSON.stringify(play))).toEqual(play);
 });
 
+it('says when a game is a Big Game, at its start and its end', async () => {
+  const world = new World();
+  const session = await world.open();
+  const plays: PlayEvent[] = [];
+  session.onPlay = (play) => plays.push(play);
+  session.newGame('large');
+  for (let turn = 0; turn < 2_000 && !session.getState().game.won; turn++) {
+    const [pair] = session.getState().pairs;
+    if (pair) pair.forEach((slot) => session.select(slot));
+    else {
+      // A dead end: step back to where a shuffle can lead somewhere new.
+      for (let back = 0; back < 8; back++) session.undo();
+      session.shuffle();
+    }
+  }
+  session.newGame('regular');
+  session.select(session.getState().pairs[0]![0]);
+  expect(plays).toMatchObject([{ event: 'start', big: true }, { event: 'win', big: true }, { event: 'start' }]);
+  expect(plays[2]).not.toHaveProperty('big');
+});
+
 it('has every kind of game on the scoreboard', () => {
   for (const mode of [...REGULAR_MODES, 'daily'] as const) {
     const start: PlayEvent = { event: 'start', mode };
     expect(readEvent(JSON.stringify(start))).toEqual(start);
+    const big: PlayEvent = { ...start, big: true };
+    expect(readEvent(JSON.stringify(big))).toEqual(mode === 'daily' ? null : big);
   }
+  expect([...BIG_MODES]).toEqual([...REGULAR_MODES]);
 });
 
 it('sends only from the published game, only online, and survives a failure', async () => {

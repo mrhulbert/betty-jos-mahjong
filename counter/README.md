@@ -4,7 +4,7 @@ A small Cloudflare Worker that counts how often Betty Jo's Mahjong is opened, st
 
 ## What it keeps
 
-- How many visits, starts and wins happened in each hour, by kind of game, and whether they were the owner's
+- How many visits, starts and wins happened in each hour, by kind of game and size, and whether they were the owner's
 - How many browsers arrived each hour, by how many days they had been away. This counts players without giving them an id.
 - The total time of all wins, for the average
 - The ten fastest wins of each kind, with and without help, the owner's and other people's, each with its hour
