@@ -11,6 +11,7 @@ import { THEMES } from '../themes';
 import { tileName } from '../themes/theme';
 import { About } from './About';
 import { Board, type BoardHandle } from './Board';
+import { BoardView } from './boardView';
 import { Calendar, DayMark } from './Calendar';
 import { Confirm, Dialog, type ConfirmRequest } from './Dialog';
 import { Help } from './Help';
@@ -35,8 +36,9 @@ export function App({ session, onTakeOver }: { session: Session; onTakeOver: () 
 
   const [panel, setPanel] = useState<Panel | null>(null);
   const [confirm, setConfirm] = useState<ConfirmRequest | null>(null);
-  const [zoomed, setZoomed] = useState(false);
   const [updateLater, setUpdateLater] = useState(false);
+  const view = useMemo(() => new BoardView(), []);
+  const { zoomed, canZoomIn } = useSyncExternalStore(view.subscribe, view.getState);
   const board = useRef<BoardHandle>(null);
   const sound = useMemo(() => new Sound(), []);
   const { toast, spoken, say, announce } = useMessages();
@@ -47,6 +49,16 @@ export function App({ session, onTakeOver }: { session: Session; onTakeOver: () 
   const left = tilesLeft(game.current);
   const stuck = state.stuck && !game.paused && !panel;
   const dialogOpen = panel !== null || confirm !== null || state.win !== null || stuck;
+
+  // The button that brought the board back went away with the keyboard's place. Return to the tile it was on.
+  const boardShown = ready && !game.won && !game.paused;
+  const boardWasAway = useRef(false);
+  useEffect(() => {
+    if (ready && !boardShown) boardWasAway.current = true;
+    if (!boardShown || !boardWasAway.current) return;
+    boardWasAway.current = false;
+    if (document.activeElement === document.body) board.current?.focus();
+  }, [ready, boardShown]);
 
   // Time
 
@@ -108,6 +120,8 @@ export function App({ session, onTakeOver }: { session: Session; onTakeOver: () 
           sound.play('win');
           return announce('Board cleared.');
         case 'hint': {
+          view.moveTo(event.pair[0]);
+          view.show(event.pair);
           const names = event.pair.map((slot) => tileName(theme, now.game.current[slot]!));
           return announce(`Hint: ${names[0]} and ${names[1]}.`);
         }
@@ -120,14 +134,14 @@ export function App({ session, onTakeOver }: { session: Session; onTakeOver: () 
         case 'resume':
           return announce('Resumed.');
         case 'deal':
-          board.current?.fit();
+          view.fit();
           return announce(`${now.game.date ? `Daily Game for ${longDate(now.game.date)}` : `${MODE[now.game.mode]} game`}. ${count()}`);
       }
     };
     return () => {
       session.onEvent = () => {};
     };
-  }, [session, sound, theme, announce]);
+  }, [session, sound, theme, announce, view]);
 
   // Actions
 
@@ -137,6 +151,10 @@ export function App({ session, onTakeOver }: { session: Session; onTakeOver: () 
     else if (action === 'pause') session.togglePause();
     else session[action]();
   };
+
+  const noBoard = boardShown ? null : 'There is no board in view right now.';
+  const noZoomIn = noBoard ?? (canZoomIn ? null : 'This is as close as the board goes.');
+  const noFit = noBoard ?? (zoomed ? null : 'The whole board is already in view.');
 
   const askRestart = () => {
     const reason = session.blocked('restart');
@@ -309,8 +327,8 @@ export function App({ session, onTakeOver }: { session: Session; onTakeOver: () 
           <button type="button" className="nav-button" aria-disabled={session.blocked('pause') !== null} aria-keyshortcuts="P" onClick={() => attempt('pause')}>
             <Icon name={game.paused ? 'play' : 'pause'} /><span>{game.paused ? 'Resume' : 'Pause'}</span>
           </button>
-          <button type="button" className="nav-button zoom" onClick={() => board.current?.zoomIn()}><Icon name="zoomIn" /><span>Zoom In</span></button>
-          <button type="button" className="nav-button" aria-disabled={!zoomed} onClick={() => (zoomed ? board.current?.fit() : say('The whole board is already in view.'))}>
+          <button type="button" className="nav-button zoom" aria-disabled={noZoomIn !== null} onClick={() => (noZoomIn ? say(noZoomIn) : view.zoomIn())}><Icon name="zoomIn" /><span>Zoom In</span></button>
+          <button type="button" className="nav-button" aria-disabled={noFit !== null} onClick={() => (noFit ? say(noFit) : view.fit())}>
             <Icon name="fit" /><span>Fit Board</span>
           </button>
           {fullscreen && (
@@ -368,6 +386,7 @@ export function App({ session, onTakeOver }: { session: Session; onTakeOver: () 
         ) : (
           <Board
             ref={board}
+            view={view}
             theme={theme}
             labels={settings.cornerLabels}
             tiles={game.current}
@@ -376,7 +395,6 @@ export function App({ session, onTakeOver }: { session: Session; onTakeOver: () 
             departure={state.departure}
             highlight={settings.highlight}
             onSelect={select}
-            onZoomChange={setZoomed}
           />
         )}
         {!settings.landscapeTipDismissed && !game.won && !game.paused && (
