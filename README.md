@@ -41,7 +41,7 @@ Open the address that `preview` prints. Opening `index.html` straight from disk 
 | `npm run build` | Production files in `dist` |
 | `npm run preview` | Serves `dist` |
 | `npm run build:trial` | A copy in `dist-trial` for a claude.ai preview page, without offline play |
-| `npm run build:trial-288` | The same in `dist-trial-288`, opening on the 288-tile Great Turtle, with saves of its own |
+| `npm run build:trial-288` | The same in `dist-trial-288`, opening on the 288-tile Great Turtle and offering the Great Pyramid, with saves of its own |
 | `npm run screenshots` | Redraws `docs/screenshots` |
 | `npm run levels` | Grades board patterns for Relaxed and Challenging again, in two to three minutes. Add a layout's name to grade only that one |
 | `npm run icons` | Redraws the PNG icons from `icon.svg` |

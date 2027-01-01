@@ -1,12 +1,13 @@
 import type { Page } from '@playwright/test';
 import { boardTiles, button, count, expect, findPair, open, tap, test } from './fixtures';
 
-const LAYOUTS = ['Pyramid', 'Fortress', 'Butterfly'];
+const LAYOUTS = ['Pyramid', 'Fortress', 'Butterfly', 'Great Turtle', 'Great Pyramid'];
+const tiles = (layout: string) => (layout.startsWith('Great') ? 288 : 144);
 
 async function choose(page: Page, layout: string) {
   if (await button(page, 'Menu').isVisible()) await button(page, 'Menu').click();
   await button(page, 'Settings').click();
-  await page.getByRole('radio', { name: layout }).check();
+  await page.getByRole('radio', { name: new RegExp(`^${layout}`) }).check();
   await page.keyboard.press('Escape');
 }
 async function deal(page: Page) {
@@ -25,13 +26,13 @@ test('each layout is chosen in Settings, dealt next, kept through a reload and c
     expect(await boardTiles(page)).toEqual(before);
     await deal(page);
     await expect(name).toHaveText(layout);
-    await expect(count(page, 'Tiles')).toHaveText('144');
+    await expect(count(page, 'Tiles')).toHaveText(String(tiles(layout)));
     for (const slot of await findPair(page)) await tap(page, slot);
-    await expect(count(page, 'Tiles')).toHaveText('142');
+    await expect(count(page, 'Tiles')).toHaveText(String(tiles(layout) - 2));
   }
   const board = await boardTiles(page);
   await page.reload();
-  await expect(name).toHaveText('Butterfly');
+  await expect(name).toHaveText(LAYOUTS.at(-1)!);
   expect(await boardTiles(page)).toEqual(board);
   await button(page, 'Statistics').click();
   const started = page.getByRole('row', { name: /^Games started/ });

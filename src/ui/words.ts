@@ -7,7 +7,7 @@ export const MODE_NAMES: Readonly<Record<Mode, string>> = {
 };
 
 export const LAYOUT_NAMES: Readonly<Record<LayoutId, string>> = {
-  turtle: 'Turtle', pyramid: 'Pyramid', fortress: 'Fortress', butterfly: 'Butterfly', 'great-turtle': 'Great Turtle',
+  turtle: 'Turtle', pyramid: 'Pyramid', fortress: 'Fortress', butterfly: 'Butterfly', 'great-turtle': 'Great Turtle', 'great-pyramid': 'Great Pyramid',
 };
 
 const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;

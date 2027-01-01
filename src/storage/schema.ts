@@ -6,7 +6,7 @@ import { LARGE_TRIAL } from '../trial';
 import type { AttemptRecord, Ledger } from '../game/records';
 
 /** Raise this, and add a step to MIGRATIONS, whenever a stored shape changes. */
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 export const BACKUP_KIND = 'betty-jos-mahjong-backup';
 
 export const TILE_SETS = ['chinese', 'signs', 'birds'] as const;
@@ -204,6 +204,12 @@ const onTurtle = (entries: unknown) =>
     ? Object.fromEntries(Object.entries(entries).map(([key, entry]) => [key, isObject(entry) ? { ...entry, layout: 'turtle' } : entry]))
     : entries;
 
+/** The trial page first called its one large layout the Great Turtle, before a better turtle took the name. */
+const onGreatPyramid = (entries: unknown) =>
+  isObject(entries)
+    ? Object.fromEntries(Object.entries(entries).map(([key, entry]) => [key, isObject(entry) && entry.layout === 'great-turtle' ? { ...entry, layout: 'great-pyramid' } : entry]))
+    : entries;
+
 export type Migration = (data: Raw) => Raw;
 /** MIGRATIONS[n] turns version n data into version n + 1. */
 export const MIGRATIONS: Readonly<Record<number, Migration>> = {
@@ -211,6 +217,8 @@ export const MIGRATIONS: Readonly<Record<number, Migration>> = {
   1: (data) => data,
   // Version 3 added layouts. Every board before then was a Turtle.
   2: (data) => ({ ...data, games: onTurtle(data.games), ledger: onTurtle(data.ledger) }),
+  // Version 4 added the 288-tile layouts. Every save older than that, outside the trial page, reads the same.
+  3: (data) => ({ ...data, games: onGreatPyramid(data.games), ledger: onGreatPyramid(data.ledger) }),
 };
 
 export function migrate(data: Raw, from: number, to: number = SCHEMA_VERSION, steps = MIGRATIONS): Raw {

@@ -29,7 +29,7 @@ describe('backups', () => {
   it('reads back a 288-tile game, and refuses one that is a set short', async () => {
     const w = new World('two sets');
     await w.open();
-    w.session.updateSettings({ futureLayout: 'great-turtle', futureDeals: 'relaxed' });
+    w.session.updateSettings({ futureLayout: 'great-pyramid', futureDeals: 'relaxed' });
     w.session.newRegular();
     w.matchOne();
     w.session.shuffle();
@@ -40,6 +40,11 @@ describe('backups', () => {
     // No graded patterns yet, so it is recorded as the Classic deal it really is.
     expect(regular.mode).toBe('solvable');
     expect(fromBackup(JSON.stringify(backup))).toEqual(backup.data);
+    const old = structuredClone(backup);
+    // As the trial page saved it, when this layout had the other's name.
+    old.version = 3;
+    for (const entry of [old.data.games.regular, ...Object.values<any>(old.data.ledger)]) if (entry.layout === 'great-pyramid') entry.layout = 'great-turtle';
+    expect(fromBackup(JSON.stringify(old)).games.regular!.layout).toBe('great-pyramid');
     regular.layout = 'turtle';
     expect(() => fromBackup(JSON.stringify(backup))).toThrow(InvalidSave);
   });
@@ -89,7 +94,7 @@ describe('migration', () => {
   });
   it.each([1, 2])('reads a version %i backup as Turtle games, with Solvable carrying on as Classic', (version) => {
     const now = JSON.parse(text);
-    expect(now.version).toBe(3);
+    expect(now.version).toBe(4);
     const old = structuredClone(now);
     for (const entry of [...Object.values<any>(old.data.games), ...Object.values<any>(old.data.ledger)]) delete entry.layout;
     delete old.data.settings.futureLayout;

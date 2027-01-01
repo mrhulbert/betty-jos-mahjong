@@ -158,7 +158,8 @@ describe('the other layouts', () => {
       {
         "butterfly": 3978212337,
         "fortress": 820069245,
-        "great-turtle": 1144057383,
+        "great-pyramid": 1144057383,
+        "great-turtle": 588916207,
         "pyramid": 2969611331,
         "turtle": 765203107,
       }
@@ -166,13 +167,17 @@ describe('the other layouts', () => {
   });
 });
 
-describe('the Great Turtle', () => {
-  const layout = LAYOUTS['great-turtle'];
-  const all = fullBoard('great-turtle');
-  it('holds two full sets in the space of one Turtle', () => {
-    expect([0, 1, 2, 3, 4, 5, 6].map((z) => layout.slots.filter((s) => s.z === z).length)).toEqual([109, 72, 50, 32, 18, 6, 1]);
-    expect(layout).toMatchObject({ columns: TURTLE.columns, rows: TURTLE.rows });
-    expect(freeSlots(layout, all)).toHaveLength(48);
+describe('the 288-tile layouts', () => {
+  const shapes = [
+    ['great-turtle', [80, 80, 72, 44, 12], 60],
+    ['great-pyramid', [109, 72, 50, 32, 18, 6, 1], 48],
+  ] as const;
+  it.each(shapes)('%s holds two full sets in the space of one Turtle', (id, layers, free) => {
+    const layout = LAYOUTS[id];
+    expect(layers.map((_, z) => layout.slots.filter((s) => s.z === z).length)).toEqual(layers);
+    expect(layout.slots).toHaveLength(288);
+    expect(layout).toMatchObject({ id, columns: TURTLE.columns, rows: TURTLE.rows });
+    expect(freeSlots(layout, fullBoard(id))).toHaveLength(free);
     const meet = (a: Slot, b: Slot) => Math.abs(a.x2 - b.x2) < 2 && Math.abs(a.y2 - b.y2) < 2;
     for (const slot of layout.slots) {
       expect(layout.slots.some((s) => s.id !== slot.id && s.z === slot.z && meet(s, slot))).toBe(false);
@@ -181,11 +186,10 @@ describe('the Great Turtle', () => {
       expect(slot.z === 0 || held === 4).toBe(true);
     }
   });
-  it('has eight of every ordinary tile, and eight in each family', () => {
+  it('have eight of every ordinary tile, and eight in each family', () => {
+    const all = fullBoard('great-turtle');
     for (const group of new Set(all.map((t) => matchGroup(t!)))) expect(all.filter((t) => matchGroup(t!) === group)).toHaveLength(8);
     expect(tilesMatch(0, 144)).toBe(true);
-  });
-  it('deals chance boards from both sets', () => {
     expect(sortedTiles(dealRandom(seededRng('two sets'), 288))).toEqual(all);
   });
 });
