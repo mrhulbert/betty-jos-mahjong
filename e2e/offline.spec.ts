@@ -95,6 +95,13 @@ for (const [name, folder, base] of [['site root', 'dist', '/'], ['repository pat
       await later.getByLabel('Backyard Birds').check();
       await later.keyboard.press('Escape');
       expect(await picturesDrawn(later, 'birds')).toBe(true);
+      for (const wood of ['Oak', 'Walnut']) {
+        await button(later, 'Settings').click();
+        await later.getByRole('radio', { name: wood }).check();
+        await later.keyboard.press('Escape');
+        await expect(later.locator(`.tile[data-tile] image[href*="/birds-"]`).first()).toBeVisible();
+        expect(await picturesDrawn(later, 'birds')).toBe(true);
+      }
     } finally {
       await site.clean();
     }

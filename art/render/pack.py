@@ -8,6 +8,8 @@ from PIL import Image, ImageFilter
 from scipy.ndimage import distance_transform_edt, map_coordinates
 
 work, here = sys.argv[1], os.path.join(os.path.dirname(os.path.abspath(__file__)), "../..")
+MATERIAL = os.environ.get("MATERIAL", "ivory")
+SET = "" if MATERIAL == "ivory" else f"{MATERIAL}/"  # each wood keeps a folder of its own
 FACE = 58  # the top face gives up this much of its 60 units, so more of the sides shows
 
 
@@ -33,13 +35,17 @@ def deepen(image):
     solid = np.pad(a[..., 3] > .5, 9)
     base = np.exp(-(distance_transform_edt(solid)[9:-9, 9:-9] / u / .75) ** 2) * ease(past, 4, 8)
     shade = (1 - side[..., None] * np.array([.86, 1, 1.12])) * (1 - .62 * base[..., None])
-    a[..., :3] = np.minimum(a[..., :3] * shade, a[..., 3:])
+    a[..., :3] = a[..., :3] * shade
+    if MATERIAL == "walnut":  # dark wood hides its own edges, so the rounded rim of the face catches more of the lamp
+        rim = np.exp(-((past + 1.0) / .75) ** 2)[..., None] * a[..., 3:]
+        a[..., :3] += rim * np.array([.34, .25, .15])
+    a[..., :3] = np.minimum(a[..., :3], a[..., 3:])
     return Image.fromarray((a * 255).round().astype(np.uint8), "RGBa").convert("RGBA")
 
 
 total = 0
 for job in json.load(open(f"{work}/jobs.json")):
-    out = f"{here}/src/themes/pictures/{job['out'].replace('/', '-')}.webp"
+    out = f"{here}/src/themes/pictures/{SET}{job['out'].replace('/', '-')}.webp"
     os.makedirs(os.path.dirname(out), exist_ok=True)
     source = f"{work}/{job['out']}.png"
     if not os.path.exists(source):

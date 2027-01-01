@@ -19,6 +19,8 @@ python art/render/felt.py /tmp/tiles/felt.png  # the table
 python art/render/pack.py /tmp/tiles           # shrink into the game
 ```
 
+- `MATERIAL=oak` or `MATERIAL=walnut` in front of `render.py`, `birds/photograph.py` and the two `pack.py` scripts makes a wooden set instead, in a work folder of its own. It needs the same drawings first. Each goes to its own folder in `src/themes/pictures`. `SAMPLES=32` was used for the woods, which halves the time.
+- `python art/render/tables.py` dyes the emerald felt navy, burgundy and charcoal.
 - `STUDIO=1 python art/render/render.py /tmp/tiles signs/dots-1` makes a large close-up on felt.
-- `render/maps.py` holds the carving: how deep, how worn, and the color and grain of the ivory.
+- `render/maps.py` holds the carving: how deep, how worn, and the color and grain of the ivory and the woods. On walnut, dark paint is lifted to a lighter shade, the cream lines in the dots and bamboo are inlaid, and the corner marks and words are cream, so every face stays easy to read. The birds and signs keep their own colors.
 - `signs/build-signs.py` writes `signs/artwork.ts` from the federal sign drawings. Only needed to change a sign.

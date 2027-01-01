@@ -3,13 +3,13 @@ import { isCounted, isMine } from '../counting';
 import { LAYOUT_IDS, LAYOUTS } from '../engine/layouts';
 import { REGULAR_MODES, type RegularMode } from '../game/game';
 import type { OfflineState } from '../pwa';
-import { TILE_SETS, type Settings as Values } from '../storage/schema';
+import { MATERIALS, TABLES, TILE_SETS, type Settings as Values } from '../storage/schema';
 import { THEMES } from '../themes';
 import { Dialog } from './Dialog';
 import { Icon } from './icons';
 import { LayoutSketch } from './LayoutSketch';
 import { TileArt } from './Tile';
-import { LAYOUT_NAMES, MODE_NAMES } from './words';
+import { LAYOUT_NAMES, MATERIAL_NAMES, MODE_NAMES, TABLE_NAMES } from './words';
 
 const OFFLINE: Record<OfflineState, string> = {
   ready: 'Ready. You can play without an internet connection.',
@@ -56,7 +56,7 @@ export function Settings({ values, offline, onChange, onVolumePreview, onExport,
             return (
               <label key={id} className="tile-set">
                 <span className="tile-set-art" aria-hidden="true">
-                  {theme.preview.map((face) => <span key={face}><TileArt theme={theme} face={face} labels={values.cornerLabels} /></span>)}
+                  {theme.preview.map((face) => <span key={face}><TileArt theme={theme} material={values.material} face={face} labels={values.cornerLabels} /></span>)}
                 </span>
                 <span className="tile-set-name">
                   <input type="radio" name="tile-set" value={id} checked={id === values.tileSet} onChange={() => onChange({ tileSet: id })} />
@@ -66,7 +66,37 @@ export function Settings({ values, offline, onChange, onVolumePreview, onExport,
             );
           })}
         </div>
-        <p className="note">Change it whenever you like. Your board, clock and records stay just as they are.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Tiles made of</legend>
+        <div className="tile-sets layouts materials">
+          {MATERIALS.map((id) => (
+            <label key={id} className="tile-set">
+              <span className="tile-set-art" aria-hidden="true">
+                <span><TileArt theme={THEMES[values.tileSet]} material={id} face={THEMES[values.tileSet].preview[0]!} labels={values.cornerLabels} /></span>
+              </span>
+              <span className="tile-set-name">
+                <input type="radio" name="material" value={id} checked={id === values.material} onChange={() => onChange({ material: id })} />
+                <strong>{MATERIAL_NAMES[id]}</strong>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Table color</legend>
+        <div className="tile-sets layouts">
+          {TABLES.map((id) => (
+            <label key={id} className="tile-set">
+              <span className="swatch" data-table={id} aria-hidden="true" />
+              <span className="tile-set-name">
+                <input type="radio" name="table" value={id} checked={id === values.table} onChange={() => onChange({ table: id })} />
+                <strong>{TABLE_NAMES[id]}</strong>
+              </span>
+            </label>
+          ))}
+        </div>
+        <p className="note">Change the tiles and the table whenever you like. Your board, clock and records stay just as they are.</p>
       </fieldset>
       <fieldset>
         <legend>Board layout</legend>

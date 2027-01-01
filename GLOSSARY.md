@@ -16,6 +16,14 @@ _Avoid_: focus, current tile, selection
 The free tile the player has chosen and is waiting to match, outlined in gold. It can be a different tile from the **Cursor**.
 _Avoid_: active tile, picked tile
 
+**Material**:
+What the tiles look cut from: ivory, oak or walnut. It is separate from the tile set, which is what the faces show.
+_Avoid_: skin, finish
+
+**Table**:
+The color of the felt: emerald, navy, burgundy or charcoal.
+_Avoid_: theme, background
+
 **Save**:
 Everything the game keeps on one device: games in progress, results and settings.
 _Avoid_: state, profile, database

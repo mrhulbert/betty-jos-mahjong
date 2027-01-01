@@ -97,3 +97,23 @@ test('road signs', async ({ page }) => {
     await shoot(page, name);
   }
 });
+
+test('woods and tables', async ({ page }) => {
+  await open(page);
+  await openToday(page);
+  await playWitness(page, '2027-01-10', 0, 6);
+  for (const [wood, color] of [['Walnut', 'Navy'], ['Oak', 'Burgundy']] as const) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.locator('nav').getByRole('button', { name: 'Settings' }).click();
+    await page.getByRole('radio', { name: wood }).check();
+    await page.getByRole('radio', { name: color }).check();
+    await page.keyboard.press('Escape');
+    const name = `${wood}-${color}`.toLowerCase();
+    for (const [suffix, width, height] of [['', 1440, 900], ['-phone-upright', 390, 844]] as const) {
+      await page.setViewportSize({ width, height });
+      await page.mouse.move(2, 2);
+      await page.waitForTimeout(300);
+      await shoot(page, `${name}${suffix}`);
+    }
+  }
+});

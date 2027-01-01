@@ -320,3 +320,50 @@ test('changing the tile set mid-game changes only the pictures', async ({ page }
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((v) => v.id)).toEqual([]);
 });
+
+test('wood tiles and table colors change only the looks', async ({ page }) => {
+  await open(page);
+  const [first, second] = await findPair(page);
+  await tap(page, first);
+  await tap(page, second);
+  await expect(count(page, 'Tiles')).toHaveText('142');
+  const before = await boardTiles(page);
+  const felt = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const seen = new Set([await felt()]);
+
+  for (const [wood, color] of [['Oak', 'Navy'], ['Walnut', 'Burgundy'], ['Ivory', 'Charcoal']] as const) {
+    await button(page, 'Settings').click();
+    await page.getByRole('radio', { name: wood }).check();
+    await page.getByRole('radio', { name: color }).check();
+    // Every label on the new table, and on the card above it, can still be read.
+    expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('html')).toHaveAttribute('data-table', color.toLowerCase());
+    expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([]);
+    expect(await boardTiles(page)).toEqual(before);
+    seen.add(await felt());
+  }
+  expect(seen.size).toBe(4);
+
+  // Both are remembered, and the address bar on a phone follows the table.
+  await button(page, 'Settings').click();
+  await page.getByRole('radio', { name: 'Walnut' }).check();
+  await page.keyboard.press('Escape');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-table', 'charcoal');
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#1c1f22');
+  const drawn = page.locator('.tile[data-tile] image');
+  await expect(drawn).toHaveCount(142);
+  const broken = await drawn.evaluateAll(async (all) => {
+    const sizes = await Promise.all([...new Set(all.map((i) => i.getAttribute('href')!))].map(async (src) => {
+      const picture = new Image();
+      picture.src = src;
+      await picture.decode().catch(() => {});
+      return picture.naturalWidth;
+    }));
+    return sizes.filter((width) => width !== 350).length;
+  });
+  expect(broken).toBe(0);
+  await button(page, 'Undo').click();
+  await expect(count(page, 'Tiles')).toHaveText('144');
+});

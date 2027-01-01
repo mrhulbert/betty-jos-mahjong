@@ -22,6 +22,10 @@ Pyramid, Fortress and Butterfly join the Turtle for regular games, each with its
 
 34 single birds need an exact twin. The two families of four are hummingbirds (for flowers, marked HUMMER) and owls (for seasons, marked OWL). The birds are carved by code in `art/birds`.
 
+## Table colors and wood tiles (added in 1.6)
+
+Navy, burgundy and charcoal felt join emerald, and oak and walnut join ivory. Like tile sets, they change only the looks. A new tile set needs its pictures in every material.
+
 ## Later additions
 
-Add further layouts as independent geometry files with verified solution paths. Add further Chinese artwork, burgundy or navy felt, natural or dark wood, alternate sounds and new encouragement lines through separate catalogs. Keep existing daily dates reproducible and saved games readable. No powerups or reward systems.
+Add further layouts as independent geometry files with verified solution paths. Add further Chinese artwork, alternate sounds and new encouragement lines through separate catalogs. Keep existing daily dates reproducible and saved games readable. No powerups or reward systems.

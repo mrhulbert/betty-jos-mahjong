@@ -7,7 +7,11 @@ Fill the viewport with subtly textured emerald felt, darkening gently toward the
 | Felt / edges | #155C46 / #0B372C |
 | Ivory face / side | #FFF8E7 / #D8C9A5 |
 | Antique gold / cream text | #D4AF61 / #FAF4E4 |
+| Navy / burgundy / charcoal felt | #1B3258 / #621B2A / #383D42 |
+| Oak / walnut face | #BD8447 / #70462A |
 | Red / jade / blue ink | #B5232B / #14704B / #193E78 |
+
+Emerald felt and ivory tiles are the start. Settings offers the other three felts and two woods, in any mix and with every tile set. Buttons, quiet text and the address bar follow the felt. Working text keeps 4.5:1 on each new felt, even under the lamp. Ink on walnut is lighter than on ivory, and each walnut face has a bright rim so the levels stay clear.
 
 ## Screen order
 
