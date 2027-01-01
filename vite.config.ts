@@ -14,7 +14,8 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), trial ? trialPage() : offline()],
     resolve: { alias: trial ? [{ find: '../deliver', replacement: fileURLToPath(new URL('./scripts/trial-deliver.ts', import.meta.url)) }] : [] },
     build: { assetsInlineLimit: 0, outDir: trial ? 'dist-trial' : 'dist' },
-    test: { include: ['tests/**/*.test.{ts,tsx}'] },
+    // Some tests play hundreds of games, which takes a slow computer more than the usual 5 seconds.
+    test: { include: ['tests/**/*.test.{ts,tsx}'], testTimeout: 60_000 },
   };
 });
 

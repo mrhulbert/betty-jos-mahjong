@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { readEvent } from '../counter/src/events';
-import { report, type PlayEvent } from '../src/counting';
+import { report, timeAway, type PlayEvent } from '../src/counting';
 import { REGULAR_MODES } from '../src/game/game';
 import { World } from './helpers';
 
@@ -50,7 +50,7 @@ it('sends only from the published game, only online, and survives a failure', as
   await Promise.resolve();
   expect(sent).toHaveBeenCalledOnce();
   expect(sent.mock.calls[0]![0]).toBe(`${BOARD}/count`);
-  expect(sent.mock.calls[0]![1]).toMatchObject({ body: '{"event":"visit"}', credentials: 'omit' });
+  expect(sent.mock.calls[0]![1]).toMatchObject({ body: '{"event":"visit","mine":false}', credentials: 'omit' });
 
   for (const quiet of [page('http://localhost:4173'), page('https://mrhulbert.github.io', false)]) {
     report({ event: 'visit' }, BOARD);
@@ -59,4 +59,13 @@ it('sends only from the published game, only online, and survives a failure', as
   const off = page('https://mrhulbert.github.io');
   report({ event: 'visit' }, '');
   expect(off).not.toHaveBeenCalled();
+});
+
+it('tells a new player from a returning one by days alone', () => {
+  expect(timeAway(null, '2027-03-15')).toBe('new');
+  expect(timeAway('nonsense', '2027-03-15')).toBe('new');
+  expect(timeAway('2027-03-15', '2027-03-15')).toBe(0);
+  expect(timeAway('2027-03-13', '2027-03-15')).toBe(2);
+  expect(timeAway('2026-01-01', '2027-03-15')).toBe(31);
+  expect(timeAway('2027-03-16', '2027-03-15')).toBe(0);
 });

@@ -24,22 +24,33 @@ for (const up of [true, false]) {
         return route.abort();
       }
       sent.push(route.request().postData()!);
-      return up ? route.fulfill({ status: 204, headers: { 'Access-Control-Allow-Origin': HOME } }) : route.abort();
+      return up ? route.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': HOME } }) : route.abort();
     });
 
     await open(page, `${HOME}/betty/`);
-    await expect.poll(() => sent).toEqual(['{"event":"visit"}']);
+    await expect.poll(() => sent).toEqual(['{"event":"visit","away":"new","mine":false}']);
     const [a, b] = await findPair(page);
     await tap(page, a);
     await tap(page, b);
-    await expect.poll(() => sent.slice(1)).toEqual(['{"event":"start","mode":"solvable"}']);
+    await expect.poll(() => sent.slice(1)).toEqual(['{"event":"start","mode":"solvable","mine":false}']);
     await expect(page.locator('.tile[data-tile]')).toHaveCount(142);
 
     await page.reload();
     await expect(page.locator('.tile[data-tile]')).toHaveCount(142);
     await button(page, 'Settings').click();
     await expect(page.getByRole('group', { name: 'Privacy' })).toBeVisible();
+    await expect(page.getByText('This device is marked as yours.')).toBeHidden();
     expect(sent).toHaveLength(2);
+
+    // The owner opens the scoreboard's link to this device, in a tab of its own.
+    await page.evaluate(() => sessionStorage.clear());
+    await page.goto('about:blank');
+    await open(page, `${HOME}/betty/#mine`);
+    const away = up ? '0' : '"new"';
+    await expect.poll(() => sent.slice(2)).toEqual([...(up ? ['{"event":"claim","mine":true}'] : []), `{"event":"visit","away":${away},"mine":true}`]);
+    await expect(page).toHaveURL(`${HOME}/betty/`);
+    await button(page, 'Settings').click();
+    await expect(page.getByText('This device is marked as yours.')).toBeVisible();
     expect(others).toEqual([]);
     expect(problems).toEqual([]);
   });

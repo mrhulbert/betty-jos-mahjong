@@ -19,7 +19,7 @@ const session = new Session({
   now: () => performance.now(),
   date: () => new Date(),
 });
-session.onPlay = (play) => report(play);
+session.onPlay = (play) => void report(play);
 
 async function open(takeOver: boolean) {
   if (await holdGame(takeOver, () => session.stop())) await session.load();
@@ -34,7 +34,7 @@ createRoot(document.getElementById('root')!).render(
 );
 
 void startOffline();
-reportVisit();
+void reportVisit();
 
 // An installed copy asks the browser not to clear its saves when space runs low.
 if (matchMedia('(display-mode: standalone)').matches) void navigator.storage?.persist?.().catch(() => {});

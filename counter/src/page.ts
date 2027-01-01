@@ -1,5 +1,5 @@
-import { MODES, type Mode, type PlayEvent } from './events.ts';
-import type { Count, Report } from './totals.ts';
+import { MODES, type Mode } from './events.ts';
+import type { Count, Report, Who } from './totals.ts';
 
 /** Days listed one by one. */
 const LISTED = 14;
@@ -7,6 +7,7 @@ const LISTED = 14;
 export const REPORT_DAYS = 31;
 
 const NAMES: Record<Mode, string> = { relaxed: 'Relaxed', solvable: 'Classic', challenging: 'Challenging', random: 'Random', daily: 'Daily' };
+const WHO: Record<Who, string> = { me: 'You', other: 'Other', early: 'Not known' };
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 
@@ -29,9 +30,10 @@ th:first-child { text-align: left; }
 .big td { font-size: 22px; }
 .words td { text-align: left; }
 .words thead th { text-align: left; }
-input, button { font: inherit; min-height: 46px; padding: 8px 14px; border-radius: 8px; }
+section p:last-child { margin: 12px 0 0; }
+input, button, .button { font: inherit; min-height: 46px; padding: 8px 14px; border-radius: 8px; }
 input { width: 100%; margin: 6px 0 14px; border: 2px solid var(--gold); background: #fff8e7; color: #2a2115; }
-button { border: 0; background: var(--gold); color: #2a2115; cursor: pointer; }
+button, .button { display: inline-block; border: 0; background: var(--gold); color: #2a2115; cursor: pointer; text-decoration: none; }
 :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .problem { font-weight: 700; }
 @media (max-width: 480px) { section { padding: 14px 10px; } table { font-size: 15px; } th, td { padding: 8px 4px; } }
@@ -72,7 +74,7 @@ function clock(ms: number): string {
   return hours ? `${hours}:${two(minutes)}:${two(seconds % 60)}` : `${minutes}:${two(seconds % 60)}`;
 }
 
-const sum = (counts: readonly Count[], event: PlayEvent['event'], mode?: Mode) =>
+const sum = (counts: readonly Count[], event: Count['event'], mode?: Mode) =>
   counts.filter((c) => c.event === event && (!mode || c.mode === mode)).reduce((total, c) => total + c.n, 0);
 
 const row = (name: string, cells: readonly (string | number)[]) =>
@@ -80,52 +82,77 @@ const row = (name: string, cells: readonly (string | number)[]) =>
 const table = (heads: readonly string[], rows: readonly string[], style = '') =>
   `<div class="scroll"><table class="${style}"><thead><tr>${heads.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 
-export function scoreboardPage({ all, recent, best }: Report, timeZone: string, now = Date.now()): string {
+export function scoreboardPage({ all, recent, best, arrivals, players }: Report, gameUrl: string, timeZone: string, now = Date.now()): string {
   const key = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' });
   const long = new Intl.DateTimeFormat('en-US', { timeZone, month: 'short', day: 'numeric', year: 'numeric' });
   const short = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' });
 
-  // Walk back by calendar day, not by 24 hours, so clock changes cannot skip or repeat one.
-  const today = Date.parse(key.format(now));
-  const dayBack = (n: number) => new Date(today - n * DAY).toISOString().slice(0, 10);
-  const dated = recent.map((count) => ({ ...count, day: key.format(count.hour * HOUR) }));
-  const since = (days: number) => dated.filter((count) => count.day >= dayBack(days - 1));
+  // Count in calendar days, not by 24 hours, so clock changes cannot skip or repeat one.
+  const dayOf = (time: number) => Date.parse(key.format(time)) / DAY;
+  const today = dayOf(now);
+  const dated = recent.map((count) => ({ ...count, day: dayOf(count.hour * HOUR) }));
+  const landed = arrivals.map((arrival) => ({ ...arrival, day: dayOf(arrival.hour * HOUR) }));
+
   const three = (counts: readonly Count[]) => [sum(counts, 'visit'), sum(counts, 'start'), sum(counts, 'win')];
+  /**
+   * Separate players from one day through another. Each is counted once, on the first visit
+   * in the period, which is the one whose time away reaches back before the period began.
+   */
+  const playersIn = (from: number, to: number, who: Who) =>
+    landed.filter((a) => a.who === who && a.day >= from && a.day <= to && a.day - a.away < from).reduce((total, a) => total + a.n, 0);
+  const everPlayed = (who: Who) => players.find((p) => p.who === who)?.n ?? 0;
+  // However many devices the owner has, they are one person.
+  const people = (count: (who: Who) => number) => count('other') + Math.min(1, count('me'));
 
-  const totals = table(['', 'Visits', 'Started', 'Won'], [
-    row('Today', three(since(1))),
-    row('Last 7 days', three(since(7))),
-    row('Last 30 days', three(since(30))),
-    row('All time', three(all)),
-  ], 'big');
+  const periods = (who: Who | null) => {
+    const pick = <T extends { who: Who }>(items: readonly T[]) => items.filter((item) => who === null || item.who === who);
+    const line = (name: string, count: (who: Who) => number, counts: readonly Count[]) =>
+      row(name, [...(who === 'me' ? [] : [who ? count(who) : people(count)]), ...three(counts)]);
+    const last = (name: string, days: number) => {
+      const from = today - days + 1;
+      return line(name, (w) => playersIn(from, today, w), pick(dated).filter((c) => c.day >= from));
+    };
+    return table(['', ...(who === 'me' ? [] : ['Players']), 'Visits', 'Started', 'Won'], [
+      last('Today', 1), last('Last 7 days', 7), last('Last 30 days', 30), line('All time', everPlayed, pick(all)),
+    ], 'big');
+  };
 
+  const fastest = (mode: Mode, test: (b: Report['best'][number]) => boolean = () => true) => {
+    const found = best.find((b) => b.mode === mode && test(b));
+    return found ? clock(found.ms) : '–';
+  };
   const kinds = table(['', 'Started', 'Won', 'Best time', 'Best, no help', 'Average win'], MODES.map((mode) => {
     const wins = sum(all, 'win', mode);
-    const time = all.find((c) => c.event === 'win' && c.mode === mode)?.ms ?? 0;
-    const fastest = best.find((b) => b.mode === mode);
-    const alone = best.find((b) => b.mode === mode && !b.helped);
-    return row(NAMES[mode], [
-      sum(all, 'start', mode), wins,
-      fastest ? clock(fastest.ms) : '–', alone ? clock(alone.ms) : '–', wins ? clock(time / wins) : '–',
-    ]);
+    const time = all.filter((c) => c.event === 'win' && c.mode === mode).reduce((total, c) => total + c.ms, 0);
+    return row(NAMES[mode], [sum(all, 'start', mode), wins, fastest(mode), fastest(mode, (b) => !b.helped), wins ? clock(time / wins) : '–']);
   }));
+  const versus = table(['', 'You', 'Other players'], MODES.map((mode) =>
+    row(NAMES[mode], [fastest(mode, (b) => b.who === 'me'), fastest(mode, (b) => b.who === 'other')])));
 
   const top = best.slice(0, 10).map((b, i) =>
-    row(String(i + 1), [clock(b.ms), NAMES[b.mode], b.helped ? 'Yes' : 'No', long.format(b.hour * HOUR)]));
+    row(String(i + 1), [clock(b.ms), WHO[b.who], NAMES[b.mode], b.helped ? 'Yes' : 'No', long.format(b.hour * HOUR)]));
 
   const days = Array.from({ length: LISTED }, (_, n) => {
-    const day = dayBack(n);
-    return row(n === 0 ? 'Today' : short.format(Date.parse(day)), three(dated.filter((c) => c.day === day)));
+    const day = today - n;
+    return row(n === 0 ? 'Today' : short.format(day * DAY), [people((who) => playersIn(day, day, who)), ...three(dated.filter((c) => c.day === day))]);
   });
 
   const first = all.length ? `Counting since ${long.format(Math.min(...all.map((c) => c.hour)) * HOUR)}.` : 'Nothing counted yet.';
+  const early = three(all.filter((c) => c.who === 'early'));
+  const earlyNote = early.some(Boolean)
+    ? `<p>Everyone also includes ${early[0]} visits, ${early[1]} starts and ${early[2]} wins from before the game could tell you apart.</p>` : '';
   return page('Scoreboard', `
 <h1>Betty Jo's Mahjong</h1>
 <p>${first}</p>
-<section><h2>Totals</h2>${totals}</section>
+<section><h2>Everyone</h2>${periods(null)}${earlyNote}</section>
+<section><h2>Other players</h2>${periods('other')}</section>
+<section><h2>You</h2>${periods('me')}
+<p>Open this on each device you play on, once, so its games count as yours.</p>
+<p><a class="button" href="${gameUrl}#mine" target="_blank" rel="noopener">This Device Is Mine</a></p></section>
+<section><h2>Best times</h2>${versus}</section>
 <section><h2>By kind of game</h2>${kinds}</section>
-<section><h2>Ten fastest wins</h2>${top.length ? table(['', 'Time', 'Game', 'Help', 'Date'], top, 'words') : '<p>No wins yet.</p>'}</section>
-<section><h2>Day by day</h2>${table(['', 'Visits', 'Started', 'Won'], days)}</section>
-<footer><p>Visits count times the game was opened, not separate people. Your own games are included. Games played offline are not counted. Help means a hint, an undo or a shuffle. Days follow ${timeZone.replaceAll('_', ' ')} time.</p>
+<section><h2>Ten fastest wins</h2>${top.length ? table(['', 'Time', 'Who', 'Game', 'Help', 'Date'], top, 'words') : '<p>No wins yet.</p>'}</section>
+<section><h2>Day by day</h2>${table(['', 'Players', 'Visits', 'Started', 'Won'], days)}</section>
+<footer><p>A player is one browser on one device, so someone who plays on a phone and a computer counts twice, and clearing a browser's data makes it new again. Your own devices count as one. Visits count times the game was opened. Games played offline are not counted. Help means a hint, an undo or a shuffle. Days follow ${timeZone.replaceAll('_', ' ')} time.</p>
 <form method="post" action="/sign-out"><button>Sign Out</button></form></footer>`);
 }

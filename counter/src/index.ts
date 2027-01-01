@@ -9,7 +9,7 @@ interface Env {
   TOTALS: DurableObjectNamespace<Totals>;
   COUNT_LIMIT: RateLimit;
   SIGN_IN_LIMIT: RateLimit;
-  GAME_ORIGIN: string;
+  GAME_URL: string;
   /** A secret set in the Cloudflare dashboard. Missing until the owner adds it. */
   SCOREBOARD_PASSWORD?: string;
 }
@@ -28,14 +28,17 @@ const goHome = (cookie: string) => new Response(null, { status: 303, headers: { 
 const visitor = (request: Request) => request.headers.get('CF-Connecting-IP') ?? 'unknown';
 
 async function count(request: Request, env: Env): Promise<Response> {
-  const headers = { 'Access-Control-Allow-Origin': env.GAME_ORIGIN, Vary: 'Origin' };
-  if (request.headers.get('Origin') !== env.GAME_ORIGIN) return new Response(null, { status: 403, headers });
+  const game = new URL(env.GAME_URL).origin;
+  const headers = { 'Access-Control-Allow-Origin': game, Vary: 'Origin' };
+  if (request.headers.get('Origin') !== game) return new Response(null, { status: 403, headers });
   if (Number(request.headers.get('Content-Length') ?? Infinity) > 200) return new Response(null, { status: 413, headers });
   const play = readEvent(await request.text());
   if (!play) return new Response(null, { status: 400, headers });
   if (!(await env.COUNT_LIMIT.limit({ key: visitor(request) })).success) return new Response(null, { status: 429, headers });
   await totals(env).add(play);
-  return new Response(null, { status: 204, headers });
+  // The game looks for exactly 200. The first version of this service answered 204 and could
+  // not count players, so a browser must not take that as having been counted.
+  return new Response('counted', { status: 200, headers });
 }
 
 const totals = (env: Env) => env.TOTALS.get(env.TOTALS.idFromName('totals'));
@@ -61,7 +64,7 @@ export default {
       if (!password) return html(setupPage(), 503);
       if (!(await isSignedIn(request, password))) return html(signInPage());
       const report = await totals(env).report(REPORT_DAYS);
-      return html(scoreboardPage(report, (request.cf?.timezone as string | undefined) ?? 'UTC'));
+      return html(scoreboardPage(report, env.GAME_URL, (request.cf?.timezone as string | undefined) ?? 'UTC'));
     }
     if (route === 'POST /sign-in' && password) return signIn(request, env, password);
     if (route === 'POST /sign-out') return goHome(signedOutCookie());
