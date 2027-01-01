@@ -16,6 +16,14 @@ _Avoid_: focus, current tile, selection
 The free tile the player has chosen and is waiting to match, outlined in gold. It can be a different tile from the **Cursor**.
 _Avoid_: active tile, picked tile
 
+**Save**:
+Everything the game keeps on one device: games in progress, results and settings.
+_Avoid_: state, profile, database
+
+**Backup**:
+A copy of the **Save** in a file the player keeps.
+_Avoid_: export
+
 **Hint**:
 A legal pair the game points out without playing it. The **Board View** moves to show both tiles.
 _Avoid_: suggestion, move

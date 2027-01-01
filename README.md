@@ -82,7 +82,7 @@ Open it once from the new icon while online, then try it offline. On iPhone the 
 |---|---|
 | `src/engine` | Tiles, the four layouts, rules, seeded numbers and deals. No browser code. |
 | `src/game` | One attempt, the session and its clock, records, dates and wording |
-| `src/storage` | Save format, checks, migration, backups and IndexedDB |
+| `src/storage` | Save format, checks, migration, backups and IndexedDB. `saving.ts` decides what to write and makes up for failed writes |
 | `src/themes` | The tile sets: names and finished pictures for the 42 faces |
 | `art` | The drawings behind the tiles, and how they are carved and photographed. See [art/README.md](art/README.md). |
 | `src/ui` | React screens, board, sound and styles. `boardView.ts` holds zoom, pan and arrow-key movement |
