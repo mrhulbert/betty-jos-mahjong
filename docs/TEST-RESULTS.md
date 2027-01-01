@@ -21,7 +21,7 @@ Run on January 1, 2027 on Ubuntu 24.04 with Node 22.24.0. Full output is in `doc
 - **Time and records:** every pause reason, sleep, reloads, streaks across leap day, new year and daylight saving, late finishes, practice rounds, ties, personal bests, message rotation.
 - **Tile sets:** all 42 faces named and pictured in all three sets, with and without corner labels, the two family labels, and a change of set mid-game that keeps the board, selection, count and undo history and survives a reload.
 - **Saves:** switching boards, backup to a fresh profile, 25 kinds of damaged backup, failed writes and recovery, a second window.
-- **Access:** automated axe checks on the board and five dialogs, keyboard play, shortcuts, focus return, reduced motion, mute and all four sounds triggering.
+- **Access:** automated axe checks on the board and five dialogs, keyboard play, shortcuts, focus return, reduced motion, mute, and the tap, match, undo and shuffle sounds triggering.
 - **Fit:** the whole board and every control inside the window at eight sizes from 320 by 568 to 1920 by 1080, with targets of at least 44 pixels.
 - **Offline:** cold start with the server off at both addresses, the next day's board offline, and an update that waits and keeps the game. Every picture in all three sets loads with the server off.
 - **Privacy:** every browser test fails on a console error or any request to another site. The one exception is the private scoreboard, tested with the production build answered as if at its published address: one visit, one start and nothing else is sent, a reload does not count twice, a device the owner marks counts as theirs from then on, and play goes on when the scoreboard is down. Reports to the real scoreboard are not part of these tests.
@@ -33,7 +33,7 @@ Run on January 1, 2027 on Ubuntu 24.04 with Node 22.24.0. Full output is in `doc
 - **The carved tiles, road signs, birds, levels and new layouts in Firefox and WebKit:** the 14-point runs above were made before them.
 - **Installing** the app on any device, and safe areas around a real notch.
 - **Screen readers:** names, states and announcements were checked in the page, but nobody has listened to them in VoiceOver or NVDA.
-- **Sound by ear:** tests confirm the sounds start. Nobody has judged how they sound.
+- **Sound by ear:** tests confirm the sounds start, and their length and loudness were measured from rendered audio. They have not been judged by ear.
 - **Full screen:** the button was not exercised.
 - **The full browser suite in Firefox and WebKit:** Playwright's own builds of those could not be downloaded here, so a shorter check ran in them. `npm run test:e2e:all` runs everything on a machine that has them.
 - **Hosting:** the Pages workflow has run and published the game on GitHub Pages. Cloudflare Pages has not been used.

@@ -108,7 +108,7 @@ export function App({ session, onTakeOver }: { session: Session; onTakeOver: () 
           sound.play('tap');
           return announce(`${tileName(theme, event.tile)} selected.`);
         case 'deselect':
-          sound.play('tap');
+          sound.play('putDown');
           return announce('Selection cleared.');
         case 'match':
           sound.play('match');
@@ -127,6 +127,7 @@ export function App({ session, onTakeOver }: { session: Session; onTakeOver: () 
           return announce(`Hint: ${names[0]} and ${names[1]}.`);
         }
         case 'undo':
+          sound.play('undo');
           return announce(`Undone. ${count()}`);
         case 'stuck':
           return announce('No matches left.');

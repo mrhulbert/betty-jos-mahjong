@@ -106,7 +106,7 @@ test('the calendar moves by keyboard and never past today', async ({ page }) => 
   await expect(page.getByRole('heading', { name: 'January 2028' })).toBeVisible();
 });
 
-test('all four sounds play, and mute silences them', async ({ page }) => {
+test('sounds play for a tap, a match, an undo and a shuffle, and mute silences them', async ({ page }) => {
   await page.addInitScript(() => {
     const w = window as unknown as { started: number };
     w.started = 0;
@@ -133,8 +133,9 @@ test('all four sounds play, and mute silences them', async ({ page }) => {
   const [a, b] = await findPair(page);
   const tapCount = await heard(() => tap(page, a));
   const matchCount = await heard(() => tap(page, b));
+  const undoCount = await heard(() => page.keyboard.press('u'));
   const shuffleCount = await heard(() => page.keyboard.press('s'));
-  expect([tapCount > 0, matchCount === tapCount * 2, shuffleCount > matchCount]).toEqual([true, true, true]);
+  expect([tapCount > 0, matchCount === tapCount * 2, undoCount === tapCount, shuffleCount > matchCount]).toEqual([true, true, true, true]);
   await page.keyboard.press('m');
   expect(await heard(() => page.keyboard.press('s'))).toBe(0);
 });
