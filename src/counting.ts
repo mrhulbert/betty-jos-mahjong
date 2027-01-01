@@ -1,7 +1,7 @@
 import type { Mode } from './game/game';
 
 /** Where the private scoreboard lives, from counter/README.md. Empty means nothing is ever counted. */
-export const SCOREBOARD: string = '';
+export const SCOREBOARD: string = 'https://betty-jos-scoreboard.mrhulbert.workers.dev';
 
 /** Only the published game is counted, never a copy on a developer's computer. */
 const HOME = 'https://mrhulbert.github.io';
