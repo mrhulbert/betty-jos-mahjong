@@ -34,7 +34,7 @@ Before the browser tests, run `npx playwright install` once.
 
 ## Publish it
 
-Nothing has been published. Pick one address and keep it: saves belong to one browser at one address. Save a backup in Settings before moving. Anyone who can open the site can read the dedication.
+Play it at https://mrhulbert.github.io/betty-jos-mahjong/. To publish a new version there, run the workflow again (step 3 below). Pick one address and keep it: saves belong to one browser at one address. Save a backup in Settings before moving. Anyone who can open the site can read the dedication.
 
 ### GitHub Pages
 

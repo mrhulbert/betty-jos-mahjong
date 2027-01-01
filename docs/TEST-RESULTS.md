@@ -31,7 +31,7 @@ Run on January 1, 2027 on Ubuntu 24.04 with Node 22.24.0. Full output is in `doc
 - **Sound by ear:** tests confirm the sounds start. Nobody has judged how they sound.
 - **Full screen:** the button was not exercised.
 - **The full browser suite in Firefox and WebKit:** Playwright's own builds of those could not be downloaded here, so a shorter check ran in them. `npm run test:e2e:all` runs everything on a machine that has them.
-- **Hosting:** neither host has been used, and the Pages workflow has not run.
+- **Hosting:** the Pages workflow has run and published the game on GitHub Pages. Cloudflare Pages has not been used.
 
 ## Known limits
 
