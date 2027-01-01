@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { isCounted, isMine } from '../counting';
 import { LARGE_LAYOUT_IDS, LAYOUTS, REGULAR_LAYOUT_IDS, type LayoutId } from '../engine/layouts';
 import { REGULAR_MODES, type RegularMode } from '../game/game';
@@ -31,15 +31,17 @@ interface SettingsProps {
   onChange: (patch: Partial<Values>) => void;
   onVolumePreview: () => void;
   onExport: () => void;
-  /** Resolves to a problem to show, or null. */
-  onImport: (file: File) => Promise<string | null>;
+  onImport: (file: File) => void;
+  /** Why the last save or restore of a backup did not work. */
+  backupProblem: string | null;
   onUpdate: () => void;
   onClose: () => void;
 }
 
-export function Settings({ values, offline, onChange, onVolumePreview, onExport, onImport, onUpdate, onClose }: SettingsProps) {
+export function Settings({ values, offline, onChange, onVolumePreview, onExport, onImport, backupProblem, onUpdate, onClose }: SettingsProps) {
   const file = useRef<HTMLInputElement>(null);
-  const [problem, setProblem] = useState<string | null>(null);
+  const problem = useRef<HTMLParagraphElement>(null);
+  useEffect(() => void problem.current?.scrollIntoView({ block: 'nearest' }), [backupProblem]);
   const toggle = (key: 'cornerLabels' | 'birdNames' | 'showTimer' | 'highlight' | 'muted', label: string, hint: string, inverted = false) => (
     <label className="switch">
       <span><strong>{label}</strong><small>{hint}</small></span>
@@ -156,13 +158,13 @@ export function Settings({ values, offline, onChange, onVolumePreview, onExport,
         </div>
         <input
           ref={file} type="file" accept="application/json,.json" hidden aria-label="Backup file"
-          onChange={async (event) => {
+          onChange={(event) => {
             const picked = event.target.files?.[0];
             event.target.value = '';
-            if (picked) setProblem(await onImport(picked));
+            if (picked) onImport(picked);
           }}
         />
-        {problem && <p className="problem" role="alert">{problem}</p>}
+        {backupProblem && <p ref={problem} className="problem" role="alert">{backupProblem}</p>}
       </fieldset>
       <fieldset>
         <legend>Playing offline</legend>

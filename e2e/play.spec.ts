@@ -241,6 +241,38 @@ test('backups move to a fresh profile, and bad files change nothing', async ({ p
   await fresh.context().close();
 });
 
+test('a backup that fails says so inside Settings', async ({ page }) => {
+  await open(page);
+  const board = await boardTiles(page);
+  await button(page, 'Settings').click();
+  const problem = page.getByRole('dialog', { name: 'Settings' }).getByRole('alert');
+  const [download] = await Promise.all([page.waitForEvent('download'), button(page, 'Save a Backup').click()]);
+  const text = await readFile(await download.path(), 'utf8');
+
+  await page.evaluate(() => {
+    URL.createObjectURL = () => { throw new Error('refused'); };
+    IDBObjectStore.prototype.put = () => { throw new DOMException('full', 'QuotaExceededError'); };
+  });
+  await button(page, 'Save a Backup').click();
+  await expect(problem).toContainText('could not be saved');
+  await expect(problem).toBeInViewport({ ratio: 1 });
+
+  await restore(page, text);
+  await expect(problem).toHaveCount(0);
+  await button(page, 'Replace').click();
+  await expect(problem).toContainText('could not be stored, so nothing was changed');
+  await expect(problem).toBeInViewport({ ratio: 1 });
+  await button(page, 'Close Settings').click();
+  expect(await boardTiles(page)).toEqual(board);
+
+  // With Settings closed, the message goes back to the page.
+  await tapPair(page);
+  await button(page, 'Save a Backup').click();
+  await expect(page.locator('.toast')).toContainText('could not be saved');
+  await button(page, 'Settings').click();
+  await expect(problem).toHaveCount(0);
+});
+
 test('a failed save warns, offers a backup, and recovers', async ({ page }) => {
   await page.addInitScript(() => {
     const put = IDBObjectStore.prototype.put;

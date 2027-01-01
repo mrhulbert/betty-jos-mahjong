@@ -210,22 +210,33 @@ export function App({ session, onTakeOver }: { session: Session; onTakeOver: () 
     if (again && session.getState().game.won) session.restart();
   };
 
+  // Settings covers the page, so a problem that comes up while it is open is shown inside it.
+  const [backupProblem, setBackupProblem] = useState<string | null>(null);
+  const settingsOpen = useRef(false);
+  useEffect(() => {
+    settingsOpen.current = panel === 'settings';
+    setBackupProblem(null);
+  }, [panel]);
+  const backupFailed = (problem: string) => (settingsOpen.current ? setBackupProblem(problem) : say(problem));
+
   const saveBackup = async () => {
+    setBackupProblem(null);
     try {
       await deliver(await session.exportBackup(), `betty-jos-mahjong-${localDate()}.json`);
     } catch {
-      say('The backup could not be saved. Please try again.');
+      backupFailed('The backup could not be saved. Please try again.');
     }
   };
 
-  const readBackup = async (file: File): Promise<string | null> => {
-    if (file.size > LARGEST_BACKUP) return 'This file is too large to be a backup.';
+  const readBackup = async (file: File) => {
+    setBackupProblem(null);
+    if (file.size > LARGEST_BACKUP) return backupFailed('This file is too large to be a backup.');
     const text = await file.text().catch(() => null);
-    if (text === null) return 'This file could not be read.';
+    if (text === null) return backupFailed('This file could not be read.');
     try {
       session.checkBackup(text);
     } catch (error) {
-      return `${error instanceof InvalidSave ? error.message : 'This file could not be read.'} Nothing was changed.`;
+      return backupFailed(`${error instanceof InvalidSave ? error.message : 'This file could not be read.'} Nothing was changed.`);
     }
     setConfirm({
       title: 'Replace everything with this backup?',
@@ -239,12 +250,11 @@ export function App({ session, onTakeOver }: { session: Session; onTakeOver: () 
               setPanel(null);
               say('Your backup has been restored.');
             },
-            () => say('The backup could not be stored, so nothing was changed.'),
+            () => backupFailed('The backup could not be stored, so nothing was changed.'),
           );
         },
       }],
     });
-    return null;
   };
 
   const update = async () => {
@@ -473,6 +483,7 @@ export function App({ session, onTakeOver }: { session: Session; onTakeOver: () 
           onVolumePreview={() => sound.play('match')}
           onExport={saveBackup}
           onImport={readBackup}
+          backupProblem={backupProblem}
           onUpdate={update}
           onClose={closePanel}
         />
