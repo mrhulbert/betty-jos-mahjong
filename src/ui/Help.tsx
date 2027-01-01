@@ -37,12 +37,12 @@ function Example({ theme, pieces, label }: { theme: Theme; pieces: readonly Piec
             <div className={`shadows shadows-${z}`}>
               {layer.map((piece) => {
                 const { left, top } = spot(piece);
-                return <div key={piece.x} className="tile-shadow" style={{ left: left + DEPTH * unit, top: top + DEPTH * unit, width: CELL_W * unit, height: CELL_H * unit }} />;
+                return <div key={`${piece.x} ${piece.y}`} className="tile-shadow" style={{ left: left + DEPTH * unit, top: top + DEPTH * unit, width: CELL_W * unit, height: CELL_H * unit }} />;
               })}
             </div>
             {layer.map((piece) => (
               <div
-                key={piece.x}
+                key={`${piece.x} ${piece.y}`}
                 className={`tile${piece.dim ? ' dim' : ''}`}
                 style={{ ...spot(piece), width: TILE_BOX.w * unit, height: TILE_BOX.h * unit }}
               >
@@ -98,24 +98,22 @@ export function Help({ theme, onClose }: { theme: Theme; onClose: () => void }) 
           <figcaption><strong>Blocked: covered from above</strong>Covering even part of a tile blocks it. Here, both lower tiles are waiting.</figcaption>
         </figure>
         <figure>
-          <Example theme={theme} label="Two identical 8 of Bamboo tiles, both outlined." pieces={[
+          <Example theme={theme} label={`Two identical tiles, ${theme.faces['bamboo-8'].name}, both outlined.`} pieces={[
             { x: 0, y: 0, face: 'bamboo-8', mark: 'selected' }, { x: 1.3, y: 0, face: 'bamboo-8', mark: 'selected' },
           ]} />
           <figcaption><strong>A match: two of the same</strong>Most tiles match only an exact twin.</figcaption>
         </figure>
-        <figure>
-          <Example theme={theme} label="Plum flower and orchid flower, both outlined." pieces={[
-            { x: 0, y: 0, face: 'flower-plum', mark: 'selected' }, { x: 1.3, y: 0, face: 'flower-orchid', mark: 'selected' },
-          ]} />
-          <figcaption><strong>Any two flowers match</strong>The four flowers all look different, and any two make a pair.</figcaption>
-        </figure>
-        <figure>
-          <Example theme={theme} label="Spring and winter, both outlined." pieces={[
-            { x: 0, y: 0, face: 'season-spring', mark: 'selected' }, { x: 1.3, y: 0, face: 'season-winter', mark: 'selected' },
-          ]} />
-          <figcaption><strong>Any two seasons match</strong>The four seasons work the same way. A flower never matches a season.</figcaption>
-        </figure>
+        {theme.families.map(({ title, text, label, show }) => (
+          <figure key={title}>
+            <Example theme={theme} label={label} pieces={show.map((face, i) => ({
+              x: (i % 2) * 1.3, y: Math.floor(i / 2) * 1.12, face, mark: i === 0 || i === show.length - 1 ? 'selected' : null,
+            }))} />
+            <figcaption><strong>{title}</strong>{text}</figcaption>
+          </figure>
+        ))}
       </div>
+
+      <p>You can change the tile set in Settings at any time, even in the middle of a game. Only the pictures change.</p>
 
       <h3>When you want a hand</h3>
       <dl className="helpers">

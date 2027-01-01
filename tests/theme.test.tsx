@@ -1,20 +1,11 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { dealDaily } from '../src/engine/deal';
-import { FACES, type FaceId } from '../src/engine/tiles';
-import { CHINESE } from '../src/themes/chinese';
-import type { FaceArt, Theme } from '../src/themes/theme';
+import { FACES, matchGroupOfFace } from '../src/engine/tiles';
+import { THEMES } from '../src/themes';
+import type { Theme } from '../src/themes/theme';
 import { Board } from '../src/ui/Board';
 import { FaceSprites } from '../src/ui/Tile';
-
-/** A second mapping, for tests only, to prove artwork can change without touching the game. */
-const SIGNS: Theme = {
-  id: 'signs',
-  name: 'Test signs',
-  faces: Object.fromEntries(
-    FACES.map((face, i): [FaceId, FaceArt] => [face, { name: `Sign ${i + 1}`, art: <circle r={i + 1} /> }]),
-  ) as Record<FaceId, FaceArt>,
-};
 
 const draw = (theme: Theme) =>
   renderToStaticMarkup(
@@ -24,20 +15,32 @@ const draw = (theme: Theme) =>
     />,
   );
 
+const { chinese: CHINESE, signs: ROAD_SIGNS } = THEMES;
+
 describe('themes', () => {
-  it('names and draws all 42 faces differently', () => {
-    const names = FACES.map((face) => CHINESE.faces[face].name);
-    const art = FACES.map((face) => renderToStaticMarkup(<svg>{CHINESE.faces[face].art}</svg>));
+  it.each(Object.values(THEMES))('$name names and draws all 42 faces differently', (theme) => {
+    const names = FACES.map((face) => theme.faces[face].name);
+    const art = FACES.map((face) => renderToStaticMarkup(<svg>{theme.faces[face].art}</svg>));
     expect(new Set(names).size).toBe(42);
     expect(new Set(art).size).toBe(42);
   });
 
+  it.each(Object.values(THEMES))('$name labels exactly the two families whose designs differ', (theme) => {
+    const words = new Map(FACES.map((face) => [face, theme.faces[face].family]));
+    const inFamily = FACES.filter((face) => words.get(face));
+    expect(inFamily).toEqual(FACES.filter((face) => matchGroupOfFace(face) !== face));
+    for (const a of inFamily) for (const b of inFamily) {
+      expect(words.get(a) === words.get(b)).toBe(matchGroupOfFace(a) === matchGroupOfFace(b));
+    }
+    for (const { show } of theme.families) expect(new Set(show.map(matchGroupOfFace)).size).toBe(1);
+  });
+
   it('changes only pictures and words on the board', () => {
     const plain = (html: string) =>
-      html.replace(/aria-label="[^",]*,/g, 'aria-label="*,').replace(/href="#(chinese|signs)-/g, 'href="#*-');
+      html.replace(/aria-label="[^",]*,/g, 'aria-label="*,').replace(/#(chinese|signs)-/g, '#*-');
     const chinese = draw(CHINESE);
-    const signs = draw(SIGNS);
-    expect(signs).toContain('Sign 1,');
+    const signs = draw(ROAD_SIGNS);
+    expect(signs).toContain('Stop,');
     expect(signs).not.toBe(chinese);
     expect(plain(signs)).toBe(plain(chinese));
     expect(signs.match(/aria-pressed="true"/g)).toHaveLength(1);

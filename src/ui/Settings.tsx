@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react';
 import type { OfflineState } from '../pwa';
-import type { Settings as Values } from '../storage/schema';
+import { TILE_SETS, type Settings as Values } from '../storage/schema';
+import { THEMES } from '../themes';
 import { Dialog } from './Dialog';
 import { Icon } from './icons';
+import { PreviewSprites, TileArt } from './Tile';
 
 const OFFLINE: Record<OfflineState, string> = {
   ready: 'Ready. You can play without an internet connection.',
@@ -35,6 +37,27 @@ export function Settings({ values, offline, onChange, onVolumePreview, onExport,
   return (
     <Dialog title="Settings" onClose={onClose}>
       <fieldset>
+        <legend>Tile set</legend>
+        <div className="tile-sets">
+          {TILE_SETS.map((id) => {
+            const theme = THEMES[id];
+            return (
+              <label key={id} className="tile-set">
+                {id !== values.tileSet && <PreviewSprites theme={theme} labels={values.cornerLabels} />}
+                <span className="tile-set-art" aria-hidden="true">
+                  {theme.preview.map((face, i) => <span key={face}><TileArt theme={theme} face={face} piece={i} /></span>)}
+                </span>
+                <span className="tile-set-name">
+                  <input type="radio" name="tile-set" value={id} checked={id === values.tileSet} onChange={() => onChange({ tileSet: id })} />
+                  <strong>{theme.name}</strong>
+                </span>
+              </label>
+            );
+          })}
+        </div>
+        <p className="note">Change it whenever you like. Your board, clock and records stay just as they are.</p>
+      </fieldset>
+      <fieldset>
         <legend>New regular games</legend>
         {([['solvable', 'Solvable', 'There is always at least one way to clear the board.'], ['random', 'Random', 'Dealt by pure chance. Some boards need a shuffle.']] as const).map(([value, label, hint]) => (
           <label key={value} className="choice">
@@ -46,7 +69,7 @@ export function Settings({ values, offline, onChange, onVolumePreview, onExport,
       </fieldset>
       <fieldset>
         <legend>Board</legend>
-        {toggle('cornerLabels', 'Corner labels', 'Show Western numbers and letters on the tiles.')}
+        {toggle('cornerLabels', 'Corner labels', 'Show numbers and letters on traditional tiles, and family names on road signs.')}
         {toggle('highlight', 'Highlight', 'Dim the tiles that are blocked.')}
         {toggle('showTimer', 'Show the clock', 'It keeps time for your records even when hidden.')}
       </fieldset>

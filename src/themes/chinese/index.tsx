@@ -205,4 +205,20 @@ faces['dragon-white'] = {
 Object.assign(faces, botanicals(Char), seasons(Char));
 for (const face of Object.values(faces)) face.relief ??= silhouette(face.art);
 
-export const CHINESE: Theme = { id: 'chinese', name: 'Traditional Chinese', defs: <>{INK_DEFS}{BIRD_DEFS}{BOTANICAL_DEFS}</>, faces };
+export const CHINESE: Theme = { id: 'chinese', name: 'Traditional Chinese', defs: <>{INK_DEFS}{BIRD_DEFS}{BOTANICAL_DEFS}</>, faces,
+  preview: ['bamboo-1', 'flower-plum', 'dragon-red'],
+  families: [
+    {
+      title: 'Any two flowers match',
+      text: 'The four flowers all look different, and any two make a pair.',
+      label: 'Plum flower and orchid flower, both outlined.',
+      show: ['flower-plum', 'flower-orchid'],
+    },
+    {
+      title: 'Any two seasons match',
+      text: 'The four seasons work the same way. A flower never matches a season.',
+      label: 'Spring and winter, both outlined.',
+      show: ['season-spring', 'season-winter'],
+    },
+  ],
+};

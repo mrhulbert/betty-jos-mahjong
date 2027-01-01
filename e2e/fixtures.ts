@@ -56,7 +56,7 @@ export async function findPair(page: Page): Promise<[number, number]> {
   const pair = await page.locator('.tile.free').evaluateAll((all) => {
     const seen = new Map<string, number>();
     for (const t of all) {
-      const name = t.getAttribute('aria-label')!.split(',')[0]!.replace(/^.*\((Flower|Season)\)$/, '$1');
+      const name = t.getAttribute('aria-label')!.split(',')[0]!.replace(/^.*\((Flower|Season|Wildlife|Park)\)$/, '$1');
       const slot = Number(t.getAttribute('data-slot'));
       if (seen.has(name)) return [seen.get(name)!, slot];
       seen.set(name, slot);

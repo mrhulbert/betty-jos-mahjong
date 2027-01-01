@@ -44,3 +44,23 @@ test('dialogs', async ({ page }) => {
     await page.keyboard.press('Escape');
   }
 });
+
+test('road signs', async ({ page }) => {
+  await open(page);
+  await openToday(page);
+  await page.locator('nav').getByRole('button', { name: 'Settings' }).click();
+  await page.getByLabel('American Road Signs').check();
+  await shoot(page, 'signs-settings');
+  await page.keyboard.press('Escape');
+  await page.locator('nav').getByRole('button', { name: 'How to Play' }).click();
+  await page.getByText('Any two park signs match').scrollIntoViewIfNeeded();
+  await shoot(page, 'signs-help');
+  await page.keyboard.press('Escape');
+  await playWitness(page, '2027-01-10', 0, 6);
+  for (const [name, width, height] of [['signs-desktop', 1440, 900], ['signs-phone-upright', 390, 844], ['signs-phone-sideways', 844, 390]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.mouse.move(2, 2);
+    await page.waitForTimeout(300);
+    await shoot(page, name);
+  }
+});

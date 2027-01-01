@@ -1,26 +1,51 @@
-exit 0
 
-  ✓   4 [chromium] › e2e/access.spec.ts:81:1 › About shows the dedication exactly (1.3s)
-  ✓   3 [chromium] › e2e/access.spec.ts:95:1 › the calendar moves by keyboard and never past today (1.5s)
-  ✓   6 [chromium] › e2e/access.spec.ts:142:1 › reduced motion removes matched tiles at once (1.1s)
-  ✓   5 [chromium] › e2e/access.spec.ts:109:1 › all four sounds play, and mute silences them (1.5s)
+> betty-jos-mahjong@1.1.0 test:e2e
+> playwright test --project=chromium --trace off
+
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[WebServer] [plugin builtin:vite-reporter] 
+[WebServer] (!) Some chunks are larger than 500 kB after minification. Consider:
+[WebServer] - Using dynamic import() to code-split the application
+[WebServer] - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[WebServer] - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+Running 30 tests using 4 workers
+
+  ✓   1 [chromium] › e2e/access.spec.ts:81:1 › About shows the dedication exactly (1.2s)
+  ✓   2 [chromium] › e2e/access.spec.ts:95:1 › the calendar moves by keyboard and never past today (1.4s)
+  ✓   6 [chromium] › e2e/access.spec.ts:142:1 › reduced motion removes matched tiles at once (1.0s)
+  ✓   5 [chromium] › e2e/access.spec.ts:109:1 › all four sounds play, and mute silences them (1.6s)
+  ✓   7 [chromium] › e2e/access.spec.ts:159:1 › the whole board and every control fit at common sizes (2.5s)
   ✓   8 [chromium] › e2e/access.spec.ts:191:3 › touch › pinch zooms, a drag pans without choosing, a tap chooses, Fit Board returns (2.2s)
-  ✓   7 [chromium] › e2e/access.spec.ts:159:1 › the whole board and every control fit at common sizes (2.9s)
-  ✓   9 [chromium] › e2e/offline.spec.ts:56:3 › plays fully offline from a cold start at a site root (3.5s)
-  ✓  10 [chromium] › e2e/offline.spec.ts:56:3 › plays fully offline from a cold start at a repository path (3.9s)
-  ✓  12 [chromium] › e2e/offline.spec.ts:122:1 › the manifest and every icon resolve at both addresses (96ms)
-  ✓   2 [chromium] › e2e/access.spec.ts:7:1 › no accessibility violations on the board or in any dialog (11.3s)
-  ✓  13 [chromium] › e2e/play.spec.ts:7:1 › select, clear, transfer, ignore blocked tiles, match, undo (1.8s)
-  ✓   1 [chromium] › e2e/access.spec.ts:24:1 › the whole game works from the keyboard (13.1s)
+  ✓  10 [chromium] › e2e/offline.spec.ts:56:3 › plays fully offline from a cold start at a repository path (3.3s)
+  ✓   9 [chromium] › e2e/offline.spec.ts:56:3 › plays fully offline from a cold start at a site root (3.4s)
+  ✓  12 [chromium] › e2e/offline.spec.ts:122:1 › the manifest and every icon resolve at both addresses (86ms)
+  ✓   3 [chromium] › e2e/access.spec.ts:7:1 › no accessibility violations on the board or in any dialog (10.2s)
+  ✓  13 [chromium] › e2e/play.spec.ts:8:1 › select, clear, transfer, ignore blocked tiles, match, undo (1.7s)
+  ✓   4 [chromium] › e2e/access.spec.ts:24:1 › the whole game works from the keyboard (11.1s)
+  ✓  15 [chromium] › e2e/play.spec.ts:33:1 › hints cycle, highlight dims, and neither plays a move (2.5s)
   ✓  11 [chromium] › e2e/offline.spec.ts:86:1 › an update waits for the player and keeps the game (4.7s)
-  ✓  14 [chromium] › e2e/play.spec.ts:32:1 › hints cycle, highlight dims, and neither plays a move (4.0s)
-  ✓  17 [chromium] › e2e/play.spec.ts:119:1 › restart and new game ask first, and cancel changes nothing (3.4s)
-  ✓  16 [chromium] › e2e/play.spec.ts:85:1 › regular, daily and earlier boards survive switching and reloads (5.3s)
-  ✓  19 [chromium] › e2e/play.spec.ts:179:1 › a dead end offers only what can help (2.5s)
-  ✓  21 [chromium] › e2e/play.spec.ts:242:1 › a failed save warns, offers a backup, and recovers (2.0s)
-  ✓  20 [chromium] › e2e/play.spec.ts:210:1 › backups move to a fresh profile, and bad files change nothing (4.2s)
-  ✓  15 [chromium] › e2e/play.spec.ts:52:1 › a full daily game: one win, the calendar check, statistics and practice (12.2s)
-  ✓  22 [chromium] › e2e/play.spec.ts:264:1 › only one window plays at a time (2.5s)
-  ✓  18 [chromium] › e2e/play.spec.ts:142:1 › the clock waits in dialogs and while paused, and can be hidden (9.6s)
+  ✓  17 [chromium] › e2e/play.spec.ts:120:1 › restart and new game ask first, and cancel changes nothing (2.8s)
+  ✓  16 [chromium] › e2e/play.spec.ts:86:1 › regular, daily and earlier boards survive switching and reloads (4.7s)
+  ✓  19 [chromium] › e2e/play.spec.ts:180:1 › a dead end offers only what can help (2.3s)
+  ✓  21 [chromium] › e2e/play.spec.ts:243:1 › a failed save warns, offers a backup, and recovers (1.7s)
+  ✓  20 [chromium] › e2e/play.spec.ts:211:1 › backups move to a fresh profile, and bad files change nothing (3.8s)
+  ✓  22 [chromium] › e2e/play.spec.ts:265:1 › only one window plays at a time (2.4s)
+  -  24 [chromium] › e2e/screenshots.spec.ts:11:3 › desktop
+  -  25 [chromium] › e2e/screenshots.spec.ts:11:3 › narrow-laptop
+  -  26 [chromium] › e2e/screenshots.spec.ts:11:3 › phone-upright
+  -  27 [chromium] › e2e/screenshots.spec.ts:11:3 › phone-sideways
+  -  28 [chromium] › e2e/screenshots.spec.ts:22:1 › selection, hint and highlight
+  -  29 [chromium] › e2e/screenshots.spec.ts:34:1 › dialogs
+  -  30 [chromium] › e2e/screenshots.spec.ts:48:1 › road signs
+  ✓  18 [chromium] › e2e/play.spec.ts:143:1 › the clock waits in dialogs and while paused, and can be hidden (9.3s)
+  ✓  14 [chromium] › e2e/play.spec.ts:53:1 › a full daily game: one win, the calendar check, statistics and practice (12.5s)
+  ✓  23 [chromium] › e2e/play.spec.ts:284:1 › changing the tile set mid-game changes only the pictures (3.1s)
 
-  22 passed
+  7 skipped
+  23 passed (25.3s)
+exit 0

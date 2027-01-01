@@ -182,6 +182,13 @@ legend { float: left; font: 400 20px/1.35 var(--serif); padding: 0; margin-botto
 .switch, .slider { justify-content: space-between; }
 .choice small, .switch small { display: block; font-size: 15.5px; line-height: 1.35; color: #5d5238; }
 .choice strong, .switch strong, .slider strong { font-weight: 700; }
+.tile-sets { clear: both; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.tile-set { position: relative; display: grid; gap: 10px; padding: 14px 12px 8px; border: 2px solid #cdbd92; border-radius: 10px; cursor: pointer; }
+.tile-set:hover { background: #f6ecd2; }
+.tile-set:has(:checked) { border-color: var(--jade); background: #fffdf6; }
+.tile-set-art { display: flex; justify-content: center; gap: 6px; }
+.tile-set-art > span { width: 56px; height: 72px; }
+.tile-set-name { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; }
 input[type='radio'] { width: 24px; height: 24px; margin: 0; flex: none; accent-color: var(--jade); }
 input[role='switch'] {
   appearance: none; flex: none; width: 54px; height: 32px; margin: 0; border-radius: 16px; background: #83775a; position: relative; cursor: pointer; transition: background 120ms;

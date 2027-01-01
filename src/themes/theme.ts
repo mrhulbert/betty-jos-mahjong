@@ -26,7 +26,22 @@ export interface Theme {
   name: string;
   /** Shared gradients. Ids must be unique to the theme. */
   defs?: ReactNode;
+  /** The tile body for each layer, lowest first: lit corner, middle, far corner. */
+  ivory?: readonly (readonly [string, string, string])[];
   faces: Readonly<Record<FaceId, FaceArt>>;
+  /** Three faces that show what the set is like. */
+  preview: readonly FaceId[];
+  /** How to Play's lessons on the two families whose four designs all match one another. */
+  families: readonly FamilyLesson[];
+}
+
+export interface FamilyLesson {
+  title: string;
+  text: string;
+  /** What the picture shows, for anyone who cannot see it. */
+  label: string;
+  /** Two faces side by side, or all four in a square. The first and last are outlined. */
+  show: readonly FaceId[];
 }
 
 export const faceSymbolId = (theme: Theme, face: FaceId) => `${theme.id}-${face}`;

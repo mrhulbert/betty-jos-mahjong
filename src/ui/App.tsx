@@ -7,7 +7,8 @@ import type { Session } from '../game/session';
 import { applyUpdate, offline } from '../pwa';
 import { deliver } from '../deliver';
 import { InvalidSave } from '../storage/schema';
-import { tileName, type Theme } from '../themes/theme';
+import { THEMES } from '../themes';
+import { tileName } from '../themes/theme';
 import { About } from './About';
 import { Board, type BoardHandle } from './Board';
 import { Calendar, DayMark } from './Calendar';
@@ -26,11 +27,12 @@ type Panel = 'calendar' | 'statistics' | 'settings' | 'help' | 'about' | 'menu';
 const MODE = { solvable: 'Solvable', random: 'Random', daily: 'Daily Game' } as const;
 const LARGEST_BACKUP = 50_000_000;
 
-export function App({ session, theme, onTakeOver }: { session: Session; theme: Theme; onTakeOver: () => void }) {
+export function App({ session, onTakeOver }: { session: Session; onTakeOver: () => void }) {
   const state = useSyncExternalStore(session.subscribe, session.getState);
   const offlineState = useSyncExternalStore(offline.subscribe, offline.getState);
   const { ready, save, game, pairs, today } = state;
   const { settings } = save;
+  const theme = THEMES[settings.tileSet];
 
   const [panel, setPanel] = useState<Panel | null>(null);
   const [confirm, setConfirm] = useState<ConfirmRequest | null>(null);

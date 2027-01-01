@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { readFile } from 'node:fs/promises';
 import { World } from '../tests/helpers';
 import { boardTiles, button, count, expect, findPair, open, openToday, playWitness, restore, tap, test, tile } from './fixtures';
@@ -279,3 +280,35 @@ async function tapPair(page: Parameters<typeof tap>[0]) {
   await tap(page, b);
   await expect(count(page, 'Tiles')).toHaveText(String(before - 2));
 }
+
+test('changing the tile set mid-game changes only the pictures', async ({ page }) => {
+  await open(page);
+  const pair = await findPair(page);
+  await tap(page, pair[0]);
+  await tap(page, pair[1]);
+  await expect(count(page, 'Tiles')).toHaveText('142');
+  const [chosen] = await findPair(page);
+  await tap(page, chosen);
+  const before = await boardTiles(page);
+  const matches = await count(page, 'Matches').innerText();
+
+  await button(page, 'Settings').click();
+  await page.getByLabel('American Road Signs').check();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.tile[data-tile] use[href^="#signs-"]')).toHaveCount(142);
+  expect(await boardTiles(page)).toEqual(before);
+  await expect(count(page, 'Matches')).toHaveText(matches);
+  await expect(tile(page, chosen)).toHaveAttribute('aria-pressed', 'true');
+  await expect(tile(page, pair[0])).toHaveCount(0);
+
+  // It is remembered, and the move made with the other tiles can still be taken back.
+  await page.reload();
+  await expect(page.locator('.tile[data-tile] use[href^="#signs-"]')).toHaveCount(142);
+  await button(page, 'Undo').click();
+  await expect(count(page, 'Tiles')).toHaveText('144');
+
+  await button(page, 'How to Play').click();
+  await expect(page.getByText('Any two wildlife signs match')).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+});
