@@ -1,0 +1,91 @@
+import { useRef, useState } from 'react';
+import type { OfflineState } from '../pwa';
+import type { Settings as Values } from '../storage/schema';
+import { Dialog } from './Dialog';
+import { Icon } from './icons';
+
+const OFFLINE: Record<OfflineState, string> = {
+  ready: 'Ready. You can play without an internet connection.',
+  update: 'Ready. A newer version is waiting.',
+  preparing: 'Getting ready. Stay online for a moment.',
+  unsupported: 'Not available in this browser or at this address.',
+};
+
+interface SettingsProps {
+  values: Values;
+  offline: OfflineState;
+  onChange: (patch: Partial<Values>) => void;
+  onVolumePreview: () => void;
+  onExport: () => void;
+  /** Resolves to a problem to show, or null. */
+  onImport: (file: File) => Promise<string | null>;
+  onUpdate: () => void;
+  onClose: () => void;
+}
+
+export function Settings({ values, offline, onChange, onVolumePreview, onExport, onImport, onUpdate, onClose }: SettingsProps) {
+  const file = useRef<HTMLInputElement>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const toggle = (key: 'cornerLabels' | 'showTimer' | 'highlight' | 'muted', label: string, hint: string, inverted = false) => (
+    <label className="switch">
+      <span><strong>{label}</strong><small>{hint}</small></span>
+      <input type="checkbox" role="switch" checked={values[key] !== inverted} onChange={(e) => onChange({ [key]: e.target.checked !== inverted })} />
+    </label>
+  );
+  return (
+    <Dialog title="Settings" onClose={onClose}>
+      <fieldset>
+        <legend>New regular games</legend>
+        {([['solvable', 'Solvable', 'There is always at least one way to clear the board.'], ['random', 'Random', 'Dealt by pure chance. Some boards need a shuffle.']] as const).map(([value, label, hint]) => (
+          <label key={value} className="choice">
+            <input type="radio" name="deals" value={value} checked={values.futureDeals === value} onChange={() => onChange({ futureDeals: value })} />
+            <span><strong>{label}</strong><small>{hint}</small></span>
+          </label>
+        ))}
+        <p className="note">This applies to your next game. The board you have open stays as it is.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Board</legend>
+        {toggle('cornerLabels', 'Corner labels', 'Show Western numbers and letters on the tiles.')}
+        {toggle('highlight', 'Highlight', 'Dim the tiles that are blocked.')}
+        {toggle('showTimer', 'Show the clock', 'It keeps time for your records even when hidden.')}
+      </fieldset>
+      <fieldset>
+        <legend>Sound</legend>
+        {toggle('muted', 'Sound', 'Soft clicks for tiles and a chime when you win.', true)}
+        <label className="slider">
+          <strong>Volume</strong>
+          <input
+            type="range" min="0" max="100" step="5" value={Math.round(values.volume * 100)}
+            aria-valuetext={`${Math.round(values.volume * 100)} percent`}
+            onChange={(e) => onChange({ volume: Number(e.target.value) / 100 })}
+            onPointerUp={onVolumePreview}
+            onKeyUp={onVolumePreview}
+          />
+        </label>
+      </fieldset>
+      <fieldset>
+        <legend>Backup</legend>
+        <p>Your games, statistics and settings are kept only in this browser on this device. Clearing the browser's site data can erase them. Save a backup to keep them safe or to move to another device.</p>
+        <div className="button-row">
+          <button type="button" className="button" onClick={onExport}><Icon name="download" />Save a Backup</button>
+          <button type="button" className="button" onClick={() => file.current!.click()}><Icon name="upload" />Restore a Backup</button>
+        </div>
+        <input
+          ref={file} type="file" accept="application/json,.json" hidden aria-label="Backup file"
+          onChange={async (event) => {
+            const picked = event.target.files?.[0];
+            event.target.value = '';
+            if (picked) setProblem(await onImport(picked));
+          }}
+        />
+        {problem && <p className="problem" role="alert">{problem}</p>}
+      </fieldset>
+      <fieldset>
+        <legend>Playing offline</legend>
+        <p>{OFFLINE[offline]}</p>
+        {offline === 'update' && <button type="button" className="button" onClick={onUpdate}>Update Now</button>}
+      </fieldset>
+    </Dialog>
+  );
+}

@@ -1,0 +1,89 @@
+# Betty Jo's Mahjong
+
+A quiet, single-player Mahjong Solitaire game, made to honor Betty Jo. It runs in the browser, works offline once loaded, and keeps every save on the player's own device.
+
+![The board](docs/screenshots/desktop.png)
+
+## Run it
+
+Use Node 22.12 or newer. It was built and tested with 22.24.0.
+
+```sh
+npm ci
+npm test
+npm run build
+npm run preview
+```
+
+Open the address that `preview` prints. Opening `index.html` straight from disk will not work.
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server |
+| `npm test` | Rules, deals, saves and records, once |
+| `npm run typecheck` | Strict TypeScript check |
+| `npm run test:e2e` | Browser tests in Chromium against production builds at `/` and `/betty/` |
+| `npm run test:e2e:all` | The same in Playwright's Chromium, Firefox and WebKit |
+| `npm run build` | Production files in `dist` |
+| `npm run preview` | Serves `dist` |
+| `npm run build:trial` | A copy in `dist-trial` for a claude.ai preview page, without offline play |
+| `npm run screenshots` | Redraws `docs/screenshots` |
+| `npm run icons` | Redraws the PNG icons from `icon.svg` |
+
+Before the browser tests, run `npx playwright install` once.
+
+## Publish it
+
+Nothing has been published. Pick one address and keep it: saves belong to one browser at one address. Save a backup in Settings before moving. Anyone who can open the site can read the dedication.
+
+### GitHub Pages
+
+1. Push this folder to a GitHub repository.
+2. In Settings, Pages, set Source to GitHub Actions.
+3. On the Actions tab, open Publish to GitHub Pages and choose Run workflow on the default branch.
+4. Open the address shown when it finishes. The workflow finds the right base path for both project and root addresses.
+
+### Cloudflare Pages
+
+1. In Workers & Pages, create a Pages project and connect the repository.
+2. Set the production branch, and set the root directory to the folder that holds `package.json`.
+3. Build command `npm run build`, output directory `dist`.
+4. Leave `BASE_PATH` unset. Cloudflare reads the Node version from `.nvmrc`.
+5. Leave Web Analytics off. The page's content policy blocks outside scripts in any case.
+
+### Install it
+
+Wait until Settings says the game is ready offline. Then:
+
+- Chrome or Edge: Install, in the address bar.
+- Safari on a Mac: File, Add to Dock.
+- Safari on iPhone: Share, Add to Home Screen.
+
+Open it once from the new icon while online, then try it offline. On iPhone the installed copy keeps its own saves, so bring old ones over with a backup.
+
+## How it is put together
+
+| Folder | Contents |
+|---|---|
+| `src/engine` | Tiles, Turtle geometry, rules, seeded numbers and deals. No browser code. |
+| `src/game` | One attempt, the session and its clock, records, dates and wording |
+| `src/storage` | Save format, checks, migration, backups and IndexedDB |
+| `src/themes` | Artwork and names for the 42 faces |
+| `src/ui` | React screens, board, sound and styles |
+| `scripts/offline-plugin.ts` | Writes the service worker and content policy at build time |
+
+Two things to leave alone:
+
+- **Daily deals are frozen.** `random.ts`, the `turtle-v1` path in `deal.ts`, the tile order and the slot order decide every date's board. To change dealing, add a new version beside the old one. Tests compare known dates.
+- **Saves are versioned.** When a stored shape changes, raise `SCHEMA_VERSION` and add a step to `MIGRATIONS` in `src/storage/schema.ts`.
+
+## Choices made where the brief was open
+
+- New Game from a daily board offers to continue a regular game in progress or replace it.
+- A win that used help competes only with other wins that used help, and the message says which.
+- Play Again on a daily board replays that date as practice.
+- Only one window plays at a time. A second one offers to take over, so two copies cannot overwrite each other.
+- If a save cannot be read, it is left untouched until the player restores a backup or starts fresh.
+- On a sideways phone the six buttons rest on the felt beside the board. That makes the tiles about a quarter larger than upright.
+
+See [test results and limits](docs/TEST-RESULTS.md) and [artwork and licenses](docs/ATTRIBUTION.md).

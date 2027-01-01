@@ -1,0 +1,138 @@
+import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { createServer, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { extname, join } from 'node:path';
+import type { Page } from '@playwright/test';
+import { dealDaily } from '../src/engine/deal';
+import { boardTiles, button, count, expect, open, openToday, playWitness, test } from './fixtures';
+
+const TYPES: Record<string, string> = {
+  '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png',
+  '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json',
+};
+
+/** A plain static host that can be switched off for real, or given a new version of the site. */
+async function host(source: string, base: string) {
+  const folder = await mkdtemp(join(tmpdir(), 'betty-'));
+  await cp(source, folder, { recursive: true });
+  const listener = createServer(async (request, response) => {
+    const path = new URL(request.url!, 'http://localhost').pathname;
+    const file = path === base ? 'index.html' : path.slice(base.length);
+    try {
+      if (!path.startsWith(base)) throw new Error('outside');
+      const body = await readFile(join(folder, file));
+      response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'text/plain' }).end(body);
+    } catch {
+      response.writeHead(404).end();
+    }
+  });
+  await new Promise<void>((resolve) => listener.listen(0, 'localhost', resolve));
+  const { port } = listener.address() as AddressInfo;
+  return {
+    url: `http://localhost:${port}${base}`,
+    folder,
+    stop: () => close(listener),
+    clean: async () => {
+      await close(listener);
+      await rm(folder, { recursive: true, force: true });
+    },
+  };
+}
+const close = (server: Server) =>
+  new Promise<void>((resolve) => {
+    server.close(() => resolve());
+    server.closeAllConnections();
+  });
+
+async function offlineReady(page: Page) {
+  await button(page, 'Settings').click();
+  await expect(page.getByText('You can play without an internet connection.')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.notice')).toHaveCount(0);
+}
+
+for (const [name, folder, base] of [['site root', 'dist', '/'], ['repository path', 'dist-sub', '/betty/']] as const) {
+  test(`plays fully offline from a cold start at a ${name}`, async ({ page, context }) => {
+    const site = await host(folder, base);
+    try {
+      await page.clock.setFixedTime(new Date(2027, 0, 10, 12));
+      await open(page, site.url);
+      await offlineReady(page);
+      const scope = await page.evaluate(async () => (await navigator.serviceWorker.ready).scope);
+      expect(scope).toBe(site.url);
+      await openToday(page);
+      await playWitness(page, '2027-01-10', 0, 2);
+      await page.close();
+      await site.stop();
+
+      // A new day, with no network at all.
+      const later = await context.newPage();
+      await later.clock.setFixedTime(new Date(2027, 0, 11, 8));
+      await open(later, site.url);
+      await expect(count(later, 'Tiles')).toHaveText('140');
+      await expect.poll(() => later.evaluate(() => document.fonts.check("20px 'Libre Caslon Text'"))).toBe(true);
+      await later.getByRole('button', { name: /^Daily Game/ }).click();
+      await later.locator('[data-date="2027-01-11"]').click();
+      await button(later, "Play Today's Game").click();
+      const expected = dealDaily('2027-01-11').board.map((tile, slot) => `${slot}:${tile}`).sort();
+      expect(await boardTiles(later)).toEqual(expected);
+    } finally {
+      await site.clean();
+    }
+  });
+}
+
+test('an update waits for the player and keeps the game', async ({ page }) => {
+  const site = await host('dist', '/');
+  try {
+    await open(page, site.url);
+    await offlineReady(page);
+    await openToday(page);
+    const date = await page.evaluate(() => {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    });
+    await playWitness(page, date, 0, 3);
+    const board = await boardTiles(page);
+
+    const index = join(site.folder, 'index.html');
+    await writeFile(index, (await readFile(index, 'utf8')).replace('<html lang="en">', '<html lang="en" data-version="two">'));
+    const worker = join(site.folder, 'sw.js');
+    await writeFile(worker, (await readFile(worker, 'utf8')).replace(/PREFIX \+ "\w+"/, 'PREFIX + "version-two"'));
+    await page.evaluate(async () => void (await (await navigator.serviceWorker.ready).update()));
+
+    await expect(page.getByText('A newer version is ready.')).toBeVisible();
+    expect(await boardTiles(page)).toEqual(board);
+    // The notice never covers a tile.
+    const notice = (await page.locator('.notice').boundingBox())!;
+    const highest = await page.locator('.tile').evaluateAll((all) => Math.min(...all.map((t) => t.getBoundingClientRect().top)));
+    expect(notice.y + notice.height).toBeLessThanOrEqual(highest);
+    await expect(page.locator('html')).not.toHaveAttribute('data-version', 'two');
+    await button(page, 'Update Now').click();
+    await expect(page.locator('html')).toHaveAttribute('data-version', 'two');
+    await expect(count(page, 'Tiles')).toHaveText('138');
+    expect(await boardTiles(page)).toEqual(board);
+    await expect.poll(() => page.evaluate(async () => (await caches.keys()).length)).toBe(1);
+  } finally {
+    await site.clean();
+  }
+});
+
+test('the manifest and every icon resolve at both addresses', async ({ request }) => {
+  for (const url of ['http://localhost:4173/', 'http://localhost:4174/betty/']) {
+    const response = await request.get(`${url}manifest.webmanifest`);
+    const manifest = await response.json();
+    expect(manifest.name).toBe("Betty Jo's Mahjong");
+    expect(new URL(manifest.start_url, response.url()).href).toBe(url);
+    expect(new URL(manifest.scope, response.url()).href).toBe(url);
+    expect(manifest.icons.map((i: { sizes: string; purpose?: string }) => `${i.sizes} ${i.purpose ?? 'any'}`)).toEqual([
+      '192x192 any', '512x512 any', '512x512 maskable',
+    ]);
+    for (const path of [...manifest.icons.map((i: { src: string }) => i.src), 'icons/apple-touch-icon.png', 'icons/icon.svg']) {
+      const icon = await request.get(new URL(path, url).href);
+      expect(icon.status(), path).toBe(200);
+      expect(icon.headers()['content-type']).toContain('image/');
+    }
+  }
+});

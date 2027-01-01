@@ -1,0 +1,35 @@
+# A quiet table for Betty Jo
+
+Fill the viewport with subtly textured emerald felt, darkening gently toward the edges. A small gold lotus sits beside **Betty Jo's Mahjong** in a readable serif. Use large, plain labels and generous spacing. Avoid neon, casino styling, decorative clutter and permanent sidebars.
+
+| Element | Color |
+|---|---|
+| Felt / edges | #155C46 / #0B372C |
+| Ivory face / side | #FFF8E7 / #D8C9A5 |
+| Antique gold / cream text | #D4AF61 / #FAF4E4 |
+| Red / jade / blue ink | #B5232B / #14704B / #193E78 |
+
+## Screen order
+
+1. Title, Daily Game with calendar and completion check, Statistics, Sound and Settings. Keep How to Play and About easy to find.
+2. Compact centered time, tiles left and matches. Provide Pause and fullscreen where supported.
+3. Center the largest complete Turtle that fits, accounting for bevels and shadows. Use overhead geometry, small consistent layer offsets, rounded corners and warm ivory thickness. Keep exposed edges legible as the stack shrinks.
+4. Gold New Game button with dark text. Pair familiar icons with labels for Restart, Undo, Hint, Shuffle and Highlight. Show unavailable and pressed states clearly.
+
+On narrow screens wrap controls or move secondary actions into a labeled menu. Support portrait and landscape, gently suggest landscape, respect safe areas and offer pinch zoom, pan and Fit Board. Distinguish a pan from a selection. Preserve browser zoom. Prioritize Mac and PC, then iPhone.
+
+## Faces and feedback
+
+Draw detailed scalable SVG artwork with traditional colors. Include the one-bamboo bird, jointed stalks, ornamental dots, Chinese numeral and 萬 faces, directional winds, red 中, green 發, framed white dragon and individual botanical and seasonal illustrations. Avoid emoji and generic Mahjong glyphs. Default Western corner numbers and letters on, with an off switch. Keep large central artwork distinct without labels or color alone.
+
+Use gold selection outlines, a distinct paired hint outline and visible keyboard focus. Matched tiles fade for about 120 ms, instantly with reduced motion. No flying pieces, particles or other flourishes. Use a light tap, two ivory clicks on a match, brief mixing sound on shuffle and gentle win chime. Unlock audio on interaction. Persist mute and volume. No music, buzzers or narration.
+
+## Access and help
+
+Aim for 44 px control targets and 4.5:1 ordinary text contrast. Give tiles accessible names and state. Support arrow navigation, Enter or Space to select, modal focus management and status announcements. Suppress shortcuts in inputs, during incompatible dialogs and with browser modifiers.
+
+| Key | U | H | S | P | M | Escape |
+|---|---|---|---|---|---|---|
+| Action | Undo | Hint | Shuffle | Pause/resume | Mute | Close top dialog or deselect |
+
+Illustrate How to Play with live tile art showing an open side, blocked sides, partial top cover, an exact match, two different flowers and two different seasons. Explain assistance and records. Skip mandatory tutorials.

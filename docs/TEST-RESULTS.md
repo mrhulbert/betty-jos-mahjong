@@ -1,0 +1,40 @@
+# Test results and limits
+
+Run on January 1, 2027 on Ubuntu 24.04 with Node 22.24.0. Full output is in `docs/results`.
+
+| Check | Command | Result |
+|---|---|---|
+| Types | `npm run typecheck` | No errors |
+| Rules, deals, saves, records, themes | `npm test` | 75 of 75 passed |
+| Production builds in Chromium 153, at `/` and `/betty/` | `npm run test:e2e` | 22 of 22 passed (the 6 skipped entries only draw screenshots) |
+| Production build in Firefox 162 | `npm run test:engines -- firefox <geckodriver> <firefox>` | 14 of 14 passed |
+| Production build in WebKitGTK 2.52 | `npm run test:engines -- webkit <WebKitWebDriver>` | 14 of 14 passed |
+| Known problems in packages | `npm audit` | None found |
+
+## What they cover
+
+- **Rules:** tile inventory, every Turtle slot, 35 opening free tiles, all blocking cases, flower and season families, hint order.
+- **Deals:** 1,000 solvable seeds and all 366 dates of 2028 replayed to an empty board, the fallback paths, a stuck random deal, and six frozen dates. Firefox and WebKit dealt two of those dates, one a leap day, exactly as frozen.
+- **Play:** selecting, rapid taps during the fade, hints, highlight, unlimited undo through a shuffle and a reload, restart, both kinds of dead end, every confirmation and its cancel.
+- **Time and records:** every pause reason, sleep, reloads, streaks across leap day, new year and daylight saving, late finishes, practice rounds, ties, personal bests, message rotation.
+- **Saves:** switching boards, backup to a fresh profile, 17 kinds of damaged backup, failed writes and recovery, a second window.
+- **Access:** automated axe checks on the board and five dialogs, keyboard play, shortcuts, focus return, reduced motion, mute and all four sounds triggering.
+- **Fit:** the whole board and every control inside the window at eight sizes from 320 by 568 to 1920 by 1080, with targets of at least 44 pixels.
+- **Offline:** cold start with the server off at both addresses, the next day's board offline, and an update that waits and keeps the game.
+- **Privacy:** every browser test fails on a console error or any request to another site.
+
+## Not tested
+
+- **Real devices:** iPhone or iPad Safari, Mac Safari, Windows Edge. WebKitGTK shares Safari's engine but is not Safari.
+- **Installing** the app on any device, and safe areas around a real notch.
+- **Screen readers:** names, states and announcements were checked in the page, but nobody has listened to them in VoiceOver or NVDA.
+- **Sound by ear:** tests confirm the sounds start. Nobody has judged how they sound.
+- **Full screen:** the button was not exercised.
+- **The full browser suite in Firefox and WebKit:** Playwright's own builds of those could not be downloaded here, so a shorter check ran in them. `npm run test:e2e:all` runs everything on a machine that has them.
+- **Hosting:** neither host has been used, and the Pages workflow has not run.
+
+## Known limits
+
+- Saves live in one browser at one address. Only a backup moves them.
+- On an upright phone the tiles are small. Turning the phone or pinching helps.
+- Full screen does not exist in iPhone Safari, so the button is hidden there.

@@ -1,0 +1,17 @@
+{
+  "name": "Betty Jo's Mahjong",
+  "short_name": "Betty Jo's",
+  "description": "A quiet game of Mahjong Solitaire, made to honor Betty Jo.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0B372C",
+  "theme_color": "#0B372C",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

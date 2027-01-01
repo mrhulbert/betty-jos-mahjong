@@ -1,0 +1,137 @@
+import { TURTLE, type Layout, type SlotId } from './layout';
+import { below, seededRng, shuffled, type Rng } from './random';
+import { freeSlots, isLegalPair, removePair, tilesLeft, type Board, type Pair } from './rules';
+import { matchGroup, TILE_COUNT, tilesMatch, type TileId } from './tiles';
+import { VERIFIED_TURTLE_PATHS } from './verifiedPaths';
+
+/** Names the exact algorithm below. Never edit it in place: add turtle-v2 beside it. */
+export const GENERATOR = 'turtle-v1';
+
+/** Search steps allowed before falling back to a verified path. Counted, never timed. */
+export const SEARCH_BUDGET = 4000;
+
+const ALL_TILES: readonly TileId[] = Array.from({ length: TILE_COUNT }, (_, id) => id);
+
+/** Any arrangement at all, including ones with no opening move. */
+export function dealRandom(rng: Rng): Board {
+  return shuffled(rng, ALL_TILES);
+}
+
+/**
+ * Clears a full board by lifting two free slots at a time, backing out of dead ends.
+ * Returns null when the budget runs out.
+ */
+export function findRemovalPath(layout: Layout, rng: Rng, budget: number): Pair[] | null {
+  interface Step {
+    board: Board;
+    choices: Pair[];
+  }
+  const occupied: Board = layout.slots.map((slot) => slot.id);
+  const choicesFor = (board: Board): Pair[] => {
+    const free = freeSlots(layout, board);
+    return shuffled(
+      rng,
+      free.flatMap((a, i) => free.slice(i + 1).map((b): Pair => [a, b])),
+    );
+  };
+  const path: Pair[] = [];
+  const steps: Step[] = [{ board: occupied, choices: choicesFor(occupied) }];
+  for (let spent = 0; spent < budget; spent++) {
+    const step = steps[steps.length - 1];
+    if (!step) return null;
+    const choice = step.choices.pop();
+    if (!choice) {
+      steps.pop();
+      path.pop();
+      continue;
+    }
+    path.push(choice);
+    const board = removePair(step.board, choice[0], choice[1]);
+    if (tilesLeft(board) === 0) return path;
+    steps.push({ board, choices: choicesFor(board) });
+  }
+  return null;
+}
+
+/** Plays a path by the real rules. True only if it clears the board. */
+export function pathClears(layout: Layout, deal: Board, path: readonly Pair[]): boolean {
+  let board = deal;
+  for (const [a, b] of path) {
+    if (!isLegalPair(layout, board, a, b)) return false;
+    board = removePair(board, a, b);
+  }
+  return tilesLeft(board) === 0;
+}
+
+function assignPairs(rng: Rng, path: readonly Pair[]): Board {
+  const groups = new Map<string, TileId[]>();
+  for (const tile of ALL_TILES) {
+    const key = matchGroup(tile);
+    const members = groups.get(key);
+    if (members) members.push(tile);
+    else groups.set(key, [tile]);
+  }
+  const pairs: [TileId, TileId][] = [];
+  for (const members of groups.values()) {
+    const mixed = shuffled(rng, members);
+    for (let i = 0; i < mixed.length; i += 2) pairs.push([mixed[i]!, mixed[i + 1]!]);
+  }
+  const order = shuffled(rng, pairs);
+  const board: (TileId | null)[] = Array.from({ length: TILE_COUNT }, () => null);
+  path.forEach(([a, b], i) => {
+    board[a] = order[i]![0];
+    board[b] = order[i]![1];
+  });
+  return board;
+}
+
+export interface SolvableDeal {
+  board: Board;
+  /** One complete way to clear it. Kept for tests, never shown to the player. */
+  witness: readonly Pair[];
+  usedFallback: boolean;
+}
+
+export function dealSolvable(rng: Rng, budget: number = SEARCH_BUDGET): SolvableDeal {
+  const found = findRemovalPath(TURTLE, rng, budget);
+  const witness = found ?? VERIFIED_TURTLE_PATHS[below(rng, VERIFIED_TURTLE_PATHS.length)]!;
+  const board = assignPairs(rng, witness);
+  if (!pathClears(TURTLE, board, witness)) throw new Error('The dealt board failed its own solution.');
+  return { board, witness, usedFallback: !found };
+}
+
+/** date is a local calendar date, YYYY-MM-DD. */
+export function dailySeed(date: string): string {
+  return `${GENERATOR}|${date}`;
+}
+
+export function dealDaily(date: string): SolvableDeal {
+  return dealSolvable(seededRng(dailySeed(date)));
+}
+
+/** A shuffle can only help while two tiles are free to become a pair. */
+export function canShuffle(layout: Layout, board: Board): boolean {
+  return freeSlots(layout, board).length >= 2;
+}
+
+/**
+ * Rearranges the remaining tiles over the occupied slots and guarantees one
+ * immediate move. Returns null, changing nothing, when no move can be made.
+ */
+export function shuffleBoard(layout: Layout, board: Board, rng: Rng): Board | null {
+  const [slotA, slotB] = shuffled(rng, freeSlots(layout, board));
+  if (slotA === undefined || slotB === undefined) return null;
+  const tiles = shuffled(
+    rng,
+    board.filter((tile): tile is TileId => tile != null),
+  );
+  const first = tiles.find((tile, i) => tiles.some((other, j) => j > i && tilesMatch(tile, other)));
+  const second = tiles.find((tile) => first !== undefined && tilesMatch(tile, first));
+  if (first === undefined || second === undefined) return null;
+  const rest = tiles.filter((tile) => tile !== first && tile !== second);
+  const reserved = new Map<SlotId, TileId>([
+    [slotA, first],
+    [slotB, second],
+  ]);
+  return board.map((tile, slot) => (tile == null ? null : (reserved.get(slot) ?? rest.pop()!)));
+}

@@ -1,0 +1,15 @@
+firefox 162.0.2
+ok   opens with 144 tiles, 35 free
+ok   selects with a pointer
+ok   matches, shuffles and hints
+ok   restores the board after a reload
+ok   undoes through the shuffle after a reload
+ok   deals the frozen board for 2026-12-31
+ok   deals the frozen board for 2024-02-29
+ok   Statistics opens, and Escape returns focus
+ok   Settings opens, and Escape returns focus
+ok   How to Play opens, and Escape returns focus
+ok   About opens, and Escape returns focus
+ok   makes no outside requests
+ok   does not offer an update on a first visit
+ok   reopens with the server switched off

@@ -1,0 +1,13 @@
+# Release boundaries
+
+Ship one classic Turtle and one traditional Chinese SVG set on emerald felt. Include regular Solvable and Random modes plus Daily Game, calendar, assistance, local statistics, backup, offline installation and the full tribute. Hide selectors for unavailable content.
+
+## Next theme • American road signs
+
+Keep the same 144 physical pieces, 42 face IDs and 36 matching groups. Map 34 ordinary designs to exact matches and reserve two clearly labeled families of four unique signs for the flower and season equivalents. Explain these exceptions visually in Help. Candidate art includes Stop, Yield, Speed Limit, No U-Turn, Railroad Crossing, School Crossing, One Way, Slippery When Wet, Deer Crossing and Road Work Ahead. Choose final families and check artwork rights before release.
+
+Change themes in place. Render the current face ID using the new asset and accessible label. Preserve selection, legal pairs, slot positions, timer, assistance, history and game identity. Verify with a second test-only mapping now.
+
+## Later additions
+
+Add traditional layouts as independent geometry files with verified solution paths. Add further Chinese artwork, burgundy or navy felt, natural or dark wood, alternate sounds and new encouragement lines through separate catalogs. Keep existing daily dates reproducible and saved games readable. No powerups or reward systems.

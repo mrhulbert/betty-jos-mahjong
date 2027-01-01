@@ -1,0 +1,68 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import { fromBackup, InvalidSave, migrate, parseSaveData } from '../src/storage/schema';
+import { World } from './helpers';
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+let text: string;
+beforeAll(async () => {
+  const w = new World('schema');
+  await w.open();
+  w.matchOne();
+  w.session.shuffle();
+  w.matchOne();
+  w.session.openDaily('2027-01-10');
+  w.matchOne();
+  text = await w.session.exportBackup();
+});
+const broken = (change: (backup: any) => void) => {
+  const backup = JSON.parse(text);
+  change(backup);
+  return () => fromBackup(JSON.stringify(backup));
+};
+
+describe('backups', () => {
+  it('reads back what it wrote', () => {
+    expect(fromBackup(text)).toEqual(JSON.parse(text).data);
+  });
+
+  it.each<[string, (b: any) => void]>([
+    ['another kind of file', (b) => (b.kind = 'other')],
+    ['a newer version', (b) => (b.version = 99)],
+    ['no version', (b) => delete b.version],
+    ['a short board', (b) => b.data.games.regular.original.pop()],
+    ['a repeated tile', (b) => (b.data.games.regular.original[0] = b.data.games.regular.original[1])],
+    ['a tile that does not exist', (b) => (b.data.games.regular.original[0] = 144)],
+    ['a missing move', (b) => b.data.games.regular.history.pop()],
+    ['an unlawful move', (b) => (b.data.games.regular.history[0].slots = [70, 71])],
+    ['a shuffle with different tiles', (b) => b.data.games.regular.history[1].before.reverse()],
+    ['a game under the wrong date', (b) => (b.data.games['daily:2027-01-09'] = b.data.games['daily:2027-01-10'])],
+    ['an impossible date', (b) => (b.data.games['daily:2027-01-10'].date = '2027-02-30')],
+    ['a negative clock', (b) => (b.data.games.regular.elapsedMs = -1)],
+    ['a false win', (b) => (b.data.games.regular.won = true)],
+    ['a result under the wrong id', (b) => (b.data.ledger.nope = Object.values(b.data.ledger)[0])],
+    ['lost statistics', (b) => (b.data.ledger = {})],
+    ['a volume out of range', (b) => (b.data.settings.volume = 7)],
+    ['no games', (b) => delete b.data.games],
+  ])('rejects %s', (_, change) => {
+    expect(broken(change)).toThrow(InvalidSave);
+  });
+
+  it('rejects text that is not JSON', () => {
+    expect(() => fromBackup('hello')).toThrow(InvalidSave);
+    expect(() => fromBackup('null')).toThrow(InvalidSave);
+  });
+});
+
+describe('migration', () => {
+  it('runs each step in order, and refuses gaps and newer saves', () => {
+    const steps = { 1: (d: object) => ({ ...d, a: 1 }), 2: (d: any) => ({ ...d, b: d.a + 1 }) };
+    expect(migrate({}, 1, 3, steps)).toEqual({ a: 1, b: 2 });
+    expect(() => migrate({}, 1, 3, { 2: steps[2] })).toThrow(/can no longer be read/);
+    expect(() => migrate({}, 4, 3, steps)).toThrow(/newer version/);
+  });
+  it('fills in settings added since the save was made', () => {
+    const data = JSON.parse(text).data;
+    delete data.settings.showTimer;
+    expect(parseSaveData(data).settings.showTimer).toBe(true);
+  });
+});

@@ -1,0 +1,36 @@
+# Play and progress
+
+## Regular play
+
+Open directly on the last active unfinished game or a fresh solvable Turtle. Offer Solvable (default) and Random in Settings for future regular deals. A setting change leaves the current board intact. Show mode, elapsed time, tiles left and available pairs. Recompute after every board change.
+
+Select a free tile to outline it in gold. Select it again to clear. A different free nonmatch takes selection silently. Ignore blocked taps. Remove a legal pair exactly once. Hint outlines a pair until selection, cycling distinct legal pairs on repeat. Never play a move automatically. Highlight optionally dims blocked tiles, off initially.
+
+Unlimited Undo restores exact previous positions and faces, including across shuffles and reloads. Shuffle is always available during play when a legal pair can be made. Restart restores the original deal. Confirm before Restart or New Game would discard progress. Cancel preserves state. At zero matches with tiles left, offer Shuffle, Undo, Restart and New Game. Explain unavailable actions. Never force a loss or shuffle. From daily play New Game opens regular play with any existing regular progress protected.
+
+Start timing on first successful tile selection. Pause manually, while hidden, closed or in menus and dialogs. Resume only when all pause reasons clear. Hide timer independently. Stop on the last pair. Show the win dialog once, then offer Play Again and View Statistics.
+
+## Daily Game
+
+Use a calendar button with today's gold completion check. Give today a dated solvable Turtle regardless of regular mode. Allow switching among regular, today and any earlier date without losing any board. Keep one regular save and independent dated saves. Allow finishing yesterday after midnight. Refresh today at local midnight and on focus without replacing the open board. Never offer future dates.
+
+Show a monthly calendar with distinct accessible states for completed, in progress, available and future dates. Track unique daily completions, current and longest streak, best daily time and assistance per result. Allow unlimited hints, undo, shuffle and restart. Late completions fill the calendar but cannot repair streaks. No countdowns, rewards, notifications or pressure.
+
+## Records and implementation defaults
+
+Keep regular Solvable, regular Random and Daily separate. For each regular mode show starts, wins, win percentage, best time, best unassisted time, mean winning time, total active play time, current and longest winning streak and total pairs matched. Show a dash for unavailable records.
+
+Use these proposed conventions for edge cases:
+
+- First selection starts an attempt. Replacing or restarting a started unfinished regular attempt breaks its mode's streak. Resume and switching modes preserve it. Restart resets clock, history and attempt counters. Wins divided by starts includes active attempts. Count successful removals as activity even if undone.
+- Successful hints, undos and shuffles mark an attempt assisted permanently. Highlight and corner labels are accessibility preferences. Undo never rewinds time or usage counts.
+- First win per daily date sets that date's record. Replays are practice. Only a win on the puzzle's own local date qualifies for streaks. Count consecutive qualifying dates through today, or yesterday while today remains open. Use calendar arithmetic across daylight saving changes.
+- Persist completed results idempotently with unique attempt IDs. A reload cannot duplicate a win.
+
+## Device storage and privacy
+
+Use versioned local storage such as IndexedDB. Save after each action, periodically while timing and on visibility changes. Persist original and current deals, undo history, elapsed active time, assistance, settings, records, active slot and dated results. Avoid counting offline time. Warn if saving fails and offer export.
+
+Settings provides JSON export and import for all progress, preferences and statistics. Validate versions, shapes, tile counts and history before replacement. Confirm replacement, apply atomically and preserve old data on failure. Explain that clearing site data can erase saves. No third-party runtime requests, telemetry or sign-in.
+
+Installable PWA with a custom Mahjong tile icon, 192 and 512 px icons, maskable variant and Apple touch icon. Precache the full local app including artwork, audio, help and fonts. Update without interrupting play or deleting saves. A new daily must work offline after initial caching.

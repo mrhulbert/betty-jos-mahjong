@@ -1,0 +1,36 @@
+/* Tiles. Ivory, paint and grain are in Tile.tsx and the theme, as gradients. */
+.sprites { position: absolute; width: 0; height: 0; overflow: hidden; }
+.tile-art { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.tile-back { stroke: #0a3526; stroke-width: 0.7; }
+.tile-side { stroke: #94804f; stroke-width: 0.6; }
+.tile-under { fill: #a68f5d; opacity: 0.5; }
+.tile-face { stroke: #9a8657; stroke-width: 0.9; }
+.tile-rim { fill: none; stroke-width: 2; }
+.corner, .family { font-family: 'Atkinson Hyperlegible', Verdana, sans-serif; font-weight: 700; }
+.corner { font-size: 13.5px; }
+.family { font-size: 8.5px; letter-spacing: 0.5px; }
+
+/* One warm light from the upper left. Higher layers throw longer, softer shadows. */
+.shadows { position: absolute; inset: 0; pointer-events: none; }
+.tile-shadow {
+  position: absolute; border-radius: calc(var(--u) * 8px); background: rgb(20 14 2 / 0.5);
+  box-shadow:
+    calc(var(--u) * -10px) calc(var(--u) * -10px) calc(var(--u) * 6px) rgb(28 18 2 / 0.5), /* the gap around a raised face */
+    0 0 calc(var(--u) * 5px) rgb(20 14 2 / 0.42),
+    calc(var(--u) * var(--cast)) calc(var(--u) * var(--cast) * 1.15) calc(var(--u) * var(--soft)) rgb(12 10 2 / var(--dark));
+}
+.shadows-0 { --cast: 5px; --soft: 9px; --dark: 0.5; }
+.shadows-1 { --cast: 7px; --soft: 12px; --dark: 0.46; }
+.shadows-2 { --cast: 9px; --soft: 15px; --dark: 0.43; }
+.shadows-3 { --cast: 11px; --soft: 18px; --dark: 0.4; }
+.shadows-4 { --cast: 13px; --soft: 21px; --dark: 0.38; }
+
+/* Selected: solid gold with a dark edge. Hinted: broken blue. Shape differs as well as colour. */
+.tile-mark rect { fill: none; }
+.tile-mark.selected .outer { stroke: #4b3306; stroke-width: 7.5; }
+.tile-mark.selected .inner { stroke: #f2c14b; stroke-width: 4.8; fill: #f2c14b; fill-opacity: 0.16; }
+.tile-mark.hinted .outer { stroke: #fff; stroke-width: 7.5; }
+.tile-mark.hinted .inner { stroke: #1b55b8; stroke-width: 5.5; stroke-dasharray: 13 6; fill: #4c8df0; fill-opacity: 0.16; }
+
+/* On an upright phone the tiles are small, so the corner marks keep more of their size. */
+@media (max-width: 600px) and (orientation: portrait) { .corner { font-size: 16px; } }
