@@ -9,7 +9,7 @@ import type { AttemptRecord, Ledger } from '../game/records';
 export const SCHEMA_VERSION = 3;
 export const BACKUP_KIND = 'betty-jos-mahjong-backup';
 
-export const TILE_SETS = ['chinese', 'signs'] as const;
+export const TILE_SETS = ['chinese', 'signs', 'birds'] as const;
 export type TileSet = (typeof TILE_SETS)[number];
 
 export interface Settings {

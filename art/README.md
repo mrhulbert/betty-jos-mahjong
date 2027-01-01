@@ -1,6 +1,6 @@
 # How the tiles are made
 
-Each tile in the game is a picture of a carved solid. The flat drawings are in `chinese/` and `signs/`. Blender cuts them into a block of ivory, lights it from the upper left like the board, and takes the picture from straight above with the board's slight lean. The game ships only the finished WebP pictures in `src/themes/pictures`. None of this runs in the game or its tests.
+Each tile in the game is a picture of a carved solid. The flat drawings are in `chinese/` and `signs/`. The birds have no flat drawing: [birds/README.md](birds/README.md) tells how they are made. Blender cuts them into a block of ivory, lights it from the upper left like the board, and takes the picture from straight above with the board's slight lean. The game ships only the finished WebP pictures in `src/themes/pictures`. None of this runs in the game or its tests.
 
 Every face has a picture with its corner mark or family name. Where that changes the tile, a second one ends in `-plain`.
 

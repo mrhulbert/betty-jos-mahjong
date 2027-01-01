@@ -91,6 +91,10 @@ for (const [name, folder, base] of [['site root', 'dist', '/'], ['repository pat
       await later.getByLabel('American Road Signs').check();
       await later.keyboard.press('Escape');
       expect(await picturesDrawn(later, 'signs')).toBe(true);
+      await button(later, 'Settings').click();
+      await later.getByLabel('Backyard Birds').check();
+      await later.keyboard.press('Escape');
+      expect(await picturesDrawn(later, 'birds')).toBe(true);
     } finally {
       await site.clean();
     }

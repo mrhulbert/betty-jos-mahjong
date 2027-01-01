@@ -62,6 +62,22 @@ test('dialogs', async ({ page }) => {
   }
 });
 
+test('backyard birds', async ({ page }) => {
+  await open(page);
+  await openToday(page);
+  await page.locator('nav').getByRole('button', { name: 'Settings' }).click();
+  await page.getByLabel('Backyard Birds').check();
+  await shoot(page, 'birds-settings');
+  await page.keyboard.press('Escape');
+  await playWitness(page, '2027-01-10', 0, 6);
+  for (const [name, width, height] of [['birds-desktop', 1440, 900], ['birds-phone-upright', 390, 844], ['birds-phone-sideways', 844, 390]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.mouse.move(2, 2);
+    await page.waitForTimeout(300);
+    await shoot(page, name);
+  }
+});
+
 test('road signs', async ({ page }) => {
   await open(page);
   await openToday(page);

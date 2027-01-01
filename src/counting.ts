@@ -1,5 +1,5 @@
-import { LONG_AGO, type Away, type PlayEvent } from '../counter/src/events';
-import { dayNumber, isDateKey, localDate } from './game/dates';
+import { LONG_AGO, type Away, type PlayEvent } from '../counter/src/events.ts';
+import { dayNumber, isDateKey, localDate } from './game/dates.ts';
 
 export type { PlayEvent };
 

@@ -1,5 +1,4 @@
 
-> betty-jos-mahjong@1.3.0 typecheck
+> betty-jos-mahjong@1.5.0 typecheck
 > tsc --noEmit
 
-exit 0

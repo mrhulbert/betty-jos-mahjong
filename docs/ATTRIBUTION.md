@@ -6,6 +6,7 @@ Everything is bundled. The game loads nothing from other sites.
 |---|---|---|
 | Tile faces, icons, lotus, app icon | Drawn for this game as SVG code. The tiles and felt are then carved, lit and photographed in Blender 4.5 with the scripts in `art/render` | Part of this project |
 | Road sign designs | FHWA Standard Highway Signs, through `@road-signs/us` 0.2.0 (40 signs) and `mutcd-ts` 0.2.5 (Yield and US Route), with `art/signs/build-signs.py` | Public domain designs. Both packages are MIT. |
+| Backyard birds | Modeled for this game as code in `art/birds`. Public domain and CC0 pictures and written field marks were looked at for pose and markings, listed in [art/birds/README.md](../art/birds/README.md). None is copied into the game. | Part of this project |
 | Chinese characters on the tiles | Outlines taken from Yuji Boku (`@fontsource/yuji-boku` 6.0.1) with `scripts/extract-glyphs.py` | SIL Open Font License 1.1 |
 | Libre Caslon Text | `@fontsource/libre-caslon-text` 6.0.1, Latin subset | SIL Open Font License 1.1 |
 | Atkinson Hyperlegible | `@fontsource/atkinson-hyperlegible` 6.0.1, Latin subset | SIL Open Font License 1.1 |

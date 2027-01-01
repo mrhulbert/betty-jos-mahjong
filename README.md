@@ -4,9 +4,11 @@ A quiet, single-player Mahjong Solitaire game, made to honor Betty Jo. It runs i
 
 ![The board](docs/screenshots/desktop.png)
 
-Settings offers two tile sets, Traditional Chinese and American Road Signs. They can be changed in the middle of a game.
+Settings offers three tile sets, Traditional Chinese, American Road Signs and Backyard Birds. They can be changed in the middle of a game.
 
 ![The same board with road signs](docs/screenshots/signs-desktop.png)
+
+![The same board with backyard birds](docs/screenshots/birds-desktop.png)
 
 Regular games come in three levels, Relaxed, Classic and Challenging, plus Random. The level changes how forgiving the deal is, and a board at any of the three can always be solved.
 
