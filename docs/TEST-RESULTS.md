@@ -5,8 +5,8 @@ Run on January 1, 2027 on Ubuntu 24.04 with Node 22.24.0. Full output is in `doc
 | Check | Command | Result |
 |---|---|---|
 | Types | `npm run typecheck` | No errors |
-| Rules, deals, saves, records, themes | `npm test` | 79 of 79 passed |
-| Production builds in Chromium 153, at `/` and `/betty/` | `npm run test:e2e` | 23 of 23 passed (the 7 skipped entries only draw screenshots) |
+| Rules, deals, saves, records, themes | `npm test` | 81 of 81 passed |
+| Production builds in Chromium 153, at `/` and `/betty/` | `npm run test:e2e` | 25 of 25 passed (the 7 skipped entries only draw screenshots) |
 | Production build in Firefox 162 | `npm run test:engines -- firefox <geckodriver> <firefox>` | 14 of 14 passed |
 | Production build in WebKitGTK 2.52 | `npm run test:engines -- webkit <WebKitWebDriver>` | 14 of 14 passed |
 | Known problems in packages | `npm audit` | None found |
@@ -22,7 +22,7 @@ Run on January 1, 2027 on Ubuntu 24.04 with Node 22.24.0. Full output is in `doc
 - **Access:** automated axe checks on the board and five dialogs, keyboard play, shortcuts, focus return, reduced motion, mute and all four sounds triggering.
 - **Fit:** the whole board and every control inside the window at eight sizes from 320 by 568 to 1920 by 1080, with targets of at least 44 pixels.
 - **Offline:** cold start with the server off at both addresses, the next day's board offline, and an update that waits and keeps the game. Every picture in both sets loads with the server off.
-- **Privacy:** every browser test fails on a console error or any request to another site.
+- **Privacy:** every browser test fails on a console error or any request to another site. The one exception is the private scoreboard, tested with the production build answered as if at its published address: one visit, one start and nothing else is sent, a reload does not count twice, and play goes on when the scoreboard is down. Reports to the real scoreboard are not part of these tests.
 
 ## Not tested
 

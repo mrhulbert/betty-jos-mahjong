@@ -1,6 +1,6 @@
 # Betty Jo's Mahjong
 
-Build a personal tribute and a relaxing single-player Mahjong Solitaire game. Give the board priority. No powerups, ads, accounts, currencies, tracking, paid services, backend, remote runtime assets or elaborate effects.
+Build a personal tribute and a relaxing single-player Mahjong Solitaire game. Give the board priority. No powerups, ads, accounts, currencies, tracking, paid services, backend, remote runtime assets or elaborate effects. The one exception, chosen by Jon, is the private scoreboard: anonymous totals in `counter`, described in GAME-SPEC.md.
 
 ## Required reading
 
