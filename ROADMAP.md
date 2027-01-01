@@ -10,6 +10,10 @@ Keep the same 144 physical pieces, 42 face IDs and 36 matching groups. Map 34 or
 
 Change themes in place. Render the current face ID using the new asset and accessible label. Preserve selection, legal pairs, slot positions, timer, assistance, history and game identity. Verify with a second test-only mapping now.
 
+## Difficulty levels (added in 1.3)
+
+Relaxed, Classic and Challenging change how forgiving a regular deal is and nothing else. Random and the Daily Game are as they were. A new layout needs its own solution paths and its own check that the three levels stay apart.
+
 ## Later additions
 
 Add traditional layouts as independent geometry files with verified solution paths. Add further Chinese artwork, burgundy or navy felt, natural or dark wood, alternate sounds and new encouragement lines through separate catalogs. Keep existing daily dates reproducible and saved games readable. No powerups or reward systems.

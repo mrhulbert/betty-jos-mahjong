@@ -6,7 +6,7 @@ const LISTED = 14;
 /** How far back the page needs hourly counts, with a day to spare for time zones. */
 export const REPORT_DAYS = 31;
 
-const NAMES: Record<Mode, string> = { solvable: 'Solvable', random: 'Random', daily: 'Daily' };
+const NAMES: Record<Mode, string> = { relaxed: 'Relaxed', solvable: 'Classic', challenging: 'Challenging', random: 'Random', daily: 'Daily' };
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 

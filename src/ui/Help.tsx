@@ -124,7 +124,13 @@ export function Help({ theme, labels, onClose }: { theme: Theme; labels: boolean
       <p>Use them as often as you like. A game that used a hint, undo or shuffle still counts as a win. Only the best unassisted time leaves it out.</p>
 
       <h3>Kinds of games</h3>
-      <p><strong>Solvable</strong> boards always have at least one way to clear them, though some choices can still lead to a dead end. <strong>Random</strong> boards are dealt by pure chance, so some cannot be cleared without a shuffle. Choose which one you get next in Settings.</p>
+      <p>Choose the kind of board you get next in Settings. <strong>Relaxed</strong>, <strong>Classic</strong> and <strong>Challenging</strong> boards always have at least one way to clear them.</p>
+      <ul className="levels">
+        <li><strong>Relaxed</strong> shows plenty of matches, and it is hard to get stuck.</li>
+        <li><strong>Classic</strong> is the usual game. Some choices can lead to a dead end.</li>
+        <li><strong>Challenging</strong> shows fewer matches, and the order you take them matters more.</li>
+        <li><strong>Random</strong> is dealt by pure chance, so some boards cannot be cleared without a shuffle.</li>
+      </ul>
       <p><strong>Daily Game</strong> gives each date its own solvable board. You can play any earlier day too. Your first win on a date is its record, and later wins are practice. Finishing a board on its own day adds to your streak.</p>
       <p>The clock starts with your first tile and stops whenever you pause, open a window or leave the game. Starting over or choosing New Game before you finish ends your winning streak for that kind of game.</p>
 

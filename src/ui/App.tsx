@@ -20,11 +20,10 @@ import { StuckDialog, WinDialog } from './Outcomes';
 import { Settings } from './Settings';
 import { Sound } from './sound';
 import { Statistics } from './Statistics';
-import { matchCount, tileCount } from './words';
+import { matchCount, MODE_NAMES, tileCount } from './words';
 
 type Panel = 'calendar' | 'statistics' | 'settings' | 'help' | 'about' | 'menu';
 
-const MODE = { solvable: 'Solvable', random: 'Random', daily: 'Daily Game' } as const;
 const LARGEST_BACKUP = 50_000_000;
 
 export function App({ session, onTakeOver }: { session: Session; onTakeOver: () => void }) {
@@ -135,7 +134,7 @@ export function App({ session, onTakeOver }: { session: Session; onTakeOver: () 
           return announce('Resumed.');
         case 'deal':
           view.fit();
-          return announce(`${now.game.date ? `Daily Game for ${longDate(now.game.date)}` : `${MODE[now.game.mode]} game`}. ${count()}`);
+          return announce(`${now.game.date ? `Daily Game for ${longDate(now.game.date)}` : `${MODE_NAMES[now.game.mode]} game`}. ${count()}`);
       }
     };
     return () => {
@@ -310,7 +309,7 @@ export function App({ session, onTakeOver }: { session: Session; onTakeOver: () 
       <section className="status" aria-label="Game status">
         <div className="mode">
           {game.date === null ? (
-            <span>{MODE[game.mode]}</span>
+            <span>{MODE_NAMES[game.mode]}</span>
           ) : (
             <>
               <span>Daily, {formatDate(game.date, { month: 'short', day: 'numeric', ...(game.date.slice(0, 4) !== today.slice(0, 4) && { year: 'numeric' }) })}</span>

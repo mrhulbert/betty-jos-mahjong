@@ -63,7 +63,10 @@ export function pathClears(layout: Layout, deal: Board, path: readonly Pair[]): 
   return tilesLeft(board) === 0;
 }
 
-function assignPairs(rng: Rng, path: readonly Pair[]): Board {
+export type TilePair = readonly [TileId, TileId];
+
+/** All 72 pairs of matching tiles. The two pairs of each group sit side by side. */
+export function pairUp(rng: Rng): TilePair[] {
   const groups = new Map<string, TileId[]>();
   for (const tile of ALL_TILES) {
     const key = matchGroup(tile);
@@ -71,12 +74,16 @@ function assignPairs(rng: Rng, path: readonly Pair[]): Board {
     if (members) members.push(tile);
     else groups.set(key, [tile]);
   }
-  const pairs: [TileId, TileId][] = [];
+  const pairs: TilePair[] = [];
   for (const members of groups.values()) {
     const mixed = shuffled(rng, members);
     for (let i = 0; i < mixed.length; i += 2) pairs.push([mixed[i]!, mixed[i + 1]!]);
   }
-  const order = shuffled(rng, pairs);
+  return pairs;
+}
+
+/** Lays pairs along a path, so that lifting them in the same order clears the board. */
+export function layPairs(order: readonly TilePair[], path: readonly Pair[]): Board {
   const board: (TileId | null)[] = Array.from({ length: TILE_COUNT }, () => null);
   path.forEach(([a, b], i) => {
     board[a] = order[i]![0];
@@ -95,7 +102,7 @@ export interface SolvableDeal {
 export function dealSolvable(rng: Rng, budget: number = SEARCH_BUDGET): SolvableDeal {
   const found = findRemovalPath(TURTLE, rng, budget);
   const witness = found ?? VERIFIED_TURTLE_PATHS[below(rng, VERIFIED_TURTLE_PATHS.length)]!;
-  const board = assignPairs(rng, witness);
+  const board = layPairs(shuffled(rng, pairUp(rng)), witness);
   if (!pathClears(TURTLE, board, witness)) throw new Error('The dealt board failed its own solution.');
   return { board, witness, usedFallback: !found };
 }

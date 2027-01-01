@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { fromBackup, InvalidSave, migrate, parseSaveData } from '../src/storage/schema';
+import { REGULAR_MODES } from '../src/game/game';
 import { World } from './helpers';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -42,6 +43,8 @@ describe('backups', () => {
     ['a result under the wrong id', (b) => (b.data.ledger.nope = Object.values(b.data.ledger)[0])],
     ['lost statistics', (b) => (b.data.ledger = {})],
     ['an unknown tile set', (b) => (b.data.settings.tileSet = 'dominoes')],
+    ['an unknown level', (b) => (b.data.settings.futureDeals = 'impossible')],
+    ['a game of an unknown level', (b) => (b.data.games.regular.mode = 'impossible')],
     ['a volume out of range', (b) => (b.data.settings.volume = 7)],
     ['no games', (b) => delete b.data.games],
   ])('rejects %s', (_, change) => {
@@ -60,6 +63,20 @@ describe('migration', () => {
     expect(migrate({}, 1, 3, steps)).toEqual({ a: 1, b: 2 });
     expect(() => migrate({}, 1, 3, { 2: steps[2] })).toThrow(/can no longer be read/);
     expect(() => migrate({}, 4, 3, steps)).toThrow(/newer version/);
+  });
+  it('reads a version 1 backup unchanged, so Solvable carries on as Classic', () => {
+    const old = JSON.parse(text);
+    expect(old.version).toBe(2);
+    expect(fromBackup(JSON.stringify({ ...old, version: 1 }))).toEqual(old.data);
+    expect(old.data.games.regular.mode).toBe('solvable');
+  });
+  it('keeps games and settings of every level', () => {
+    for (const mode of REGULAR_MODES) {
+      const data = JSON.parse(text).data;
+      const { regular } = data.games;
+      regular.mode = data.ledger[regular.id].mode = data.settings.futureDeals = mode;
+      expect(parseSaveData(data).games.regular!.mode).toBe(mode);
+    }
   });
   it('fills in settings added since the save was made', () => {
     const data = JSON.parse(text).data;

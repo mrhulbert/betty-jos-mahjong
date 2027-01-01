@@ -8,6 +8,8 @@ Settings offers two tile sets, Traditional Chinese and American Road Signs. They
 
 ![The same board with road signs](docs/screenshots/signs-desktop.png)
 
+Regular games come in three levels, Relaxed, Classic and Challenging, plus Random. The level changes how forgiving the deal is, and a board at any of the three can always be solved.
+
 ## Run it
 
 Use Node 22.12 or newer. It was built and tested with 22.24.0.
@@ -32,6 +34,7 @@ Open the address that `preview` prints. Opening `index.html` straight from disk 
 | `npm run preview` | Serves `dist` |
 | `npm run build:trial` | A copy in `dist-trial` for a claude.ai preview page, without offline play |
 | `npm run screenshots` | Redraws `docs/screenshots` |
+| `npm run levels` | Grades board patterns for Relaxed and Challenging again, in about half a minute |
 | `npm run icons` | Redraws the PNG icons from `icon.svg` |
 
 Before the browser tests, run `npx playwright install` once.
@@ -82,7 +85,8 @@ Open it once from the new icon while online, then try it offline. On iPhone the 
 
 Two things to leave alone:
 
-- **Daily deals are frozen.** `random.ts`, the `turtle-v1` path in `deal.ts`, the tile order and the slot order decide every date's board. To change dealing, add a new version beside the old one. Tests compare known dates.
+- **Daily deals are frozen.** `random.ts`, the `turtle-v1` path in `deal.ts`, the tile order and the slot order decide every date's board. The graded patterns for Relaxed and Challenging depend on them too. To change dealing, add a new version beside the old one. Tests compare known dates.
+- **Classic is stored as `solvable`.** That was its name before there were levels. Saves, backups and the scoreboard all rely on it.
 - **Saves are versioned.** When a stored shape changes, raise `SCHEMA_VERSION` and add a step to `MIGRATIONS` in `src/storage/schema.ts`.
 
 ## Choices made where the brief was open

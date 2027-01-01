@@ -2,7 +2,7 @@
 
 ## Regular play
 
-Open directly on the last active unfinished game or a fresh solvable Turtle. Offer Solvable (default) and Random in Settings for future regular deals. A setting change leaves the current board intact. Show mode, elapsed time, tiles left and available pairs. Recompute after every board change.
+Open directly on the last active unfinished game or a fresh solvable Turtle. Offer Relaxed, Classic (default), Challenging and Random in Settings for future regular deals. The levels change only how forgiving the deal is. They never add timers, limits or penalties, and every level can always be solved. Classic is the original Solvable deal under a new name. A setting change leaves the current board intact. Show mode, elapsed time, tiles left and available pairs. Recompute after every board change.
 
 Select a free tile to outline it in gold. Select it again to clear. A different free nonmatch takes selection silently. Ignore blocked taps. Remove a legal pair exactly once. Hint outlines a pair until selection, cycling distinct legal pairs on repeat. Never play a move automatically. Highlight optionally dims blocked tiles, off initially.
 
@@ -18,7 +18,7 @@ Show a monthly calendar with distinct accessible states for completed, in progre
 
 ## Records and implementation defaults
 
-Keep regular Solvable, regular Random and Daily separate. For each regular mode show starts, wins, win percentage, best time, best unassisted time, mean winning time, total active play time, current and longest winning streak and total pairs matched. Show a dash for unavailable records.
+Keep Relaxed, Classic, Challenging, Random and Daily separate. Records made as Solvable belong to Classic. For each regular mode show starts, wins, win percentage, best time, best unassisted time, mean winning time, total active play time, current and longest winning streak and total pairs matched. Show a dash for unavailable records.
 
 Use these proposed conventions for edge cases:
 

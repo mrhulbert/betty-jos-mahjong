@@ -1,11 +1,11 @@
 import { TILE_COUNT } from '../engine/tiles';
 import type { Board } from '../engine/rules';
 import { isDateKey, type DateKey } from '../game/dates';
-import { historyIsConsistent, saveKeyOf, type Game, type HistoryEntry, type Mode, type RegularMode, type SaveKey } from '../game/game';
+import { historyIsConsistent, REGULAR_MODES, saveKeyOf, type Game, type HistoryEntry, type Mode, type RegularMode, type SaveKey } from '../game/game';
 import type { AttemptRecord, Ledger } from '../game/records';
 
 /** Raise this, and add a step to MIGRATIONS, whenever a stored shape changes. */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 export const BACKUP_KIND = 'betty-jos-mahjong-backup';
 
 export const TILE_SETS = ['chinese', 'signs'] as const;
@@ -65,6 +65,7 @@ const isCount = (value: unknown): value is number => Number.isSafeInteger(value)
 const isTime = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value >= 0;
 const isId = (value: unknown): value is string => typeof value === 'string' && /^[\w-]{1,64}$/.test(value);
 const isBool = (value: unknown): value is boolean => typeof value === 'boolean';
+const isRegularMode = (value: unknown): value is RegularMode => REGULAR_MODES.includes(value as RegularMode);
 const isSlot = (value: unknown): value is number => isCount(value) && value < TILE_COUNT;
 
 function parseBoard(value: unknown, full: boolean): Board {
@@ -94,7 +95,7 @@ export function parseGame(raw: unknown): Game {
   need(isObject(raw), 'A saved game is damaged.');
   const { id, mode, date, generator, started, paused, won, elapsedMs, pairsMatched, hints, undos, shuffles } = raw;
   need(isId(id) && typeof generator === 'string' && generator.length <= 40, 'A saved game is missing its identity.');
-  need(mode === 'daily' ? isDateKey(date) : (mode === 'solvable' || mode === 'random') && date === null, 'A saved game has an unknown kind or date.');
+  need(mode === 'daily' ? isDateKey(date) : isRegularMode(mode) && date === null, 'A saved game has an unknown kind or date.');
   need(isBool(started) && isBool(paused) && isBool(won) && isTime(elapsedMs), 'A saved game is damaged.');
   need([pairsMatched, hints, undos, shuffles].every(isCount), 'A saved game has impossible counts.');
   const game: Game = {
@@ -124,7 +125,7 @@ export function parseRecord(raw: unknown): AttemptRecord {
   need(isObject(raw), 'A saved result is damaged.');
   const { id, seq, mode, date, status, elapsedMs, pairsMatched, hints, undos, shuffles, finishedOn } = raw;
   need(isId(id) && [seq, pairsMatched, hints, undos, shuffles].every(isCount) && isTime(elapsedMs), 'A saved result is damaged.');
-  need(mode === 'daily' ? isDateKey(date) : (mode === 'solvable' || mode === 'random') && date === null, 'A saved result has an unknown kind or date.');
+  need(mode === 'daily' ? isDateKey(date) : isRegularMode(mode) && date === null, 'A saved result has an unknown kind or date.');
   need(status === 'active' || status === 'won' || status === 'abandoned', 'A saved result has an unknown status.');
   need(status === 'won' ? isDateKey(finishedOn) : finishedOn === null, 'A saved result has the wrong finish date.');
   return {
@@ -147,7 +148,7 @@ export function parseSettings(raw: unknown): Settings {
   const merged = { ...DEFAULT_SETTINGS, ...raw } as Raw;
   const { tileSet, futureDeals, highlight, cornerLabels, showTimer, muted, volume, landscapeTipDismissed } = merged;
   need(TILE_SETS.includes(tileSet as TileSet), 'The saved settings are damaged.');
-  need(futureDeals === 'solvable' || futureDeals === 'random', 'The saved settings are damaged.');
+  need(isRegularMode(futureDeals), 'The saved settings are damaged.');
   need(isBool(highlight) && isBool(cornerLabels) && isBool(showTimer) && isBool(muted) && isBool(landscapeTipDismissed), 'The saved settings are damaged.');
   need(isTime(volume) && volume <= 1, 'The saved settings are damaged.');
   return { tileSet: tileSet as TileSet, futureDeals, highlight, cornerLabels, showTimer, muted, volume, landscapeTipDismissed };
@@ -191,7 +192,10 @@ export function parseSaveData(raw: unknown): SaveData {
 
 export type Migration = (data: Raw) => Raw;
 /** MIGRATIONS[n] turns version n data into version n + 1. */
-export const MIGRATIONS: Readonly<Record<number, Migration>> = {};
+export const MIGRATIONS: Readonly<Record<number, Migration>> = {
+  // Version 2 added the relaxed and challenging kinds of game. Everything older reads the same.
+  1: (data) => data,
+};
 
 export function migrate(data: Raw, from: number, to: number = SCHEMA_VERSION, steps = MIGRATIONS): Raw {
   need(Number.isSafeInteger(from) && from >= 1, 'This save has no version number.');
