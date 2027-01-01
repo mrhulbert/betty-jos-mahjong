@@ -27,10 +27,18 @@ The birds are original. No photograph or print is in them. These were looked at 
 | Burrowing owl | Public domain and CC0 photographs in the Commons category *Athene cunicularia* |
 | Black-chinned and broad-tailed hummingbirds | Public domain and CC0 photographs in the Commons categories *Archilochus alexandri* and *Selasphorus platycercus* |
 | Barn owl, buff-bellied hummingbird | Drawn from written field marks, including the USGS Patuxent bird identification pages |
-| American goldfinch | *American Goldfinch-27527* (public domain photograph) |
-| Belted kingfisher, blue jay, cedar waxwing | Audubon, plates 77 and 102, and his painting *Bombycilla cedrorum* |
+| American goldfinch | *American Goldfinch-27527* |
+| Belted kingfisher, blue jay, prothonotary warbler, cedar waxwing | Audubon, plates 77, 102 and 3, and his painting *Bombycilla cedrorum* |
+| Black-bellied whistling duck | US Army Corps of Engineers, *Dendrocygna autumnalis USACE* |
+| Great kiskadee | *Great Kiskadee E.S* |
+| Scissor-tailed flycatcher | *Tyrannus forficatus on branch* |
+| Northern flicker | *Northern flicker, Roslyn (cropped)* |
+| American kestrel | *Male American Kestrel* |
+| Great blue heron | *Ardea herodias 2 - Hilton Head* |
+| Bald eagle | *Bald Eagle on Seedskadee NWR (24062616030)* |
+| Wild turkey | *Meleagris gallopavo osceola 465757120* |
 
-The other new birds were first modeled from general knowledge, then checked against written field marks, mostly the USGS Patuxent bird identification pages. Birds of the World settled the green jay, whose eye is brown in Texas. Nine birds were corrected that way. Wikimedia Commons limited how many photographs could be opened, so most of these have not been held up against a photograph.
+The newest 32 birds were first modeled from general knowledge. The 13 of them in this table were then compared with the pictures named. All but a few of the 32 were also checked against written field marks, mostly the USGS Patuxent bird identification pages, and nine were corrected. Birds of the World settled the green jay, whose eye is brown in Texas. Wikimedia Commons limited how much could be looked up, so the other 19 have not been held up against a picture.
 
 ## Flowers and perches
 
