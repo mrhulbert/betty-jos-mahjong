@@ -237,12 +237,13 @@ class Carving:
         for k in ("form", "h", "on", "color", "sheen", "gloss", "paint"):
             setattr(self, k, getattr(self, k)[:, ::-1].copy())
 
-    def fit(self, side=3, top=5, most=1.12):
+    def fit(self, side=3, top=5, most=1.12, bottom=None):
         """Centers the carving and sizes it to fill the tile, clear of the rounded edges."""
         ys, xs = np.where(self.on > .5); S = self.S; H, W = self.on.shape
         x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
-        k = min((W - 2 * side * S) / (x1 - x0), (H - 2 * top * S) / (y1 - y0), most)
-        at = ((y0 + y1 - H / k) / 2, (x0 + x1 - W / k) / 2)
+        bottom = top if bottom is None else bottom  # room kept for words
+        k = min((W - 2 * side * S) / (x1 - x0), (H - (top + bottom) * S) / (y1 - y0), most)
+        at = ((y0 + y1 - (H + (top - bottom) * S) / k) / 2, (x0 + x1 - W / k) / 2)
         for name in ("h", "on", "color", "sheen", "gloss"):
             a = getattr(self, name); one = lambda b: affine_transform(b, (1 / k, 1 / k), at, order=1, mode="constant")
             setattr(self, name, one(a) if a.ndim == 2 else np.dstack([one(a[..., i]) for i in range(3)]))

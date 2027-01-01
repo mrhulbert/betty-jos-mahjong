@@ -69,6 +69,7 @@ describe('backups', () => {
     ['a result under the wrong id', (b) => (b.data.ledger.nope = Object.values(b.data.ledger)[0])],
     ['lost statistics', (b) => (b.data.ledger = {})],
     ['an unknown tile set', (b) => (b.data.settings.tileSet = 'dominoes')],
+    ['bird names that are neither on nor off', (b) => (b.data.settings.birdNames = 'yes')],
     ['an unknown tile material', (b) => (b.data.settings.material = 'marble')],
     ['an unknown table color', (b) => (b.data.settings.table = 'plaid')],
     ['an unknown level', (b) => (b.data.settings.futureDeals = 'impossible')],
@@ -120,7 +121,8 @@ describe('migration', () => {
     delete data.settings.showTimer;
     delete data.settings.tileSet;
     delete data.settings.material;
+    delete data.settings.birdNames;
     delete data.settings.table;
-    expect(parseSaveData(data).settings).toMatchObject({ showTimer: true, tileSet: 'chinese', material: 'ivory', table: 'emerald' });
+    expect(parseSaveData(data).settings).toMatchObject({ showTimer: true, tileSet: 'chinese', material: 'ivory', table: 'emerald', birdNames: false });
   });
 });

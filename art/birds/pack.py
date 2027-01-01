@@ -10,7 +10,7 @@ faces = re.findall(r"""^    '([a-z]+-[a-z0-9]+)': ["'](.+)["'],$""", open(f"{her
 jobs = []
 for face, name in faces:
     bird = name.lower().replace("'", "").replace(" ", "-")
-    for end in ("", "-plain"):
+    for end in ("", "-plain", "-named"):
         if os.path.exists(f"{work}/birds/{bird}{end}.png"):
             link = f"{work}/birds/{face}{end}.png"
             if os.path.lexists(link): os.remove(link)

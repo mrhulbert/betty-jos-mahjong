@@ -4,6 +4,7 @@ import type { Theme } from './theme';
 export const BACKYARD_BIRDS: Theme = {
   id: 'birds',
   name: 'Backyard Birds',
+  named: true,
   faces: {
     'dots-1': 'Northern Cardinal',
     'dots-2': 'Blue Jay',

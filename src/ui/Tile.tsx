@@ -30,6 +30,8 @@ interface TileArtProps {
   face: FaceId;
   /** Show corner marks and family names. */
   labels: boolean;
+  /** Show each bird's own name. */
+  names: boolean;
   mark?: TileMark;
   /** Height in the stack, from 0. */
   layer?: number;
@@ -41,7 +43,7 @@ const faceBox = { x: 0.5 - DEPTH, y: 0.5 - DEPTH, width: CELL_W - 3, height: CEL
 /** The tile's outline: its face, its base, and the sides between them. */
 const SOLID = 'M-2 -9H42Q49 -9 49 -2L59 8V72Q59 79 52 79H8L-9 62V-2Q-9 -9 -2 -9Z';
 
-export const TileArt = memo(function TileArt({ theme, material, face, labels, mark = null, layer = SHADE.length - 1, tall = false }: TileArtProps) {
+export const TileArt = memo(function TileArt({ theme, material, face, labels, names, mark = null, layer = SHADE.length - 1, tall = false }: TileArtProps) {
   const { x, y, w, h } = TILE_BOX;
   const shades = tall ? TALL_SHADE : SHADE;
   const shade = shades[Math.min(layer, shades.length - 1)];
@@ -49,7 +51,7 @@ export const TileArt = memo(function TileArt({ theme, material, face, labels, ma
     <svg className="tile-art" viewBox={`${x} ${y} ${w} ${h}`} aria-hidden="true" focusable="false">
       {/* A plain tile holds the place until the picture arrives. */}
       <path d={SOLID} fill={BLANK[material]} />
-      <image href={tilePicture(theme, material, face, labels)} x={x} y={y} width={w} height={h} />
+      <image href={tilePicture(theme, material, face, labels, names)} x={x} y={y} width={w} height={h} />
       {!!shade && <path d={SOLID} fill="#1f1502" opacity={shade} />}
       <rect className="tile-face" {...faceBox} />
       {mark && (

@@ -570,16 +570,30 @@ BIRDS = {"painted-bunting": painted_bunting, "crested-caracara": crested_caracar
 FAMILY = {name: ("OWL", "#5a2f12", 8.8) if name.endswith("owl") else ("HUMMER", "#0f6b2c", 8.8) for name in BIRDS if name.endswith(("owl", "hummingbird"))}
 
 
-def LABELS(name, work):
-    """The word under a bird that matches the other three of its family, cut and inked like FLOWER and SEASON."""
-    if name not in FAMILY: return {}
-    word, color, size = FAMILY[name]; k = 30
-    font = ImageFont.truetype(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../src/fonts/atkinson-hyperlegible-latin-700-normal.woff2"), round(size * k))
-    gap = .5 * k; wide_ = sum(font.getlength(ch) for ch in word) + gap * (len(word) - 1)
-    cover = Image.new("L", (60 * k, 80 * k)); pen = ImageDraw.Draw(cover); x = 30 * k - wide_ / 2
-    for ch in word:
-        pen.text((x, 75.4 * k), ch, fill=255, font=font, anchor="ls"); x += font.getlength(ch) + gap
+NAMES = {"northern-cardinal": "CARDINAL", "eastern-bluebird": "BLUEBIRD", "american-robin": "ROBIN", "american-goldfinch": "GOLDFINCH", "painted-bunting": "PAINTED BUNTING", "indigo-bunting": "INDIGO BUNTING",
+         "carolina-chickadee": "CHICKADEE", "northern-mockingbird": "MOCKINGBIRD", "blue-jay": "BLUE_JAY", "green-jay": "GREEN_JAY", "altamira-oriole": "ORIOLE", "great-kiskadee": "KISKADEE", "scissor-tailed-flycatcher": "SCISSOR- TAIL",
+         "vermilion-flycatcher": "VERMILION FLYCATCHER", "prothonotary-warbler": "WARBLER", "cedar-waxwing": "WAXWING", "red-winged-blackbird": "BLACKBIRD", "belted-kingfisher": "KINGFISHER", "northern-flicker": "FLICKER",
+         "red-headed-woodpecker": "WOODPECKER", "american-kestrel": "KESTREL", "bald-eagle": "BALD_EAGLE", "swallow-tailed-kite": "KITE", "crested-caracara": "CARACARA", "greater-roadrunner": "ROADRUNNER", "gambels-quail": "QUAIL",
+         "wild-turkey": "TURKEY", "roseate-spoonbill": "SPOONBILL", "great-blue-heron": "HERON", "wood-duck": "WOOD_DUCK", "black-bellied-whistling-duck": "WHISTLING DUCK", "black-skimmer": "SKIMMER", "purple-gallinule": "GALLINULE", "brown-pelican": "PELICAN"}
+
+
+def LABELS(name, work, out=None):
+    """The word under a bird, cut and inked like FLOWER and SEASON: what its family is called, or for `out` the bird's own short name."""
+    if name not in (NAMES if out else FAMILY): return {}
+    word, color, size = (NAMES[name], "#5a2f12", 8.4) if out else FAMILY[name]; k = 30
+    lines = [w.replace("_", " ") for w in word.split(" ")]
+    load = lambda size: ImageFont.truetype(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../src/fonts/atkinson-hyperlegible-latin-700-normal.woff2"), round(size * k))
+    measure = lambda font, line, gap: sum(font.getlength(ch) for ch in line) + gap * (len(line) - 1)
+    if len(lines) > 1: size = 7.4
+    size *= min(1, *(54 * k / measure(load(size), line, .5 * k) for line in lines), 1)
+    font, gap = load(size), .5 * k
+    cover = Image.new("L", (60 * k, 80 * k)); pen = ImageDraw.Draw(cover)
+    for row, line in enumerate(reversed(lines)):
+        x = 30 * k - measure(font, line, gap) / 2
+        for ch in line:
+            pen.text((x, (75.4 - 7.4 * row) * k), ch, fill=255, font=font, anchor="ls"); x += font.getlength(ch) + gap
+    out = out or name
     for kind, ink in (("ink", color), ("shape", "#00015b")):
-        im = Image.new("RGBA", cover.size, ink); im.putalpha(cover if kind == "ink" else cover.point(lambda v: 255 * (v > 127))); im.save(f"{work}/birds/{name}.{kind}.png")
-    json.dump(["fill"], open(f"{work}/birds/{name}.kinds.json", "w"))
+        im = Image.new("RGBA", cover.size, ink); im.putalpha(cover if kind == "ink" else cover.point(lambda v: 255 * (v > 127))); im.save(f"{work}/birds/{out}.{kind}.png")
+    json.dump(["fill"], open(f"{work}/birds/{out}.kinds.json", "w"))
     return {"ink": word}

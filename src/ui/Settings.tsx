@@ -42,7 +42,7 @@ export function Settings({ values, offline, onChange, onVolumePreview, onExport,
   const file = useRef<HTMLInputElement>(null);
   const problem = useRef<HTMLParagraphElement>(null);
   useEffect(() => void problem.current?.scrollIntoView({ block: 'nearest' }), [backupProblem]);
-  const toggle = (key: 'cornerLabels' | 'showTimer' | 'highlight' | 'muted', label: string, hint: string, inverted = false) => (
+  const toggle = (key: 'cornerLabels' | 'birdNames' | 'showTimer' | 'highlight' | 'muted', label: string, hint: string, inverted = false) => (
     <label className="switch">
       <span><strong>{label}</strong><small>{hint}</small></span>
       <input type="checkbox" role="switch" checked={values[key] !== inverted} onChange={(e) => onChange({ [key]: e.target.checked !== inverted })} />
@@ -58,7 +58,7 @@ export function Settings({ values, offline, onChange, onVolumePreview, onExport,
             return (
               <label key={id} className="tile-set">
                 <span className="tile-set-art" aria-hidden="true">
-                  {theme.preview.map((face) => <span key={face}><TileArt theme={theme} material={values.material} face={face} labels={values.cornerLabels} /></span>)}
+                  {theme.preview.map((face) => <span key={face}><TileArt theme={theme} material={values.material} face={face} labels={values.cornerLabels} names={values.birdNames} /></span>)}
                 </span>
                 <span className="tile-set-name">
                   <input type="radio" name="tile-set" value={id} checked={id === values.tileSet} onChange={() => onChange({ tileSet: id })} />
@@ -75,7 +75,7 @@ export function Settings({ values, offline, onChange, onVolumePreview, onExport,
           {MATERIALS.map((id) => (
             <label key={id} className="tile-set">
               <span className="tile-set-art" aria-hidden="true">
-                <span><TileArt theme={THEMES[values.tileSet]} material={id} face={THEMES[values.tileSet].preview[0]!} labels={values.cornerLabels} /></span>
+                <span><TileArt theme={THEMES[values.tileSet]} material={id} face={THEMES[values.tileSet].preview[0]!} labels={values.cornerLabels} names={values.birdNames} /></span>
               </span>
               <span className="tile-set-name">
                 <input type="radio" name="material" value={id} checked={id === values.material} onChange={() => onChange({ material: id })} />
@@ -131,6 +131,7 @@ export function Settings({ values, offline, onChange, onVolumePreview, onExport,
       <fieldset>
         <legend>Board</legend>
         {toggle('cornerLabels', 'Corner labels', 'Show numbers and letters on traditional tiles, and family names on road signs and birds.')}
+        {THEMES[values.tileSet].named && toggle('birdNames', 'Bird names', 'Carve each name on its tile, and show the full name of the bird you choose beside the board.')}
         {toggle('highlight', 'Highlight', 'Dim the tiles that are blocked.')}
         {toggle('showTimer', 'Show the clock', 'It keeps time for your records even when hidden.')}
       </fieldset>
