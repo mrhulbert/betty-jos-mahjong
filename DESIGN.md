@@ -22,7 +22,7 @@ On narrow screens wrap controls or move secondary actions into a labeled menu. S
 
 Draw detailed scalable SVG artwork with traditional colors. Since 1.2 the tiles are high-resolution pictures of those drawings carved in 3D. Include the one-bamboo bird, jointed stalks, ornamental dots, Chinese numeral and 萬 faces, directional winds, red 中, green 發, framed white dragon and individual botanical and seasonal illustrations. Avoid emoji and generic Mahjong glyphs. Default Western corner numbers and letters on, with an off switch. Keep large central artwork distinct without labels or color alone.
 
-Use gold selection outlines, a distinct paired hint outline and visible keyboard focus. Matched tiles fade for about 120 ms, instantly with reduced motion. No flying pieces, particles or other flourishes. Use a light tap, two ivory clicks on a match, brief mixing sound on shuffle and gentle win chime. Unlock audio on interaction. Persist mute and volume. No music, buzzers or narration.
+Use gold selection outlines, a distinct paired hint outline and visible keyboard focus. Matched tiles fade for about 120 ms, instantly with reduced motion. No flying pieces, particles or other flourishes. Use a light tap, a slightly lower one when a tile is put back, two ivory clicks on a match, a soft low click on undo, a mixing sound of about a second on shuffle and a gentle win chime that follows the last match. Vary the clicks slightly and keep the chime close to them in loudness. Unlock audio on interaction. Persist mute and volume. No music, buzzers or narration.
 
 ## Access and help
 
