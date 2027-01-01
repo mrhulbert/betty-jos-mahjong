@@ -1,4 +1,5 @@
-export const MODES = ['solvable', 'random', 'daily'] as const;
+/** In the order the page lists them. Classic is stored as solvable, its name before there were levels. */
+export const MODES = ['relaxed', 'solvable', 'challenging', 'random', 'daily'] as const;
 export type Mode = (typeof MODES)[number];
 
 /** Everything the game ever sends. Nothing in it says who is playing. */

@@ -1,11 +1,17 @@
 import { canShuffle, dealDaily, dealRandom, dealSolvable, GENERATOR, shuffleBoard } from '../engine/deal';
 import { TURTLE, type SlotId } from '../engine/layout';
+import { dealLevel } from '../engine/levels';
 import type { Rng } from '../engine/random';
 import { isLegalPair, legalPairs, removePair, tilesLeft, type Board, type Pair } from '../engine/rules';
 import type { TileId } from '../engine/tiles';
 import type { DateKey } from './dates';
 
-export type RegularMode = 'solvable' | 'random';
+/**
+ * From easiest to hardest, then pure chance. Classic is stored as solvable, its name
+ * before there were levels, so older saves and the scoreboard's counts carry on.
+ */
+export const REGULAR_MODES = ['relaxed', 'solvable', 'challenging', 'random'] as const;
+export type RegularMode = (typeof REGULAR_MODES)[number];
 export type Mode = RegularMode | 'daily';
 
 /** One regular board, plus one board per calendar date. */
@@ -63,8 +69,13 @@ function newAttempt(id: string, mode: Mode, date: DateKey | null, original: Boar
   };
 }
 
+function dealRegular(mode: RegularMode, rng: Rng): Board {
+  if (mode === 'random') return dealRandom(rng);
+  return (mode === 'solvable' ? dealSolvable(rng) : dealLevel(mode, rng)).board;
+}
+
 export function newRegularGame(id: string, mode: RegularMode, rng: Rng): Game {
-  return newAttempt(id, mode, null, mode === 'random' ? dealRandom(rng) : dealSolvable(rng).board);
+  return newAttempt(id, mode, null, dealRegular(mode, rng));
 }
 
 export function newDailyGame(id: string, date: DateKey): Game {

@@ -120,6 +120,23 @@ describe('undo, shuffle and restart', () => {
     expect(found).toBe(true);
   }, 60_000);
 
+  it('deals the chosen level next, and keeps its statistics apart', () => {
+    w.matchOne();
+    for (const mode of ['relaxed', 'challenging'] as const) {
+      w.session.updateSettings({ futureDeals: mode });
+      expect(w.game.mode).not.toBe(mode);
+      w.session.newRegular();
+      expect(w.game.mode).toBe(mode);
+      w.matchOne();
+      w.session.restart();
+      expect(w.game.mode).toBe(mode);
+    }
+    for (const mode of ['relaxed', 'solvable', 'challenging'] as const) {
+      expect(regularStats(state().save.ledger, mode)).toMatchObject({ starts: 1, wins: 0, pairsMatched: 1 });
+    }
+    expect(regularStats(state().save.ledger, 'random').starts).toBe(0);
+  });
+
   it('accepts a random deal with no opening move', async () => {
     w.session.updateSettings({ futureDeals: 'random' });
     expect(w.game.mode).toBe('solvable');

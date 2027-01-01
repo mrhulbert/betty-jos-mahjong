@@ -41,10 +41,20 @@ test('counts visits, starts and wins, and keeps best times by kind', async () =>
   for (const play of sent) assert.equal((await count(play)).status, 204);
   const seen = await rows();
   for (const period of ['Today', 'Last 7 days', 'Last 30 days', 'All time']) assert.deepEqual(seen[period], ['2', '3', '3'], period);
-  assert.deepEqual(seen.Solvable, ['2', '2', '5:00', '6:40', '5:50']);
+  assert.deepEqual(seen.Classic, ['2', '2', '5:00', '6:40', '5:50']);
   assert.deepEqual(seen.Daily, ['1', '1', '1:02:05', '1:02:05', '1:02:05']);
+  for (const kind of ['Relaxed', 'Challenging']) assert.deepEqual(seen[kind], ['0', '0', '–', '–', '–']);
   assert.deepEqual(seen.Random, ['0', '0', '–', '–', '–']);
-  assert.deepEqual(seen['1'].slice(0, 3), ['5:00', 'Solvable', 'Yes']);
+  assert.deepEqual(seen['1'].slice(0, 3), ['5:00', 'Classic', 'Yes']);
+});
+
+test('counts every level the game can send', async () => {
+  for (const mode of ['relaxed', 'challenging']) {
+    assert.equal((await count({ event: 'start', mode })).status, 204);
+    assert.equal((await count({ event: 'win', mode, ms: 240_000, helped: false })).status, 204);
+  }
+  const seen = await rows();
+  for (const kind of ['Relaxed', 'Challenging']) assert.deepEqual(seen[kind], ['1', '1', '4:00', '4:00', '4:00']);
 });
 
 test('keeps only the ten fastest wins of each kind', async () => {
