@@ -1,5 +1,5 @@
-import { MODES, type Mode } from './events.ts';
-import type { Count, Report, Who } from './totals.ts';
+import { BIG_MODES, MODES, type Mode } from './events.ts';
+import type { BestTime, Count, Kind, Report, Who } from './totals.ts';
 
 /** Days listed one by one. */
 const LISTED = 14;
@@ -16,9 +16,10 @@ const STYLE = `
 * { box-sizing: border-box; }
 body { margin: 0; padding: 28px 16px 48px; background: var(--felt); color: var(--cream); font: 17px/1.5 Verdana, sans-serif; }
 main { max-width: 760px; margin: 0 auto; }
-h1, h2 { font-family: Georgia, serif; font-weight: 700; line-height: 1.2; }
+h1, h2, h3 { font-family: Georgia, serif; font-weight: 700; line-height: 1.2; }
 h1 { margin: 0 0 4px; font-size: 30px; }
 h2 { margin: 0 0 8px; font-size: 21px; color: var(--gold); }
+h3 { margin: 20px 0 6px; font-size: 18px; }
 p { margin: 0 0 12px; }
 section { margin-top: 22px; padding: 18px; background: var(--edge); border-radius: 10px; }
 .scroll { overflow-x: auto; }
@@ -74,7 +75,7 @@ function clock(ms: number): string {
   return hours ? `${hours}:${two(minutes)}:${two(seconds % 60)}` : `${minutes}:${two(seconds % 60)}`;
 }
 
-const sum = (counts: readonly Count[], event: Count['event'], mode?: Mode) =>
+const sum = (counts: readonly Count[], event: Count['event'], mode?: Kind) =>
   counts.filter((c) => c.event === event && (!mode || c.mode === mode)).reduce((total, c) => total + c.n, 0);
 
 const row = (name: string, cells: readonly (string | number)[]) =>
@@ -117,20 +118,29 @@ export function scoreboardPage({ all, recent, best, arrivals, players }: Report,
     ], 'big');
   };
 
-  const fastest = (mode: Mode, test: (b: Report['best'][number]) => boolean = () => true) => {
+  const fastest = (mode: Kind, test: (b: BestTime) => boolean = () => true) => {
     const found = best.find((b) => b.mode === mode && test(b));
     return found ? clock(found.ms) : '–';
   };
-  const kinds = table(['', 'Started', 'Won', 'Best time', 'Best, no help', 'Average win'], MODES.map((mode) => {
-    const wins = sum(all, 'win', mode);
-    const time = all.filter((c) => c.event === 'win' && c.mode === mode).reduce((total, c) => total + c.ms, 0);
-    return row(NAMES[mode], [sum(all, 'start', mode), wins, fastest(mode), fastest(mode, (b) => !b.helped), wins ? clock(time / wins) : '–']);
-  }));
-  const versus = table(['', 'You', 'Other players'], MODES.map((mode) =>
-    row(NAMES[mode], [fastest(mode, (b) => b.who === 'me'), fastest(mode, (b) => b.who === 'other')])));
-
-  const top = best.slice(0, 10).map((b, i) =>
-    row(String(i + 1), [clock(b.ms), WHO[b.who], NAMES[b.mode], b.helped ? 'Yes' : 'No', long.format(b.hour * HOUR)]));
+  const tables = (kinds: readonly { kind: Kind; name: string }[]) => {
+    const names = new Map(kinds.map(({ kind, name }) => [kind, name]));
+    const top = best.filter((b) => names.has(b.mode)).slice(0, 10);
+    return {
+      kinds: table(['', 'Started', 'Won', 'Best time', 'Best, no help', 'Average win'], kinds.map(({ kind, name }) => {
+        const wins = sum(all, 'win', kind);
+        const time = all.filter((c) => c.event === 'win' && c.mode === kind).reduce((total, c) => total + c.ms, 0);
+        return row(name, [sum(all, 'start', kind), wins, fastest(kind), fastest(kind, (b) => !b.helped), wins ? clock(time / wins) : '–']);
+      })),
+      versus: table(['', 'You', 'Other players'], kinds.map(({ kind, name }) =>
+        row(name, [fastest(kind, (b) => b.who === 'me'), fastest(kind, (b) => b.who === 'other')]))),
+      top: top.length
+        ? table(['', 'Time', 'Who', 'Game', 'Help', 'Date'], top.map((b, i) =>
+            row(String(i + 1), [clock(b.ms), WHO[b.who], names.get(b.mode)!, b.helped ? 'Yes' : 'No', long.format(b.hour * HOUR)])), 'words')
+        : '<p>No wins yet.</p>',
+    };
+  };
+  const regular = tables(MODES.map((mode) => ({ kind: mode, name: NAMES[mode] })));
+  const big = tables(BIG_MODES.map((mode) => ({ kind: `big ${mode}` as const, name: NAMES[mode] })));
 
   const days = Array.from({ length: LISTED }, (_, n) => {
     const day = today - n;
@@ -149,10 +159,13 @@ export function scoreboardPage({ all, recent, best, arrivals, players }: Report,
 <section><h2>You</h2>${periods('me')}
 <p>Open this on each device you play on, once, so its games count as yours.</p>
 <p><a class="button" href="${gameUrl}#mine" target="_blank" rel="noopener">This Device Is Mine</a></p></section>
-<section><h2>Best times</h2>${versus}</section>
-<section><h2>By kind of game</h2>${kinds}</section>
-<section><h2>Ten fastest wins</h2>${top.length ? table(['', 'Time', 'Who', 'Game', 'Help', 'Date'], top, 'words') : '<p>No wins yet.</p>'}</section>
+<section><h2>Regular games</h2>${regular.kinds}
+<h3>Best times</h3>${regular.versus}
+<h3>Ten fastest wins</h3>${regular.top}</section>
+<section><h2>Big Games</h2>${big.kinds}
+<h3>Best times</h3>${big.versus}
+<h3>Ten fastest wins</h3>${big.top}</section>
 <section><h2>Day by day</h2>${table(['', 'Players', 'Visits', 'Started', 'Won'], days)}</section>
-<footer><p>A player is one browser on one device, so someone who plays on a phone and a computer counts twice, and clearing a browser's data makes it new again. Your own devices count as one. Visits count times the game was opened. Games played offline are not counted. Help means a hint, an undo or a shuffle. Days follow ${timeZone.replaceAll('_', ' ')} time.</p>
+<footer><p>A player is one browser on one device, so someone who plays on a phone and a computer counts twice, and clearing a browser's data makes it new again. Your own devices count as one. Visits count times the game was opened. Games played offline are not counted. Everyone, Other players, You and Day by day count both sizes together. Big Games played before they had their own list are under Regular games. Help means a hint, an undo or a shuffle. Days follow ${timeZone.replaceAll('_', ' ')} time.</p>
 <form method="post" action="/sign-out"><button>Sign Out</button></form></footer>`);
 }

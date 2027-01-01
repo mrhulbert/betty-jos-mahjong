@@ -21,10 +21,11 @@ const signIn = (password) =>
   server.fetch('/sign-in', { method: 'POST', body: new URLSearchParams({ password }), redirect: 'manual' });
 const open = (cookie = '') => server.fetch('/', { headers: { Cookie: cookie } });
 const cookieFrom = (response) => response.headers.get('Set-Cookie').split(';')[0];
-/** One section's table rows as their cells' text, by first cell. */
-async function rows(section = 'Everyone') {
+/** One table's rows as their cells' text, by first cell. A section's later tables have headings of their own. */
+async function rows(section = 'Everyone', heading = '') {
   const html = await (await open(cookieFrom(await signIn(PASSWORD)))).text();
-  const part = html.split('<h2>').find((text) => text.startsWith(`${section}</h2>`));
+  const tables = html.split('<h2>').find((text) => text.startsWith(`${section}</h2>`)).split('<h3>');
+  const part = heading ? tables.find((text) => text.startsWith(`${heading}</h3>`)) : tables[0];
   const found = {};
   for (const [, row] of part.matchAll(/<tr><th scope="row">(.*?)<\/tr>/g)) {
     const [name, ...cells] = row.split(/<\/th>|<\/td>/).map((cell) => cell.replace(/<[^>]*>/g, ''));
@@ -42,12 +43,12 @@ test('counts visits, starts and wins, and keeps best times by kind', async () =>
   for (const play of sent) assert.equal((await count(play)).status, 200);
   const everyone = await rows();
   for (const period of ['Today', 'Last 7 days', 'Last 30 days', 'All time']) assert.deepEqual(everyone[period], ['0', '2', '3', '3'], period);
-  const seen = await rows('By kind of game');
+  const seen = await rows('Regular games');
   assert.deepEqual(seen.Classic, ['2', '2', '5:00', '6:40', '5:50']);
   assert.deepEqual(seen.Daily, ['1', '1', '1:02:05', '1:02:05', '1:02:05']);
   for (const kind of ['Relaxed', 'Challenging']) assert.deepEqual(seen[kind], ['0', '0', '–', '–', '–']);
   assert.deepEqual(seen.Random, ['0', '0', '–', '–', '–']);
-  assert.deepEqual((await rows('Ten fastest wins'))['1'].slice(0, 4), ['5:00', 'Not known', 'Classic', 'Yes']);
+  assert.deepEqual((await rows('Regular games', 'Ten fastest wins'))['1'].slice(0, 4), ['5:00', 'Not known', 'Classic', 'Yes']);
 });
 
 test('counts every level the game can send', async () => {
@@ -55,16 +56,29 @@ test('counts every level the game can send', async () => {
     assert.equal((await count({ event: 'start', mode })).status, 200);
     assert.equal((await count({ event: 'win', mode, ms: 240_000, helped: false })).status, 200);
   }
-  const seen = await rows('By kind of game');
+  const seen = await rows('Regular games');
   for (const kind of ['Relaxed', 'Challenging']) assert.deepEqual(seen[kind], ['1', '1', '4:00', '4:00', '4:00']);
+});
+
+test('lists Big Games apart from regular ones, and counts both in the totals', async () => {
+  const win = { event: 'win', mode: 'solvable', helped: false, mine: true };
+  for (const play of [{ event: 'start', mode: 'solvable', big: true, mine: true }, { ...win, ms: 900_000, big: true }, { ...win, ms: 300_000 }]) {
+    assert.equal((await count(play)).status, 200);
+  }
+  assert.deepEqual((await rows('Big Games')).Classic, ['1', '1', '15:00', '15:00', '15:00']);
+  assert.deepEqual((await rows('Regular games')).Classic, ['0', '1', '5:00', '5:00', '5:00']);
+  const fastest = await rows('Big Games', 'Ten fastest wins');
+  assert.deepEqual(fastest['1'].slice(0, 4), ['15:00', 'You', 'Classic', 'No']);
+  assert.equal(fastest['2'], undefined);
+  assert.deepEqual((await rows())['All time'].slice(1), ['0', '1', '2']);
 });
 
 test('keeps only the ten fastest wins of each kind', async () => {
   for (let n = 12; n >= 1; n--) await count({ event: 'win', mode: 'random', ms: n * 60_000, helped: false });
-  const seen = await rows('Ten fastest wins');
+  const seen = await rows('Regular games', 'Ten fastest wins');
   assert.equal(seen['10'][0], '10:00');
   assert.equal(seen['11'], undefined);
-  assert.equal((await rows('By kind of game')).Random[1], '12');
+  assert.equal((await rows('Regular games')).Random[1], '12');
 });
 
 test('keeps the owner apart from other players, and counts players', async () => {
@@ -79,7 +93,7 @@ test('keeps the owner apart from other players, and counts players', async () =>
   assert.deepEqual(others['All time'], ['1', '3', '0', '1']);
   assert.deepEqual((await rows('You'))['All time'], ['3', '0', '1']);
   assert.deepEqual((await rows('Everyone')).Today, ['3', '6', '0', '2']);
-  assert.deepEqual((await rows('Best times')).Daily, ['8:20', '6:40']);
+  assert.deepEqual((await rows('Regular games', 'Best times')).Daily, ['8:20', '6:40']);
 });
 
 test('a device claimed after its first visit stops counting as another player', async () => {
@@ -104,13 +118,13 @@ test('keeps the totals from the first version', async () => {
     await worker.evictDurableObject('TOTALS', { name: 'totals' });
     assert.deepEqual((await rows())['All time'], ['0', '6', '2', '2'], `restart ${visit}`);
   }
-  assert.deepEqual((await rows('By kind of game')).Classic, ['2', '2', '9:48', '–', '10:58']);
+  assert.deepEqual((await rows('Regular games')).Classic, ['2', '2', '9:48', '–', '10:58']);
 });
 
 test('refuses other sites and anything that is not a play event', async () => {
   assert.equal((await count({ event: 'visit' }, { origin: 'https://example.com' })).status, 403);
   assert.equal((await count({ event: 'visit' }, { origin: null })).status, 403);
-  for (const body of ['', 'null', '{"event":"other"}', '{"event":"visit","mine":"yes"}', '{"event":"visit","away":32}', '{"event":"visit","away":"<b>"}', '{"event":"start","mode":"<b>"}', '{"event":"win","mode":"daily","ms":5,"helped":false}', '{"event":"win","mode":"daily","ms":"90000","helped":false}']) {
+  for (const body of ['', 'null', '{"event":"other"}', '{"event":"visit","mine":"yes"}', '{"event":"start","mode":"daily","big":true}', '{"event":"start","mode":"random","big":1}', '{"event":"visit","away":32}', '{"event":"visit","away":"<b>"}', '{"event":"start","mode":"<b>"}', '{"event":"win","mode":"daily","ms":5,"helped":false}', '{"event":"win","mode":"daily","ms":"90000","helped":false}']) {
     assert.equal((await count(body)).status, 400, body);
   }
   assert.equal((await count(' '.repeat(300))).status, 413);

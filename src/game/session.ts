@@ -10,7 +10,7 @@ import type { PlayEvent } from '../counting';
 import { localDate, type DateKey } from './dates';
 import {
   availablePairs, dailyKey, hasProgress, isAssisted, matchPair, newDailyGame, newRegularGame, restart, saveKeyOf, shuffleCanHelp,
-  shuffleTiles, undo, type Assistance, type Game, type SaveKey, type Size,
+  shuffleTiles, sizeOf, undo, type Assistance, type Game, type SaveKey, type Size,
 } from './game';
 import { BEST_LINES, CLEARED_LINES, nextLine } from './messages';
 import { isPersonalBest, recordFor, type AttemptRecord } from './records';
@@ -67,6 +67,9 @@ export interface SessionDeps {
 /** A gap longer than this between ticks means the device slept, so it is not play time. */
 const LONGEST_TICK = 5_000;
 const SAVE_EVERY = 5_000;
+
+/** The scoreboard lists Big Games apart. */
+const sizeSent = (game: Game): { big?: true } => (sizeOf(game) === 'large' ? { big: true } : {});
 
 export class Session {
   private state: SessionState;
@@ -284,7 +287,7 @@ export class Session {
     if (!game.started) {
       this.store({ ...game, started: true });
       this.tick();
-      this.onPlay({ event: 'start', mode: game.mode });
+      this.onPlay({ event: 'start', mode: game.mode, ...sizeSent(game) });
     }
     this.set({ selected: slot, hint: null });
     this.onEvent({ type: 'select', tile });
@@ -332,7 +335,7 @@ export class Session {
       win: { line, personalBest, practice, hints, undos, shuffles, elapsedMs, mode, layout, date },
     });
     this.onEvent({ type: 'win' });
-    this.onPlay({ event: 'win', mode, ms: elapsedMs, helped: isAssisted(game) });
+    this.onPlay({ event: 'win', mode, ...sizeSent(game), ms: elapsedMs, helped: isAssisted(game) });
   }
 
   private checkStuck() {
